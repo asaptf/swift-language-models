@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f43f5e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="430" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="42" font-size="22" font-weight="700" fill="#0f172a">The backward pass — gradients via the chain rule</text>
+  <text x="40" y="66" font-size="13" fill="#64748b">Each node's grad = (local derivative on the edge) × (parent's grad). Check: a.grad = (−3)·(−2) = 6.</text>
+
+  <!-- backward banner -->
+  <line x1="700" y1="90" x2="120" y2="90" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3 5" marker-end="url(#arb)"/>
+  <text x="410" y="84" font-size="12" font-weight="700" fill="#be123c" text-anchor="middle">backward: seed dL/dL = 1, then propagate right → left</text>
+
+  <!-- leaves -->
+  <rect x="24" y="112" width="120" height="56" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="84" y="132" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">a</text>
+  <text x="84" y="147" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="middle">data 2.0</text>
+  <text x="84" y="162" font-size="11" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#e11d48" text-anchor="middle">grad 6.0</text>
+
+  <rect x="24" y="196" width="120" height="56" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="84" y="216" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">b</text>
+  <text x="84" y="231" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="middle">data −3.0</text>
+  <text x="84" y="246" font-size="11" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#e11d48" text-anchor="middle">grad −4.0</text>
+
+  <rect x="24" y="300" width="120" height="56" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="84" y="320" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">c</text>
+  <text x="84" y="335" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="middle">data 10.0</text>
+  <text x="84" y="350" font-size="11" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#e11d48" text-anchor="middle">grad −2.0</text>
+
+  <rect x="392" y="312" width="120" height="56" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="452" y="332" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">f</text>
+  <text x="452" y="347" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="middle">data −2.0</text>
+  <text x="452" y="362" font-size="11" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#e11d48" text-anchor="middle">grad 4.0</text>
+
+  <!-- op ×1 -->
+  <circle cx="176" cy="182" r="16" fill="#6366f1"/>
+  <text x="176" y="188" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">×</text>
+
+  <!-- e -->
+  <rect x="212" y="150" width="130" height="56" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="277" y="170" font-size="12.5" font-weight="700" fill="#15803d" text-anchor="middle">e = a·b</text>
+  <text x="277" y="185" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="middle">data −6.0</text>
+  <text x="277" y="200" font-size="11" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#e11d48" text-anchor="middle">grad −2.0</text>
+
+  <!-- op + -->
+  <circle cx="392" cy="198" r="16" fill="#6366f1"/>
+  <text x="392" y="204" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">+</text>
+
+  <!-- d -->
+  <rect x="430" y="166" width="130" height="56" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="495" y="186" font-size="12.5" font-weight="700" fill="#15803d" text-anchor="middle">d = e+c</text>
+  <text x="495" y="201" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="middle">data 4.0</text>
+  <text x="495" y="216" font-size="11" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#e11d48" text-anchor="middle">grad −2.0</text>
+
+  <!-- op ×2 -->
+  <circle cx="600" cy="214" r="16" fill="#6366f1"/>
+  <text x="600" y="220" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">×</text>
+
+  <!-- L -->
+  <rect x="636" y="182" width="110" height="56" rx="10" fill="#0f172a"/>
+  <text x="691" y="202" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">L</text>
+  <text x="691" y="217" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#cbd5e1" text-anchor="middle">data −8.0</text>
+  <text x="691" y="231" font-size="11" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#fda4af" text-anchor="middle">grad 1.0</text>
+
+  <!-- forward edges (grey) -->
+  <line x1="144" y1="138" x2="162" y2="174" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ar)"/>
+  <line x1="144" y1="222" x2="162" y2="190" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ar)"/>
+  <line x1="192" y1="182" x2="212" y2="180" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ar)"/>
+  <line x1="342" y1="180" x2="378" y2="194" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ar)"/>
+  <line x1="144" y1="326" x2="378" y2="204" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ar)"/>
+  <line x1="408" y1="198" x2="430" y2="192" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ar)"/>
+  <line x1="560" y1="192" x2="586" y2="208" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ar)"/>
+  <line x1="452" y1="326" x2="586" y2="222" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ar)"/>
+  <line x1="616" y1="214" x2="636" y2="210" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <!-- local-derivative edge labels (rose) -->
+  <text x="84" y="106" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">×b=−3</text>
+  <text x="84" y="190" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">×a=2</text>
+  <text x="352" y="168" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#be123c">×1</text>
+  <text x="238" y="300" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#be123c">×1</text>
+  <text x="496" y="160" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">×f=−2</text>
+  <text x="470" y="300" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#be123c">×d=4</text>
+
+  <!-- legend -->
+  <line x1="40" y1="404" x2="70" y2="404" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#ar)"/><text x="78" y="408" font-size="11.5" fill="#334155">forward edge</text>
+  <text x="200" y="408" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#be123c">×b=−3</text><text x="262" y="408" font-size="11.5" fill="#334155">= local derivative on that edge</text>
+  <text x="495" y="408" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#e11d48">grad</text><text x="540" y="408" font-size="11.5" fill="#334155">= dL/d(node), filled in by backward()</text>
+</svg>

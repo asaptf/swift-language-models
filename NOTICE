@@ -1,0 +1,67 @@
+swift-model
+===========
+
+Copyright 2026 Andrey Sapunov
+
+This repository as a whole is licensed under the Apache License, Version 2.0
+(the "License"). You may obtain a copy of the License in the LICENSE file at the
+repository root, or at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Every source file additionally carries an `SPDX-License-Identifier: Apache-2.0`
+tag in its header.
+
+This repository collects four small, independent, educational character-level
+language-model projects written in Swift:
+
+  * mini-gpt/     — a miniature GPT (decoder-only Transformer) character LM,
+                    built on Apple's MLX array framework.
+  * neural-char/  — a from-scratch scalar reverse-mode autograd engine
+                    (micrograd-style) with bigram and MLP character models;
+                    no external dependencies.
+  * swift-rag/    — an educational Retrieval-Augmented Generation demo: BM25
+                    retrieval plus a vendored, I/O-free Llama-2 inference engine.
+  * ngram.swift   — a standalone character-level n-gram language model.
+
+
+THIRD-PARTY / VENDORED CODE
+---------------------------
+
+swift-rag/Sources/rag/vendor/llama2.swift
+  Vendored verbatim from https://github.com/asaptf/swift-os
+  (userland/lib/llama2.swift), licensed Apache-2.0. It is itself a faithful
+  Swift re-implementation of Andrej Karpathy's llama2.c
+  (https://github.com/karpathy/llama2.c), licensed MIT. We use it through its
+  public interface only and do not modify its numerics. Full attribution and
+  provenance are documented in swift-rag/NOTICE.
+
+
+BUILD-TIME DEPENDENCIES (fetched by SwiftPM; NOT redistributed in this repo)
+----------------------------------------------------------------------------
+
+The mini-gpt/ project declares the following Swift Package Manager dependencies,
+which are downloaded at build time and remain under their own licenses:
+
+  * mlx-swift       — https://github.com/ml-explore/mlx-swift (MIT).
+  * swift-numerics  — https://github.com/apple/swift-numerics (Apache-2.0 with
+                      the Swift runtime library exception); pulled transitively
+                      by mlx-swift.
+
+The neural-char/, swift-rag/, and ngram.swift projects have no external package
+dependencies.
+
+
+MODELS AND DATA (downloaded at runtime; NOT redistributed in this repo)
+-----------------------------------------------------------------------
+
+swift-rag/run.sh downloads, on first use, a TinyStories checkpoint and the
+llama2.c tokenizer (saved under swift-rag/models/). These are NOT part of this
+repository:
+
+  * tokenizer.bin   — from github.com/karpathy/llama2.c (MIT).
+  * the checkpoint  — a TinyStories model published by Andrej Karpathy at
+                      huggingface.co/karpathy/tinyllamas.
+
+These belong to their respective authors and are consumed only as a local
+inference target for demonstration. See swift-rag/NOTICE for details.

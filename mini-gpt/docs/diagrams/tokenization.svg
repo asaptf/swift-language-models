@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="820" height="600" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="46" font-size="22" font-weight="700" fill="#0f172a">From text to training batches</text>
+  <text x="40" y="70" font-size="14" fill="#64748b">Char-level tokenisation, then the shift-by-one targets that define "predict the next character".</text>
+
+  <!-- 1. Raw text -->
+  <text x="40" y="108" font-size="13" font-weight="700" fill="#1d4ed8">1 · RAW TEXT</text>
+  <rect x="40" y="118" width="600" height="40" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="56" y="143" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="#334155">First Citizen: Before we proceed any further…</text>
+  <rect x="656" y="118" width="124" height="40" rx="8" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="718" y="135" font-size="12" fill="#1d4ed8" text-anchor="middle">60 unique</text>
+  <text x="718" y="150" font-size="12" fill="#1d4ed8" text-anchor="middle">characters</text>
+
+  <!-- 2. Vocabulary -->
+  <text x="40" y="196" font-size="13" font-weight="700" fill="#6d28d9">2 · VOCABULARY — sorted unique chars, each gets an id</text>
+  <g font-size="13" font-family="ui-monospace, Menlo, monospace">
+    <g>
+      <rect x="40"  y="206" width="84" height="34" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="82"  y="228" fill="#6d28d9" text-anchor="middle">'\n' → 0</text>
+      <rect x="134" y="206" width="84" height="34" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="176" y="228" fill="#6d28d9" text-anchor="middle">' ' → 1</text>
+      <rect x="228" y="206" width="84" height="34" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="270" y="228" fill="#6d28d9" text-anchor="middle">'B' → 13</text>
+      <rect x="322" y="206" width="84" height="34" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="364" y="228" fill="#6d28d9" text-anchor="middle">'F' → 17</text>
+      <rect x="416" y="206" width="84" height="34" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="458" y="228" fill="#6d28d9" text-anchor="middle">'a' → 35</text>
+      <rect x="510" y="206" width="84" height="34" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="552" y="228" fill="#6d28d9" text-anchor="middle">'i' → 43</text>
+      <rect x="604" y="206" width="84" height="34" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="646" y="228" fill="#6d28d9" text-anchor="middle">'r' → 52</text>
+      <rect x="698" y="206" width="82" height="34" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/><text x="739" y="228" fill="#64748b" text-anchor="middle">… 60</text>
+    </g>
+  </g>
+
+  <!-- 3. Encode -->
+  <text x="40" y="284" font-size="13" font-weight="700" fill="#15803d">3 · ENCODE — replace each character with its id</text>
+  <g font-size="14" font-family="ui-monospace, Menlo, monospace" text-anchor="middle">
+    <text x="70" y="320" font-size="15" fill="#334155">"First"</text>
+    <line x1="118" y1="315" x2="150" y2="315" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
+    <rect x="160" y="300" width="40" height="30" rx="6" fill="#dcfce7" stroke="#22c55e"/><text x="180" y="320" fill="#15803d">17</text>
+    <rect x="206" y="300" width="40" height="30" rx="6" fill="#dcfce7" stroke="#22c55e"/><text x="226" y="320" fill="#15803d">43</text>
+    <rect x="252" y="300" width="40" height="30" rx="6" fill="#dcfce7" stroke="#22c55e"/><text x="272" y="320" fill="#15803d">52</text>
+    <rect x="298" y="300" width="40" height="30" rx="6" fill="#dcfce7" stroke="#22c55e"/><text x="318" y="320" fill="#15803d">52</text>
+    <rect x="344" y="300" width="40" height="30" rx="6" fill="#dcfce7" stroke="#22c55e"/><text x="364" y="320" fill="#15803d">54</text>
+    <text x="430" y="320" font-size="13" fill="#94a3b8">… for the whole text</text>
+  </g>
+
+  <!-- 4. Batch + shift -->
+  <text x="40" y="368" font-size="13" font-weight="700" fill="#b45309">4 · TARGETS — y is x shifted left by one: at every position, predict the NEXT character</text>
+
+  <g font-size="15" font-family="ui-monospace, Menlo, monospace" text-anchor="middle">
+    <!-- x row -->
+    <text x="64" y="423" font-size="13" font-family="-apple-system" font-weight="700" fill="#1d4ed8" text-anchor="end">x</text>
+    <g fill="#1d4ed8">
+      <rect x="80"  y="404" width="44" height="38" rx="7" fill="#dbeafe" stroke="#3b82f6"/><text x="102" y="429">F</text>
+      <rect x="130" y="404" width="44" height="38" rx="7" fill="#dbeafe" stroke="#3b82f6"/><text x="152" y="429">i</text>
+      <rect x="180" y="404" width="44" height="38" rx="7" fill="#dbeafe" stroke="#3b82f6"/><text x="202" y="429">r</text>
+      <rect x="230" y="404" width="44" height="38" rx="7" fill="#dbeafe" stroke="#3b82f6"/><text x="252" y="429">s</text>
+      <rect x="280" y="404" width="44" height="38" rx="7" fill="#dbeafe" stroke="#3b82f6"/><text x="302" y="429">t</text>
+      <rect x="330" y="404" width="44" height="38" rx="7" fill="#dbeafe" stroke="#3b82f6"/><text x="352" y="429">·</text>
+      <rect x="380" y="404" width="44" height="38" rx="7" fill="#dbeafe" stroke="#3b82f6"/><text x="402" y="429">C</text>
+    </g>
+    <!-- y row -->
+    <text x="64" y="503" font-size="13" font-family="-apple-system" font-weight="700" fill="#15803d" text-anchor="end">y</text>
+    <g fill="#15803d">
+      <rect x="80"  y="484" width="44" height="38" rx="7" fill="#dcfce7" stroke="#22c55e"/><text x="102" y="509">i</text>
+      <rect x="130" y="484" width="44" height="38" rx="7" fill="#dcfce7" stroke="#22c55e"/><text x="152" y="509">r</text>
+      <rect x="180" y="484" width="44" height="38" rx="7" fill="#dcfce7" stroke="#22c55e"/><text x="202" y="509">s</text>
+      <rect x="230" y="484" width="44" height="38" rx="7" fill="#dcfce7" stroke="#22c55e"/><text x="252" y="509">t</text>
+      <rect x="280" y="484" width="44" height="38" rx="7" fill="#dcfce7" stroke="#22c55e"/><text x="302" y="509">·</text>
+      <rect x="330" y="484" width="44" height="38" rx="7" fill="#dcfce7" stroke="#22c55e"/><text x="352" y="509">C</text>
+      <rect x="380" y="484" width="44" height="38" rx="7" fill="#dcfce7" stroke="#22c55e"/><text x="402" y="509">i</text>
+    </g>
+    <!-- diagonal "next" arrows -->
+    <g stroke="#f59e0b" stroke-width="1.6" marker-end="url(#ar)">
+      <line x1="102" y1="446" x2="150" y2="482"/>
+      <line x1="152" y1="446" x2="200" y2="482"/>
+      <line x1="202" y1="446" x2="250" y2="482"/>
+      <line x1="252" y1="446" x2="300" y2="482"/>
+      <line x1="302" y1="446" x2="350" y2="482"/>
+      <line x1="352" y1="446" x2="400" y2="482"/>
+    </g>
+    <text x="470" y="455" font-size="12" font-family="-apple-system" fill="#b45309" text-anchor="start">each arrow = one</text>
+    <text x="470" y="471" font-size="12" font-family="-apple-system" fill="#b45309" text-anchor="start">prediction the model</text>
+    <text x="470" y="487" font-size="12" font-family="-apple-system" fill="#b45309" text-anchor="start">is trained to make</text>
+    <text x="332" y="497" font-size="12" font-family="-apple-system" fill="#94a3b8" text-anchor="middle">(· = space)</text>
+  </g>
+
+  <rect x="40" y="548" width="740" height="34" rx="8" fill="#f1f5f9" stroke="#e2e8f0"/>
+  <text x="56" y="570" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155">x, y : [batchSize, blockSize] = [32, 64]  — 32 windows, each 64 characters long, drawn at random.</text>
+</svg>

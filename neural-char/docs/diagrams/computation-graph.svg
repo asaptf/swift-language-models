@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="380" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="42" font-size="22" font-weight="700" fill="#0f172a">The computation graph — forward pass</text>
+  <text x="40" y="66" font-size="13" fill="#64748b">L = (a·b + c) · f  with a=2, b=−3, c=10, f=−2. Every box is one Value; arrows run input → result.</text>
+
+  <!-- leaves -->
+  <rect x="30" y="92" width="96" height="38" rx="9" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="78" y="111" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">a</text>
+  <text x="78" y="125" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8" text-anchor="middle">data 2.0</text>
+
+  <rect x="30" y="140" width="96" height="38" rx="9" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="78" y="159" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">b</text>
+  <text x="78" y="173" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8" text-anchor="middle">data −3.0</text>
+
+  <rect x="30" y="214" width="96" height="38" rx="9" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="78" y="233" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">c</text>
+  <text x="78" y="247" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8" text-anchor="middle">data 10.0</text>
+
+  <rect x="400" y="238" width="96" height="38" rx="9" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="448" y="257" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">f</text>
+  <text x="448" y="271" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8" text-anchor="middle">data −2.0</text>
+
+  <!-- op × 1 -->
+  <circle cx="166" cy="140" r="17" fill="#6366f1"/>
+  <text x="166" y="146" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">×</text>
+
+  <!-- e -->
+  <rect x="205" y="120" width="124" height="40" rx="9" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="267" y="138" font-size="12.5" font-weight="700" fill="#15803d" text-anchor="middle">e = a·b</text>
+  <text x="267" y="153" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">data −6.0</text>
+
+  <!-- op + -->
+  <circle cx="364" cy="158" r="17" fill="#6366f1"/>
+  <text x="364" y="164" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">+</text>
+
+  <!-- d -->
+  <rect x="402" y="138" width="124" height="40" rx="9" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="464" y="156" font-size="12.5" font-weight="700" fill="#15803d" text-anchor="middle">d = e+c</text>
+  <text x="464" y="171" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">data 4.0</text>
+
+  <!-- op × 2 -->
+  <circle cx="562" cy="178" r="17" fill="#6366f1"/>
+  <text x="562" y="184" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">×</text>
+
+  <!-- L -->
+  <rect x="600" y="154" width="132" height="46" rx="10" fill="#0f172a"/>
+  <text x="666" y="174" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">L = d·f</text>
+  <text x="666" y="190" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#cbd5e1" text-anchor="middle">data −8.0</text>
+
+  <!-- arrows -->
+  <line x1="126" y1="111" x2="150" y2="134" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="126" y1="159" x2="150" y2="146" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="183" y1="140" x2="205" y2="140" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="329" y1="140" x2="349" y2="153" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="126" y1="233" x2="349" y2="164" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="381" y1="158" x2="402" y2="158" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="526" y1="158" x2="547" y2="172" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="496" y1="257" x2="547" y2="184" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="579" y1="178" x2="600" y2="177" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- legend -->
+  <rect x="40" y="320" width="14" height="14" rx="3" fill="#dbeafe" stroke="#3b82f6"/><text x="62" y="332" font-size="12" fill="#334155">leaf (input / parameter)</text>
+  <rect x="240" y="320" width="14" height="14" rx="3" fill="#f0fdf4" stroke="#22c55e"/><text x="262" y="332" font-size="12" fill="#334155">intermediate Value</text>
+  <circle cx="447" cy="327" r="8" fill="#6366f1"/><text x="462" y="332" font-size="12" fill="#334155">operation</text>
+  <rect x="556" y="320" width="14" height="14" rx="3" fill="#0f172a"/><text x="578" y="332" font-size="12" fill="#334155">output (the loss)</text>
+</svg>

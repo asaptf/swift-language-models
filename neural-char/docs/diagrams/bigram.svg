@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="420" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="42" font-size="22" font-weight="700" fill="#0f172a">The neural bigram: one matrix row per character</text>
+  <text x="40" y="66" font-size="13" fill="#64748b">W is a [V×V] grid of trainable logits. Row = current char; column = candidate next char.</text>
+
+  <!-- matrix label -->
+  <text x="120" y="104" font-size="13" font-weight="700" fill="#334155">W — logit matrix [V × V]</text>
+
+  <!-- column headers -->
+  <g font-size="12" font-weight="700" fill="#64748b" text-anchor="middle">
+    <text x="137" y="126">t</text><text x="171" y="126">h</text><text x="205" y="126">e</text><text x="239" y="126">␣</text><text x="273" y="126">o</text><text x="307" y="126">x</text>
+  </g>
+  <!-- row headers -->
+  <g font-size="12" font-weight="700" fill="#64748b" text-anchor="middle">
+    <text x="108" y="153">t</text><text x="108" y="187">h</text><text x="108" y="221">e</text><text x="108" y="255">␣</text><text x="108" y="289">o</text><text x="108" y="323">x</text>
+  </g>
+
+  <!-- grid background -->
+  <rect x="120" y="132" width="204" height="204" fill="#f8fafc" stroke="#e2e8f0"/>
+  <!-- highlight the 't' row -->
+  <rect x="120" y="132" width="204" height="34" fill="#fef3c7"/>
+  <!-- the t→h cell -->
+  <rect x="154" y="132" width="34" height="34" fill="#f59e0b"/>
+  <text x="171" y="153" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">hi</text>
+  <!-- grid lines -->
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="154" y1="132" x2="154" y2="336"/><line x1="188" y1="132" x2="188" y2="336"/><line x1="222" y1="132" x2="222" y2="336"/><line x1="256" y1="132" x2="256" y2="336"/><line x1="290" y1="132" x2="290" y2="336"/>
+    <line x1="120" y1="166" x2="324" y2="166"/><line x1="120" y1="200" x2="324" y2="200"/><line x1="120" y1="234" x2="324" y2="234"/><line x1="120" y1="268" x2="324" y2="268"/><line x1="120" y1="302" x2="324" y2="302"/>
+  </g>
+  <rect x="120" y="132" width="204" height="34" fill="none" stroke="#f59e0b" stroke-width="2"/>
+
+  <!-- arrow to softmax -->
+  <line x1="324" y1="149" x2="372" y2="149" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="374" y="133" width="92" height="32" rx="9" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="420" y="154" font-size="13" font-weight="700" fill="#4338ca" text-anchor="middle">softmax</text>
+
+  <!-- arrow to bar chart -->
+  <path d="M466 149 C 500 149, 500 178, 520 178" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- bar chart: P(next | 't') -->
+  <text x="600" y="126" font-size="12.5" font-weight="700" fill="#334155" text-anchor="middle">P(next char | current = 't')</text>
+  <line x1="512" y1="316" x2="708" y2="316" stroke="#94a3b8" stroke-width="1.5"/>
+  <g>
+    <rect x="520" y="186" width="22" height="130" rx="3" fill="#f59e0b"/>
+    <rect x="552" y="296" width="22" height="20" rx="3" fill="#a5b4fc"/>
+    <rect x="584" y="300" width="22" height="16" rx="3" fill="#a5b4fc"/>
+    <rect x="616" y="302" width="22" height="14" rx="3" fill="#a5b4fc"/>
+    <rect x="648" y="302" width="22" height="14" rx="3" fill="#a5b4fc"/>
+    <rect x="680" y="304" width="22" height="12" rx="3" fill="#a5b4fc"/>
+  </g>
+  <g font-size="12" font-weight="700" fill="#475569" text-anchor="middle">
+    <text x="531" y="333">h</text><text x="563" y="333">e</text><text x="595" y="333">␣</text><text x="627" y="333">o</text><text x="659" y="333">q</text><text x="691" y="333">x</text>
+  </g>
+  <text x="531" y="180" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#b45309" text-anchor="middle">0.62</text>
+
+  <!-- caption -->
+  <rect x="40" y="356" width="680" height="48" rx="10" fill="#f1f5f9" stroke="#e2e8f0"/>
+  <text x="58" y="378" font-size="12.5" fill="#334155">Training pushes the logits so that, after 't', the column for 'h' scores highest — the model learns "t → h → e",</text>
+  <text x="58" y="396" font-size="12.5" fill="#334155">i.e. the word "the". With V=29 there are V² = 841 logits, all learned by gradient descent from the ln(V) start.</text>
+</svg>

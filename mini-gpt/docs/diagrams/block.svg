@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 620" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="600" height="620" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="42" font-size="22" font-weight="700" fill="#0f172a">One Transformer block</text>
+  <text x="40" y="65" font-size="13" fill="#64748b">Two residual sub-layers. The vertical line is the "highway" the input rides straight through.</text>
+
+  <!-- main residual stream -->
+  <line x1="150" y1="92" x2="150" y2="556" stroke="#334155" stroke-width="3" marker-end="url(#ar)"/>
+  <text x="150" y="86" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">x  [B, T, C]</text>
+  <text x="150" y="582" font-size="13" font-weight="700" fill="#15803d" text-anchor="middle">output  [B, T, C]</text>
+  <text x="118" y="330" font-size="11" fill="#64748b" text-anchor="middle" transform="rotate(-90 118 330)">residual (identity) path — gradients flow straight down</text>
+
+  <!-- ADD 1 -->
+  <circle cx="150" cy="250" r="18" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="150" y="258" font-size="20" font-weight="700" fill="#f59e0b" text-anchor="middle">+</text>
+
+  <!-- branch 1: attention -->
+  <circle cx="150" cy="150" r="4" fill="#334155"/>
+  <line x1="150" y1="150" x2="214" y2="150" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="218" y="130" width="104" height="40" rx="9" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="270" y="155" font-size="13" font-weight="600" fill="#334155" text-anchor="middle">LayerNorm</text>
+  <line x1="322" y1="150" x2="356" y2="150" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="360" y="126" width="190" height="48" rx="9" fill="#e0e7ff" stroke="#6366f1"/>
+  <text x="455" y="146" font-size="13" font-weight="700" fill="#4338ca" text-anchor="middle">Causal Self-Attention</text>
+  <text x="455" y="163" font-size="11" fill="#6366f1" text-anchor="middle">mix across positions</text>
+  <!-- return to ADD1 -->
+  <path d="M455,174 L455,250 L170,250" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- ADD 2 -->
+  <circle cx="150" cy="470" r="18" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="150" y="478" font-size="20" font-weight="700" fill="#f59e0b" text-anchor="middle">+</text>
+
+  <!-- branch 2: MLP -->
+  <circle cx="150" cy="360" r="4" fill="#334155"/>
+  <line x1="150" y1="360" x2="214" y2="360" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="218" y="340" width="104" height="40" rx="9" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="270" y="365" font-size="13" font-weight="600" fill="#334155" text-anchor="middle">LayerNorm</text>
+  <line x1="322" y1="360" x2="356" y2="360" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="360" y="336" width="190" height="48" rx="9" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="455" y="356" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">MLP  (4× , GELU)</text>
+  <text x="455" y="373" font-size="11" fill="#3b82f6" text-anchor="middle">think at each position</text>
+  <path d="M455,384 L455,470 L170,470" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- equations -->
+  <rect x="40" y="500" width="520" height="40" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="60" y="525" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155">x = x + attention(norm(x));   x = x + mlp(norm(x))</text>
+</svg>

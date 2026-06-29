@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="470" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="42" font-size="22" font-weight="700" fill="#0f172a">Retrieval — ranking the corpus for one real query</text>
+  <text x="40" y="66" font-size="13.5" fill="#64748b">Actual scores from <tspan font-family="ui-monospace, Menlo, monospace" font-size="12">rag search "What do honey bees collect to make honey?"</tspan> on the example corpus.</text>
+
+  <!-- query flow -->
+  <rect x="40" y="86" width="246" height="44" rx="9" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="163" y="106" font-size="11.5" fill="#1d4ed8" text-anchor="middle">"What do honey bees collect</text>
+  <text x="163" y="122" font-size="11.5" fill="#1d4ed8" text-anchor="middle">to make honey?"</text>
+  <line x1="286" y1="108" x2="312" y2="108" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="314" y="86" width="120" height="44" rx="9" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="374" y="105" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">analyze</text>
+  <text x="374" y="121" font-size="9.5" fill="#3b82f6" text-anchor="middle">drop stopwords</text>
+  <line x1="434" y1="108" x2="460" y2="108" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="462" y="86" width="358" height="44" rx="9" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="641" y="106" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">honey · bees · collect · make</text>
+  <text x="641" y="122" font-size="9.5" fill="#16a34a" text-anchor="middle">("what / do / to" dropped as stopwords)</text>
+
+  <!-- chart -->
+  <text x="40" y="166" font-size="12" font-weight="700" fill="#334155">TOP-4 CHUNKS BY BM25 SCORE</text>
+
+  <!-- gridlines -->
+  <g stroke="#eef2f7" stroke-width="1">
+    <line x1="350" y1="180" x2="350" y2="372"/>
+    <line x1="480" y1="180" x2="480" y2="372"/>
+    <line x1="610" y1="180" x2="610" y2="372"/>
+    <line x1="740" y1="180" x2="740" y2="372"/>
+  </g>
+  <g font-size="10" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="middle">
+    <text x="350" y="388">1</text><text x="480" y="388">2</text><text x="610" y="388">3</text><text x="740" y="388">4</text>
+  </g>
+  <text x="540" y="406" font-size="11" fill="#64748b" text-anchor="middle">BM25 score →</text>
+
+  <!-- bars (scale: 130 px per score unit, x0 = 220) -->
+  <!-- #5  3.908 -->
+  <text x="210" y="220" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">honey_bees #5</text>
+  <rect x="220" y="200" width="508" height="28" rx="5" fill="#86efac" stroke="#22c55e"/>
+  <text x="736" y="220" font-size="12" font-weight="700" fill="#15803d">3.908</text>
+
+  <!-- #6  3.745 -->
+  <text x="210" y="264" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">honey_bees #6</text>
+  <rect x="220" y="244" width="487" height="28" rx="5" fill="#86efac" stroke="#22c55e"/>
+  <text x="715" y="264" font-size="12" font-weight="700" fill="#15803d">3.745</text>
+
+  <!-- #4  3.708 -->
+  <text x="210" y="308" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">honey_bees #4</text>
+  <rect x="220" y="288" width="482" height="28" rx="5" fill="#86efac" stroke="#22c55e"/>
+  <text x="710" y="308" font-size="12" font-weight="700" fill="#15803d">3.708</text>
+
+  <!-- volcano #8  1.922 -->
+  <text x="210" y="352" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">volcanoes #8</text>
+  <rect x="220" y="332" width="250" height="28" rx="5" fill="#fecdd3" stroke="#f43f5e"/>
+  <text x="478" y="352" font-size="12" font-weight="700" fill="#be123c">1.922</text>
+
+  <!-- gap bracket -->
+  <line x1="478" y1="318" x2="478" y2="332" stroke="#f43f5e" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <line x1="702" y1="318" x2="702" y2="332" stroke="#f43f5e" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <text x="590" y="329" font-size="10.5" font-weight="700" fill="#be123c" text-anchor="middle">relevance gap</text>
+
+  <!-- takeaway -->
+  <rect x="40" y="416" width="780" height="40" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="58" y="441" font-size="12.5" fill="#475569">The three on-topic bee passages cluster near 3.7–3.9; the unrelated volcano chunk trails far behind. <tspan font-weight="700" fill="#334155">Retrieval clearly works</tspan> — independent of any model.</text>
+</svg>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 470" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="470" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#0f172a">Embeddings: meaning + position</text>
+  <text x="40" y="68" font-size="14" fill="#64748b">Each id becomes a learned vector (what), and each slot a learned vector (where). We add them.</text>
+
+  <!-- TOKEN LANE -->
+  <text x="40" y="110" font-size="12" font-weight="700" fill="#1d4ed8">TOKEN IDS  [T]</text>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="13" text-anchor="middle">
+    <rect x="40" y="120" width="36" height="30" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="58" y="140" fill="#1d4ed8">17</text>
+    <rect x="40" y="152" width="36" height="30" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="58" y="172" fill="#1d4ed8">43</text>
+    <rect x="40" y="184" width="36" height="30" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="58" y="204" fill="#1d4ed8">52</text>
+    <rect x="40" y="216" width="36" height="30" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="58" y="236" fill="#1d4ed8">54</text>
+  </g>
+  <line x1="84" y1="178" x2="126" y2="178" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="130" y="120" width="150" height="116" rx="10" fill="#eff6ff" stroke="#3b82f6"/>
+  <text x="205" y="160" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">Token embedding</text>
+  <text x="205" y="180" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#3b82f6" text-anchor="middle">table [60, 128]</text>
+  <text x="205" y="206" font-size="11" fill="#64748b" text-anchor="middle">one row per character</text>
+  <line x1="284" y1="178" x2="326" y2="178" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- token vectors -->
+  <g>
+    <rect x="330" y="124" width="150" height="16" rx="4" fill="#bfdbfe" stroke="#3b82f6"/>
+    <rect x="330" y="156" width="150" height="16" rx="4" fill="#bfdbfe" stroke="#3b82f6"/>
+    <rect x="330" y="188" width="150" height="16" rx="4" fill="#bfdbfe" stroke="#3b82f6"/>
+    <rect x="330" y="220" width="150" height="16" rx="4" fill="#bfdbfe" stroke="#3b82f6"/>
+    <text x="405" y="252" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8" text-anchor="middle">token vectors [T,128]</text>
+  </g>
+
+  <!-- POSITION LANE -->
+  <text x="40" y="300" font-size="12" font-weight="700" fill="#6d28d9">POSITIONS  0..T−1</text>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="13" text-anchor="middle">
+    <rect x="40" y="310" width="36" height="26" rx="6" fill="#ede9fe" stroke="#8b5cf6"/><text x="58" y="328" fill="#6d28d9">0</text>
+    <rect x="40" y="338" width="36" height="26" rx="6" fill="#ede9fe" stroke="#8b5cf6"/><text x="58" y="356" fill="#6d28d9">1</text>
+    <rect x="40" y="366" width="36" height="26" rx="6" fill="#ede9fe" stroke="#8b5cf6"/><text x="58" y="384" fill="#6d28d9">2</text>
+    <rect x="40" y="394" width="36" height="26" rx="6" fill="#ede9fe" stroke="#8b5cf6"/><text x="58" y="412" fill="#6d28d9">3</text>
+  </g>
+  <line x1="84" y1="362" x2="126" y2="362" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="130" y="306" width="150" height="112" rx="10" fill="#f5f3ff" stroke="#8b5cf6"/>
+  <text x="205" y="346" font-size="13" font-weight="700" fill="#6d28d9" text-anchor="middle">Positional embedding</text>
+  <text x="205" y="366" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#8b5cf6" text-anchor="middle">table [64, 128]</text>
+  <text x="205" y="392" font-size="11" fill="#64748b" text-anchor="middle">one row per slot</text>
+  <line x1="284" y1="362" x2="326" y2="362" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
+  <g>
+    <rect x="330" y="308" width="150" height="16" rx="4" fill="#ddd6fe" stroke="#8b5cf6"/>
+    <rect x="330" y="340" width="150" height="16" rx="4" fill="#ddd6fe" stroke="#8b5cf6"/>
+    <rect x="330" y="372" width="150" height="16" rx="4" fill="#ddd6fe" stroke="#8b5cf6"/>
+    <rect x="330" y="404" width="150" height="16" rx="4" fill="#ddd6fe" stroke="#8b5cf6"/>
+    <text x="405" y="436" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#6d28d9" text-anchor="middle">position vectors [T,128]</text>
+  </g>
+
+  <!-- PLUS -->
+  <circle cx="545" cy="270" r="22" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="545" y="279" font-size="26" font-weight="700" fill="#f59e0b" text-anchor="middle">+</text>
+  <line x1="484" y1="180" x2="528" y2="255" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="484" y1="360" x2="528" y2="285" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="568" y1="270" x2="612" y2="270" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- OUTPUT -->
+  <rect x="616" y="206" width="224" height="128" rx="12" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="728" y="234" font-size="13" font-weight="700" fill="#15803d" text-anchor="middle">x = token + position</text>
+  <rect x="648" y="248" width="160" height="14" rx="4" fill="#bbf7d0" stroke="#22c55e"/>
+  <rect x="648" y="268" width="160" height="14" rx="4" fill="#bbf7d0" stroke="#22c55e"/>
+  <rect x="648" y="288" width="160" height="14" rx="4" fill="#bbf7d0" stroke="#22c55e"/>
+  <text x="728" y="324" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">[B, T, 128]</text>
+
+  <text x="616" y="364" font-size="12" fill="#64748b">Same position table is reused for every</text>
+  <text x="616" y="382" font-size="12" fill="#64748b">sequence in the batch (broadcast over B).</text>
+</svg>

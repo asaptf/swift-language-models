@@ -1,0 +1,47 @@
+# ──────────────────────────────────────────────────────────────────────────
+# Swift Package Manager build products
+# (patterns without a leading slash match at any depth, so this one .gitignore
+#  covers mini-gpt/.build, neural-char/.build, swift-rag/.build, etc.)
+# ──────────────────────────────────────────────────────────────────────────
+.build/
+.swiftpm/
+*.swiftmodule
+
+# Note: Package.resolved IS committed on purpose (reproducible dependency
+# pins for these executable demos), so it is intentionally not ignored.
+
+# ──────────────────────────────────────────────────────────────────────────
+# Xcode
+# ──────────────────────────────────────────────────────────────────────────
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+DerivedData/
+
+# ──────────────────────────────────────────────────────────────────────────
+# Editors / IDEs
+# ──────────────────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+
+# ──────────────────────────────────────────────────────────────────────────
+# macOS
+# ──────────────────────────────────────────────────────────────────────────
+.DS_Store
+
+# ──────────────────────────────────────────────────────────────────────────
+# Model weights, tokenizers & derived artifacts — NOT redistributed here.
+# These are downloaded by each sub-project's run.sh, or rebuilt on demand.
+# ──────────────────────────────────────────────────────────────────────────
+# swift-rag: TinyStories checkpoint + tokenizer (fetched by run.sh; ~60 MB),
+# and the BM25 index, which is rebuilt from ./corpus on demand.
+swift-rag/models/
+swift-rag/index.json
+
+# Generic ML weight/checkpoint formats, wherever they appear.
+*.bin
+*.gguf
+*.safetensors
+*.ckpt
+*.pt

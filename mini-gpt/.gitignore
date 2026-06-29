@@ -1,0 +1,10 @@
+# SwiftPM build products and resolved dependencies
+.build/
+.swiftpm/
+
+# Xcode
+*.xcodeproj
+DerivedData/
+
+# macOS
+.DS_Store

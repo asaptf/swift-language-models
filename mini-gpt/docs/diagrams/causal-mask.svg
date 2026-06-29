@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 540" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="760" height="540" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#0f172a">The causal mask: no peeking ahead</text>
+  <text x="40" y="68" font-size="13" fill="#64748b">Row = the position doing the asking (query i). Column = the position being looked at (key j).</text>
+
+  <!-- axis titles -->
+  <text x="348" y="112" font-size="13" font-weight="700" fill="#475569" text-anchor="middle">key position  j  →</text>
+  <text x="150" y="290" font-size="13" font-weight="700" fill="#475569" text-anchor="middle" transform="rotate(-90 150 290)">query position  i  ↓</text>
+
+  <!-- column numbers -->
+  <g font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="middle">
+    <text x="233" y="140">0</text><text x="279" y="140">1</text><text x="325" y="140">2</text><text x="371" y="140">3</text><text x="417" y="140">4</text><text x="463" y="140">5</text>
+  </g>
+  <!-- row numbers -->
+  <g font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="middle">
+    <text x="196" y="183">0</text><text x="196" y="229">1</text><text x="196" y="275">2</text><text x="196" y="321">3</text><text x="196" y="367">4</text><text x="196" y="413">5</text>
+  </g>
+
+  <!-- grid cells: green = allowed (j<=i), red = masked (j>i) -->
+  <g font-size="11" font-family="ui-monospace, Menlo, monospace" text-anchor="middle">
+    <!-- i=0 -->
+    <rect x="210" y="150" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="256" y="150" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="279" y="178" fill="#be123c">−∞</text>
+    <rect x="302" y="150" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="325" y="178" fill="#be123c">−∞</text>
+    <rect x="348" y="150" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="371" y="178" fill="#be123c">−∞</text>
+    <rect x="394" y="150" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="417" y="178" fill="#be123c">−∞</text>
+    <rect x="440" y="150" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="463" y="178" fill="#be123c">−∞</text>
+    <!-- i=1 -->
+    <rect x="210" y="196" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="256" y="196" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="302" y="196" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="325" y="224" fill="#be123c">−∞</text>
+    <rect x="348" y="196" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="371" y="224" fill="#be123c">−∞</text>
+    <rect x="394" y="196" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="417" y="224" fill="#be123c">−∞</text>
+    <rect x="440" y="196" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="463" y="224" fill="#be123c">−∞</text>
+    <!-- i=2 -->
+    <rect x="210" y="242" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="256" y="242" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="302" y="242" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="348" y="242" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="371" y="270" fill="#be123c">−∞</text>
+    <rect x="394" y="242" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="417" y="270" fill="#be123c">−∞</text>
+    <rect x="440" y="242" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="463" y="270" fill="#be123c">−∞</text>
+    <!-- i=3 -->
+    <rect x="210" y="288" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="256" y="288" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="302" y="288" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="348" y="288" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="394" y="288" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="417" y="316" fill="#be123c">−∞</text>
+    <rect x="440" y="288" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="463" y="316" fill="#be123c">−∞</text>
+    <!-- i=4 -->
+    <rect x="210" y="334" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="256" y="334" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="302" y="334" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="348" y="334" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="394" y="334" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="440" y="334" width="46" height="46" fill="#fee2e2" stroke="#fecaca"/><text x="463" y="362" fill="#be123c">−∞</text>
+    <!-- i=5 -->
+    <rect x="210" y="380" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="256" y="380" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="302" y="380" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="348" y="380" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="394" y="380" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+    <rect x="440" y="380" width="46" height="46" fill="#dcfce7" stroke="#bbf7d0"/>
+  </g>
+  <!-- diagonal emphasis -->
+  <line x1="210" y1="150" x2="486" y2="426" stroke="#16a34a" stroke-width="2" stroke-dasharray="4 4" opacity="0.7"/>
+  <text x="500" y="420" font-size="11" fill="#16a34a">i = j (self)</text>
+
+  <!-- right-hand explanation -->
+  <rect x="520" y="150" width="200" height="120" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="536" y="174" font-size="12" font-weight="700" fill="#0f172a">How it is built</text>
+  <text x="536" y="198" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#334155">mask = (i &lt; j)</text>
+  <text x="536" y="216" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#334155">     ? −1e9 : 0</text>
+  <text x="536" y="244" font-size="11" fill="#64748b">Added to the scores</text>
+  <text x="536" y="260" font-size="11" fill="#64748b">before softmax.</text>
+
+  <!-- legend -->
+  <rect x="210" y="452" width="20" height="20" rx="5" fill="#dcfce7" stroke="#22c55e"/>
+  <text x="238" y="467" font-size="13" fill="#15803d">can attend  (j ≤ i, past + self)</text>
+  <rect x="210" y="482" width="20" height="20" rx="5" fill="#fee2e2" stroke="#ef4444"/>
+  <text x="238" y="497" font-size="13" fill="#be123c">masked  (j &gt; i, the future) — weight ≈ 0 after softmax</text>
+</svg>

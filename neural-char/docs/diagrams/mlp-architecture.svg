@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 478" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="478" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="42" font-size="22" font-weight="700" fill="#0f172a">The MLP — embeddings → hidden layer → logits</text>
+  <text x="40" y="66" font-size="13" fill="#64748b">Conditions on the previous blockSize = 3 characters. Same autograd engine, just a bigger forward graph.</text>
+
+  <text x="700" y="86" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="end">SHAPE</text>
+
+  <!-- 1 context -->
+  <rect x="250" y="92" width="260" height="44" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="380" y="112" font-size="14" font-weight="600" fill="#1d4ed8" text-anchor="middle">context ids:  [ t , h , e ]</text>
+  <text x="380" y="128" font-size="11" fill="#3b82f6" text-anchor="middle">the three preceding characters</text>
+  <text x="700" y="118" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">[3]</text>
+  <line x1="380" y1="136" x2="380" y2="154" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 2 embedding -->
+  <rect x="250" y="156" width="260" height="52" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="380" y="178" font-size="14" font-weight="600" fill="#15803d" text-anchor="middle">Embedding lookup  C[id]</text>
+  <text x="380" y="196" font-size="11" fill="#15803d" text-anchor="middle">each id → its learned vector</text>
+  <text x="700" y="186" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">[3, 4]</text>
+  <text x="232" y="186" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="end">C : [V × 4]</text>
+  <line x1="380" y1="208" x2="380" y2="226" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 3 concat -->
+  <rect x="250" y="228" width="260" height="42" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="380" y="254" font-size="14" font-weight="600" fill="#15803d" text-anchor="middle">flatten / concatenate → x</text>
+  <text x="700" y="254" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">[12]</text>
+  <line x1="380" y1="270" x2="380" y2="288" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 4 hidden -->
+  <rect x="250" y="290" width="260" height="52" rx="10" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="380" y="312" font-size="14" font-weight="600" fill="#4338ca" text-anchor="middle">h = tanh(W1·x + b1)</text>
+  <text x="380" y="330" font-size="11" fill="#6366f1" text-anchor="middle">mix the context, add nonlinearity</text>
+  <text x="700" y="320" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">[24]</text>
+  <text x="232" y="316" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="end">W1:[24×12]  b1:[24]</text>
+  <line x1="380" y1="342" x2="380" y2="360" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 5 logits -->
+  <rect x="250" y="362" width="260" height="46" rx="10" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="380" y="384" font-size="14" font-weight="600" fill="#b45309" text-anchor="middle">logits = W2·h + b2</text>
+  <text x="380" y="400" font-size="11" fill="#b45309" text-anchor="middle">one score per vocabulary char</text>
+  <text x="700" y="388" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">[V]</text>
+  <text x="232" y="388" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="end">W2:[V×24]  b2:[V]</text>
+  <line x1="380" y1="408" x2="380" y2="426" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 6 softmax -->
+  <rect x="250" y="428" width="260" height="40" rx="10" fill="#0f172a"/>
+  <text x="380" y="453" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">softmax → P(next character)</text>
+  <text x="700" y="452" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="end">[V]</text>
+</svg>

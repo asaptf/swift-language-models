@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arS" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+    </marker>
+    <marker id="arE" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="470" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="42" font-size="22" font-weight="700" fill="#0f172a">Chunking — overlapping windows over a document</text>
+  <text x="40" y="66" font-size="13.5" fill="#64748b">chunkSize = 800 characters, overlap = 150, so each window starts step = 800 − 150 = 650 characters after the last.</text>
+
+  <!-- overlap bands (drawn first, behind everything) -->
+  <rect x="294" y="150" width="54" height="158" fill="#f59e0b" opacity="0.14"/>
+  <rect x="528" y="150" width="54" height="158" fill="#f59e0b" opacity="0.14"/>
+
+  <!-- document bar -->
+  <text x="60" y="138" font-size="12" font-weight="700" fill="#334155">ONE DOCUMENT  (characters →)</text>
+  <rect x="60" y="150" width="738" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="74" y="172" font-size="12.5" font-family="ui-monospace, Menlo, monospace" fill="#64748b">Volcanoes and How They Erupt … magma rises and collects … it is called lava …</text>
+
+  <!-- char ticks -->
+  <g font-size="10" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="middle">
+    <line x1="60"  y1="184" x2="60"  y2="192" stroke="#cbd5e1"/><text x="60"  y="204">0</text>
+    <line x1="294" y1="184" x2="294" y2="192" stroke="#cbd5e1"/><text x="294" y="204">650</text>
+    <line x1="348" y1="184" x2="348" y2="192" stroke="#cbd5e1"/><text x="348" y="204">800</text>
+    <line x1="528" y1="184" x2="528" y2="192" stroke="#cbd5e1"/><text x="528" y="204">1300</text>
+    <line x1="582" y1="184" x2="582" y2="192" stroke="#cbd5e1"/><text x="582" y="204">1450</text>
+    <line x1="798" y1="184" x2="798" y2="192" stroke="#cbd5e1"/><text x="792" y="204">2000</text>
+  </g>
+
+  <!-- chunk windows -->
+  <rect x="60"  y="222" width="288" height="28" rx="7" fill="#dcfce7" stroke="#22c55e"/>
+  <text x="204" y="241" font-size="12" font-weight="600" fill="#15803d" text-anchor="middle">chunk #0 · position 0</text>
+
+  <rect x="294" y="256" width="288" height="28" rx="7" fill="#dcfce7" stroke="#22c55e"/>
+  <text x="438" y="275" font-size="12" font-weight="600" fill="#15803d" text-anchor="middle">chunk #1 · position 650</text>
+
+  <rect x="528" y="290" width="270" height="28" rx="7" fill="#dcfce7" stroke="#22c55e"/>
+  <text x="663" y="309" font-size="12" font-weight="600" fill="#15803d" text-anchor="middle">chunk #2 · position 1300</text>
+
+  <!-- step arrow between chunk #0 and #1 starts -->
+  <line x1="60" y1="216" x2="294" y2="216" stroke="#b45309" stroke-width="1.2" marker-start="url(#arS)" marker-end="url(#arE)"/>
+  <text x="177" y="214" font-size="10.5" font-weight="700" fill="#b45309" text-anchor="middle">step = 650</text>
+
+  <!-- overlap callouts -->
+  <text x="321" y="338" font-size="10.5" font-weight="700" fill="#b45309" text-anchor="middle">overlap</text>
+  <text x="321" y="351" font-size="10" fill="#d97706" text-anchor="middle">150 chars</text>
+  <text x="555" y="338" font-size="10.5" font-weight="700" fill="#b45309" text-anchor="middle">overlap</text>
+  <text x="555" y="351" font-size="10" fill="#d97706" text-anchor="middle">150 chars</text>
+
+  <!-- metadata card -->
+  <rect x="60" y="368" width="738" height="84" rx="12" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="78" y="392" font-size="12.5" font-weight="700" fill="#15803d">Every chunk remembers where it came from — that is what lets an answer cite its sources:</text>
+  <text x="78" y="418" font-size="12.5" font-family="ui-monospace, Menlo, monospace" fill="#334155">DocumentChunk(source: "volcanoes.txt", position: 650,</text>
+  <text x="78" y="436" font-size="12.5" font-family="ui-monospace, Menlo, monospace" fill="#334155">              text: "…magma rises and collects in a chamber below the surface…")</text>
+
+  <!-- why overlap note -->
+  <text x="40" y="466" font-size="11" fill="#94a3b8">The amber overlap means a sentence that straddles a boundary still appears whole inside one of the two neighbouring chunks.</text>
+</svg>

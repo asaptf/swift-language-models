@@ -1,0 +1,9 @@
+# Swift Package Manager build products
+.build/
+.swiftpm/
+
+# Downloaded model weights + tokenizer (fetched by run.sh; can be hundreds of MB)
+models/
+
+# The on-disk BM25 index is a derived artifact; rebuilt from ./corpus on demand.
+index.json

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="760" height="440" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="42" font-size="22" font-weight="700" fill="#0f172a">Loss falling from the ln(V) baseline</text>
+  <text x="40" y="66" font-size="13" fill="#64748b">Real runs on the built-in sample (V=29). Both start at uniform-guessing; the MLP reaches a far lower loss.</text>
+
+  <!-- gridlines -->
+  <g stroke="#eef2f7" stroke-width="1">
+    <line x1="90" y1="90" x2="700" y2="90"/>
+    <line x1="90" y1="157.5" x2="700" y2="157.5"/>
+    <line x1="90" y1="225" x2="700" y2="225"/>
+    <line x1="90" y1="292.5" x2="700" y2="292.5"/>
+    <line x1="90" y1="360" x2="700" y2="360"/>
+  </g>
+  <g font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="end">
+    <text x="80" y="94">4</text><text x="80" y="161">3</text><text x="80" y="229">2</text><text x="80" y="296">1</text><text x="80" y="364">0</text>
+  </g>
+
+  <!-- axes -->
+  <line x1="90" y1="90" x2="90" y2="360" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="90" y1="360" x2="700" y2="360" stroke="#94a3b8" stroke-width="1.5"/>
+  <g font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="middle">
+    <text x="90" y="378">0%</text><text x="242" y="378">25%</text><text x="395" y="378">50%</text><text x="547" y="378">75%</text><text x="700" y="378">100%</text>
+  </g>
+  <text x="395" y="400" font-size="12" fill="#64748b" text-anchor="middle">training progress  (bigram: 100 epochs · MLP: 2500 steps)</text>
+  <text x="44" y="225" font-size="12" fill="#64748b" text-anchor="middle" transform="rotate(-90 44 225)">loss (cross-entropy, nats)</text>
+
+  <!-- ln(V) baseline -->
+  <line x1="90" y1="132.7" x2="700" y2="132.7" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="98" y="127" font-size="11" font-weight="700" fill="#b45309">ln(V) = 3.367  · uniform guessing (the starting line)</text>
+
+  <!-- bigram curve (green) -->
+  <polyline fill="none" stroke="#22c55e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"
+    points="90,132.7 151,240.3 212,256.0 273,261.5 334,264.3 395,265.9 456,267.0 517,267.7 578,268.2 639,268.6 700,268.9"/>
+  <!-- MLP curve (indigo) -->
+  <polyline fill="none" stroke="#6366f1" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"
+    points="90,120.4 151,216.2 212,287.4 273,314.4 334,324.7 395,331.8 456,335.0 517,337.4 578,338.8 639,340.6 700,340.0"/>
+
+  <!-- end dots + labels -->
+  <circle cx="700" cy="268.9" r="4" fill="#22c55e"/>
+  <text x="694" y="262" font-size="12" font-weight="700" fill="#15803d" text-anchor="end">bigram ≈ 1.35</text>
+  <circle cx="700" cy="340.0" r="4" fill="#6366f1"/>
+  <text x="694" y="356" font-size="12" font-weight="700" fill="#4338ca" text-anchor="end">MLP ≈ 0.30</text>
+
+  <!-- legend -->
+  <rect x="250" y="414" width="14" height="14" rx="3" fill="#22c55e"/><text x="272" y="426" font-size="12" fill="#334155">neural bigram (1-char context)</text>
+  <rect x="500" y="414" width="14" height="14" rx="3" fill="#6366f1"/><text x="522" y="426" font-size="12" fill="#334155">MLP (3-char context)</text>
+</svg>

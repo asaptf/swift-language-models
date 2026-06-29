@@ -1,0 +1,48 @@
+swift-rag — an educational Retrieval-Augmented Generation (RAG) demo in Swift
+=============================================================================
+
+This project as a whole is licensed under the Apache License, Version 2.0.
+See the SPDX-License-Identifier headers at the top of each source file.
+
+
+THIRD-PARTY / VENDORED CODE
+---------------------------
+
+Sources/rag/vendor/llama2.swift
+-------------------------------
+This file is vendored verbatim (byte-for-byte) from:
+
+    Repository : https://github.com/asaptf/swift-os
+    Path       : userland/lib/llama2.swift
+    License    : Apache-2.0 (SPDX-License-Identifier preserved in the file header)
+
+It is a portable, I/O-free Llama-2 inference engine written in (Embedded-
+compatible) Swift. It is itself a faithful Swift re-implementation of the
+forward pass and SentencePiece-style BPE tokenizer from:
+
+    llama2.c  by Andrej Karpathy
+    Repository : https://github.com/karpathy/llama2.c
+    License    : MIT
+
+We use this engine through its PUBLIC INTERFACE ONLY and do not modify its
+numerics. All credit for the inference math belongs to the upstream authors:
+
+  * Andrej Karpathy        — original llama2.c (the reference forward pass,
+                             the Q8_0 "runq.c" quantized path, and the
+                             tokenizer.bin format / encode-decode algorithm).
+  * The asaptf/swift-os authors — the freestanding Swift port (Mathf scalar
+                             transcendentals, NEON dot-products, the Llama2 /
+                             QLlama2 / LlamaTokenizer types, llamaGenerate).
+
+
+MODELS AND TOKENIZER (downloaded at runtime, NOT redistributed here)
+--------------------------------------------------------------------
+run.sh downloads, on first use, the TinyStories checkpoints and tokenizer that
+accompany llama2.c. These are NOT part of this repository:
+
+  * tokenizer.bin   — from github.com/karpathy/llama2.c (MIT).
+  * stories*.bin     — TinyStories checkpoints published by Andrej Karpathy at
+                       huggingface.co/karpathy/tinyllamas.
+
+The TinyStories dataset/models are the work of their respective authors; this
+project merely consumes them as a local inference target for demonstration.
