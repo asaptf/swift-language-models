@@ -13,6 +13,13 @@ miniature, on a real ML framework, with every step written out explicitly.
 > with **no** neural network. MiniGPT is the neural sequel: same task (predict
 > the next character), but now with embeddings, attention, and gradient descent.
 
+> 📚 **Companion book.** This part is the model built in Parts III and V of
+> *How LLMs Work — From Zero to Your Own Transformer* by Andrey Sapunov
+> ([EN](https://www.amazon.com/dp/B0H7BPJLHC) ·
+> [ES](https://www.amazon.com/dp/B0H7C1D3NT) ·
+> [ES/amazon.es](https://www.amazon.es/dp/B0H7C1D3NT)) — see the
+> [repository README](../README.md#the-companion-book).
+
 ---
 
 ## Requirements

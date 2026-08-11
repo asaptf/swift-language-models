@@ -16,6 +16,13 @@ frameworks (no Accelerate, Metal, or MLX). It builds and runs identically on
 > illustrated build-it-yourself guide to backpropagation — read it top to bottom
 > like a textbook. This README is just the map.
 
+> 📚 **Companion book.** This part backs Chapters 6–7 of *How LLMs Work — From
+> Zero to Your Own Transformer* by Andrey Sapunov
+> ([EN](https://www.amazon.com/dp/B0H7BPJLHC) ·
+> [ES](https://www.amazon.com/dp/B0H7C1D3NT) ·
+> [ES/amazon.es](https://www.amazon.es/dp/B0H7C1D3NT)) — see the
+> [repository README](../README.md#the-companion-book).
+
 ---
 
 ## Quick start

@@ -29,6 +29,13 @@ Swift toolchain.
 > hand-drawn [diagrams](docs/diagrams), the real code, and exercises. This README is the
 > quick reference; the textbook is the deep dive.
 
+> 📚 **Companion book.** This part is Chapter 20 of *How LLMs Work — From Zero to
+> Your Own Transformer* by Andrey Sapunov
+> ([EN](https://www.amazon.com/dp/B0H7BPJLHC) ·
+> [ES](https://www.amazon.com/dp/B0H7C1D3NT) ·
+> [ES/amazon.es](https://www.amazon.es/dp/B0H7C1D3NT)) — see the
+> [repository README](../README.md#the-companion-book).
+
 ---
 
 ## What is RAG, and why?

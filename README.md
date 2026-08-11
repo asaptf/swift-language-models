@@ -19,6 +19,7 @@ works* — not just how to call an API.
 ## Table of contents
 
 - [Why this exists](#why-this-exists)
+- [The companion book](#the-companion-book)
 - [The four parts at a glance](#the-four-parts-at-a-glance)
 - [Quick start](#quick-start)
 - [The learning journey](#the-learning-journey)
@@ -58,6 +59,40 @@ retrieval, and prompting.
 > scalars instead of tensors; Part 4 uses a 15M-parameter toy model. These are
 > deliberate choices: the goal is to make the *ideas* visible, not to set
 > benchmarks. Each part says plainly where it trades performance for clarity.
+
+---
+
+## The companion book
+
+This repository is the **code companion to the book *How LLMs Work — From Zero to
+Your Own Transformer*** by **Andrey Sapunov**. The book is the prose half of the
+same climb: what a token really is, how attention works, how training works, what
+RAG and agents actually do — written plain-language first, with *engineering
+asides* for readers who want the formulas. It uses **Swift** for every code
+example, and its chapters point straight at the parts in this repo:
+[`ngram.swift`](ngram.swift) (Chapters 2 and 5), [`neural-char/`](neural-char/)
+(Chapters 6–7), [`mini-gpt/`](mini-gpt/) (Parts III and V),
+[`swift-rag/`](swift-rag/) (Chapter 20).
+
+| Edition | Store | Link |
+|---|---|---|
+| 🇬🇧 **English** — *How LLMs Work: From Zero to Your Own Transformer* | Amazon US | [amazon.com/dp/B0H7BPJLHC](https://www.amazon.com/dp/B0H7BPJLHC) |
+| 🇪🇸 **Español** — *Cómo funciona un LLM: De cero a tu propio Transformer* | Amazon US | [amazon.com/dp/B0H7C1D3NT](https://www.amazon.com/dp/B0H7C1D3NT) |
+| 🇪🇸 **Español** — *Cómo funciona un LLM: De cero a tu propio Transformer* | Amazon ES | [amazon.es/dp/B0H7C1D3NT](https://www.amazon.es/dp/B0H7C1D3NT) |
+
+You can read the book without ever cloning this repo, and you can work through
+this repo without ever opening the book — but they were written to be used
+together: the book explains the mechanism, the code here lets you run it, break
+it, and watch what changes.
+
+### Also by the author
+
+- **[How Modern Voice-to-Voice AI Models Work](https://hackernoon.com/how-modern-voice-to-voice-ai-models-work)**
+  (HackerNoon) — a long-read on speech-to-speech systems: cascade vs.
+  speech-native architectures, neural audio codecs and RVQ, streaming and the
+  real cost of the KV-cache, full-duplex conversation, and what closed realtime
+  APIs do and don't disclose. A natural next step once the text-only Transformer
+  in Part 3 makes sense.
 
 ---
 

@@ -18,6 +18,12 @@ import Foundation
 //  the previous few characters, and then generates brand-new text with the same
 //  "flavor" as the training data.
 //
+//  COMPANION BOOK
+//  --------------
+//  This file is the model discussed in Chapters 2 and 5 of "How LLMs Work —
+//  From Zero to Your Own Transformer" by Andrey Sapunov. See the repository
+//  README ("The companion book") for the editions and links.
+//
 //  WHAT IS AN N-GRAM MODEL?
 //  ------------------------
 //  An "n-gram" is a contiguous run of n items — here, n characters. This model
