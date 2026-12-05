@@ -1,0 +1,49 @@
+# CI: run ./test.sh — the same smoke test you run locally — on Linux and macOS.
+#
+# test.sh builds every part, runs Part 1, runs Part 2's gradient check plus a
+# short bigram, and checks Part 4's BM25 retrieval. Nothing is downloaded and
+# nothing is trained for long, so a run takes minutes.
+#
+#   linux  — Parts 1, 2, 4 on the oldest Swift the README promises (5.9) and on
+#            the newest release. Part 3 is skipped there automatically: MLX
+#            needs Apple Silicon.
+#   macos  — all four parts on an Apple-Silicon runner, including the MLX build
+#            of Part 3 (compile only; it needs no GPU to build).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux · Swift ${{ matrix.swift }}
+    runs-on: ubuntu-latest
+    container: swift:${{ matrix.swift }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        swift: ["5.9", "latest"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: ./test.sh
+
+  macos:
+    name: macOS · Apple Silicon
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: ./test.sh
