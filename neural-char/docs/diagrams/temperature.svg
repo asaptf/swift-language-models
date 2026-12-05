@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Temperature: one dial on the same distribution</title>
+  <desc>p = softmax(logits / T). Identical logits in all three panels — only T changes the shape.</desc>
   <rect x="0" y="0" width="760" height="400" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
   <text x="40" y="42" font-size="22" font-weight="700" fill="#0f172a">Temperature: one dial on the same distribution</text>
   <text x="40" y="66" font-size="13" fill="#64748b">p = softmax(logits / T). Identical logits in all three panels — only T changes the shape.</text>
@@ -29,7 +31,7 @@
     <rect x="166" y="316.7" width="26" height="3.3" rx="3" fill="#a5b4fc"/>
     <rect x="200" y="318.7" width="26" height="1.3" rx="3" fill="#a5b4fc"/>
   </g>
-  <text x="77" y="132" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#4338ca" text-anchor="middle">.83</text>
+  <text x="77" y="154" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#ffffff" text-anchor="middle">.83</text>
 
   <!-- Panel 2: T=1.0 -->
   <g>
@@ -39,7 +41,7 @@
     <rect x="398" y="303.5" width="26" height="16.5" rx="3" fill="#a5b4fc"/>
     <rect x="432" y="310.1" width="26" height="9.9" rx="3" fill="#a5b4fc"/>
   </g>
-  <text x="309" y="192" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#4338ca" text-anchor="middle">.55</text>
+  <text x="309" y="192" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#4338ca" text-anchor="middle">.55</text>
 
   <!-- Panel 3: T=2.0 -->
   <g>
@@ -49,7 +51,7 @@
     <rect x="630" y="290.3" width="26" height="29.7" rx="3" fill="#a5b4fc"/>
     <rect x="664" y="296.9" width="26" height="23.1" rx="3" fill="#a5b4fc"/>
   </g>
-  <text x="541" y="233" font-size="9.5" font-family="ui-monospace, Menlo, monospace" fill="#4338ca" text-anchor="middle">.37</text>
+  <text x="541" y="233" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#4338ca" text-anchor="middle">.37</text>
 
   <!-- x labels (chars) per panel -->
   <g font-size="11" font-weight="700" fill="#475569" text-anchor="middle">

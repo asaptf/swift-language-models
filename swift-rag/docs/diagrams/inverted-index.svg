@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Chunks on the left, the term-to-postings inverted index on the right</title>
+  <desc>For each term we store a postings list: every chunk that contains it, with the term-frequency (tf) in that chunk.</desc>
   <defs>
     <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
@@ -14,19 +16,19 @@
 
   <g>
     <rect x="56" y="124" width="218" height="68" rx="9" fill="#ffffff" stroke="#86efac"/>
-    <rect x="64" y="132" width="34" height="20" rx="6" fill="#22c55e"/><text x="81" y="147" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">#4</text>
+    <rect x="64" y="132" width="34" height="20" rx="6" fill="#15803d"/><text x="81" y="147" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">#4</text>
     <text x="106" y="147" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#334155">bees queen colony</text>
     <text x="64" y="170" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#334155">honey hive eggs …</text>
   </g>
   <g>
     <rect x="56" y="200" width="218" height="68" rx="9" fill="#ffffff" stroke="#86efac"/>
-    <rect x="64" y="208" width="34" height="20" rx="6" fill="#22c55e"/><text x="81" y="223" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">#5</text>
+    <rect x="64" y="208" width="34" height="20" rx="6" fill="#15803d"/><text x="81" y="223" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">#5</text>
     <text x="106" y="223" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#334155">workers bees hive</text>
     <text x="64" y="246" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#334155">nectar wax cells …</text>
   </g>
   <g>
     <rect x="56" y="276" width="218" height="70" rx="9" fill="#ffffff" stroke="#86efac"/>
-    <rect x="64" y="284" width="34" height="20" rx="6" fill="#22c55e"/><text x="81" y="299" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">#6</text>
+    <rect x="64" y="284" width="34" height="20" rx="6" fill="#15803d"/><text x="81" y="299" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">#6</text>
     <text x="106" y="299" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#334155">pollen honey bees</text>
     <text x="64" y="322" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#334155">nectar flower …</text>
   </g>
@@ -44,40 +46,40 @@
     <rect x="390" y="124" width="96" height="30" rx="7" fill="#ffffff" stroke="#c4b5fd"/><text x="438" y="144" font-size="12.5" fill="#6d28d9" text-anchor="middle">"honey"</text>
     <text x="496" y="144" font-size="13" fill="#7c3aed">→</text>
     <text x="514" y="144" font-size="12" fill="#334155">[ #4·2, #6·3, #7·1 ]</text>
-    <text x="676" y="144" font-size="10.5" font-family="-apple-system" fill="#94a3b8">df=3 · common</text>
+    <text x="676" y="144" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#64748b">df=3 · common</text>
 
     <!-- bees -->
     <rect x="390" y="162" width="96" height="30" rx="7" fill="#ffffff" stroke="#c4b5fd"/><text x="438" y="182" font-size="12.5" fill="#6d28d9" text-anchor="middle">"bees"</text>
     <text x="496" y="182" font-size="13" fill="#7c3aed">→</text>
     <text x="514" y="182" font-size="12" fill="#334155">[ #4·5, #5·4, #6·3 ]</text>
-    <text x="676" y="182" font-size="10.5" font-family="-apple-system" fill="#94a3b8">df=3 · common</text>
+    <text x="676" y="182" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#64748b">df=3 · common</text>
 
     <!-- nectar -->
     <rect x="390" y="200" width="96" height="30" rx="7" fill="#ffffff" stroke="#c4b5fd"/><text x="438" y="220" font-size="12.5" fill="#6d28d9" text-anchor="middle">"nectar"</text>
     <text x="496" y="220" font-size="13" fill="#7c3aed">→</text>
     <text x="514" y="220" font-size="12" fill="#334155">[ #5·2, #6·2 ]</text>
-    <text x="676" y="220" font-size="10.5" font-family="-apple-system" fill="#94a3b8">df=2</text>
+    <text x="676" y="220" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#64748b">df=2</text>
 
     <!-- queen -->
     <rect x="390" y="238" width="96" height="30" rx="7" fill="#ffffff" stroke="#c4b5fd"/><text x="438" y="258" font-size="12.5" fill="#6d28d9" text-anchor="middle">"queen"</text>
     <text x="496" y="258" font-size="13" fill="#7c3aed">→</text>
     <text x="514" y="258" font-size="12" fill="#334155">[ #4·4, #5·1 ]</text>
-    <text x="676" y="258" font-size="10.5" font-family="-apple-system" fill="#94a3b8">df=2</text>
+    <text x="676" y="258" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#64748b">df=2</text>
 
     <!-- pollen -->
     <rect x="390" y="276" width="96" height="30" rx="7" fill="#ffffff" stroke="#c4b5fd"/><text x="438" y="296" font-size="12.5" fill="#6d28d9" text-anchor="middle">"pollen"</text>
     <text x="496" y="296" font-size="13" fill="#7c3aed">→</text>
     <text x="514" y="296" font-size="12" fill="#334155">[ #6·3 ]</text>
-    <text x="676" y="296" font-size="10.5" font-family="-apple-system" fill="#be123c" font-weight="700">df=1 · rare → high IDF</text>
+    <text x="676" y="296" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#be123c" font-weight="700">df=1 · rare → high IDF</text>
 
     <!-- ellipsis -->
-    <text x="438" y="330" font-size="13" fill="#a78bda" text-anchor="middle">⋮</text>
-    <text x="560" y="330" font-size="10.5" font-family="-apple-system" fill="#94a3b8" text-anchor="middle">…one entry per distinct term</text>
+    <text x="438" y="330" font-size="13" fill="#7c3aed" text-anchor="middle">⋮</text>
+    <text x="560" y="330" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#64748b" text-anchor="middle">…one entry per distinct term</text>
   </g>
 
   <!-- bottom takeaway -->
   <rect x="40" y="378" width="782" height="74" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
   <text x="58" y="402" font-size="12.5" fill="#475569"><tspan font-weight="700" fill="#334155">document frequency (df)</tspan> = length of a term's postings list = in how many chunks the word appears.</text>
   <text x="58" y="424" font-size="12.5" fill="#475569">A word in <tspan font-style="italic">few</tspan> chunks ("pollen") is informative; a word in <tspan font-style="italic">many</tspan> ("honey") is not. BM25 turns df into the IDF weight.</text>
-  <text x="58" y="443" font-size="11" fill="#94a3b8">A query only ever has to look at the postings of the words it contains — never the whole corpus. That is why it is fast.</text>
+  <text x="58" y="443" font-size="11.5" fill="#64748b">A query only ever has to look at the postings of the words it contains — never the whole corpus. That is why it is fast.</text>
 </svg>

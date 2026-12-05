@@ -1,14 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 712" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 728" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>The Llama-2 forward pass: token id → embedding → transformer blocks → logits</title>
+  <desc>The vendored engine. One token id in → a score for every possible next token out.</desc>
   <defs>
     <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
     </marker>
   </defs>
-  <rect x="0" y="0" width="620" height="712" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <rect x="0" y="0" width="620" height="728" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
   <text x="40" y="44" font-size="22" font-weight="700" fill="#0f172a">The Llama-2 forward pass</text>
   <text x="40" y="68" font-size="13" fill="#64748b">The vendored engine. One token id in → a score for every possible next token out.</text>
   <text x="40" y="86" font-size="13" fill="#64748b">Shapes (right) use C = model width (288 for stories15M), V = vocabulary (32000).</text>
-  <text x="580" y="112" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="end">SHAPE</text>
+  <text x="580" y="112" font-size="11" font-weight="700" fill="#64748b" text-anchor="end">SHAPE</text>
 
   <!-- token id -->
   <rect x="170" y="120" width="280" height="44" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
@@ -30,13 +32,13 @@
 
   <rect x="144" y="300" width="332" height="68" rx="9" fill="#ffffff" stroke="#c7d2fe"/>
   <text x="310" y="324" font-size="13.5" fill="#4338ca" text-anchor="middle">RMSNorm → Self-Attention + RoPE</text>
-  <text x="310" y="344" font-size="11.5" fill="#6366f1" text-anchor="middle">causal multi-head; mix info across positions,</text>
-  <text x="310" y="359" font-size="11.5" fill="#6366f1" text-anchor="middle">then add back to the stream  (residual)</text>
+  <text x="310" y="344" font-size="11.5" fill="#4338ca" text-anchor="middle">causal multi-head; mix info across positions,</text>
+  <text x="310" y="359" font-size="11.5" fill="#4338ca" text-anchor="middle">then add back to the stream  (residual)</text>
 
   <rect x="144" y="378" width="332" height="74" rx="9" fill="#ffffff" stroke="#c7d2fe"/>
   <text x="310" y="402" font-size="13.5" fill="#4338ca" text-anchor="middle">RMSNorm → SwiGLU feed-forward</text>
-  <text x="310" y="422" font-size="11.5" fill="#6366f1" text-anchor="middle">SiLU(w1·x) · (w3·x) → w2; think at each</text>
-  <text x="310" y="437" font-size="11.5" fill="#6366f1" text-anchor="middle">position, then add back  (residual)</text>
+  <text x="310" y="422" font-size="11.5" fill="#4338ca" text-anchor="middle">SiLU(w1·x) · (w3·x) → w2; think at each</text>
+  <text x="310" y="437" font-size="11.5" fill="#4338ca" text-anchor="middle">position, then add back  (residual)</text>
 
   <text x="580" y="364" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">[C]</text>
   <line x1="310" y1="468" x2="310" y2="488" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
@@ -50,7 +52,7 @@
   <!-- classifier -->
   <rect x="170" y="556" width="280" height="48" rx="10" fill="#fef3c7" stroke="#f59e0b"/>
   <text x="310" y="578" font-size="15" font-weight="600" fill="#b45309" text-anchor="middle">Classifier (wcls)</text>
-  <text x="310" y="596" font-size="11.5" fill="#d97706" text-anchor="middle">one score per vocabulary token</text>
+  <text x="310" y="596" font-size="11.5" fill="#b45309" text-anchor="middle">one score per vocabulary token</text>
   <text x="580" y="585" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">[V]</text>
   <line x1="310" y1="604" x2="310" y2="624" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
 
@@ -58,8 +60,9 @@
   <rect x="170" y="626" width="280" height="50" rx="10" fill="#0f172a"/>
   <text x="310" y="648" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">Logits</text>
   <text x="310" y="666" font-size="11" fill="#cbd5e1" text-anchor="middle">→ argmax → the next token (greedy)</text>
-  <text x="580" y="654" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="end">[V]</text>
+  <text x="580" y="654" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">[V]</text>
 
   <!-- footer: the three Llama-isms -->
-  <text x="40" y="700" font-size="11" fill="#94a3b8">Llama-2 vs. vanilla GPT: <tspan font-weight="700" fill="#64748b">RMSNorm</tspan> (not LayerNorm) · <tspan font-weight="700" fill="#64748b">RoPE</tspan> rotary positions (not a learned table) · <tspan font-weight="700" fill="#64748b">SwiGLU</tspan> feed-forward (not GELU).</text>
+  <text x="40" y="696" font-size="11" fill="#64748b">Llama-2 vs. vanilla GPT: <tspan font-weight="700" fill="#334155">RMSNorm</tspan> (not LayerNorm) ·</text>
+  <text x="40" y="712" font-size="11" fill="#64748b"><tspan font-weight="700" fill="#334155">RoPE</tspan> rotary positions (not a learned table) · <tspan font-weight="700" fill="#334155">SwiGLU</tspan> feed-forward (not GELU).</text>
 </svg>

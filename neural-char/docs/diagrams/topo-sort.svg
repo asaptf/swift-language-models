@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Topological order — why backward goes in reverse</title>
+  <desc>Order the graph children-first; then walk it in reverse so each node is finished before its turn.</desc>
   <defs>
     <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#6366f1"/>
@@ -19,7 +21,7 @@
     <rect x="446" y="132" width="66" height="36" rx="9" fill="#dbeafe" stroke="#3b82f6"/><text x="479" y="155" font-size="14" font-weight="700" fill="#1d4ed8" text-anchor="middle">f</text>
     <rect x="524" y="132" width="66" height="36" rx="9" fill="#0f172a"/><text x="557" y="155" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">L</text>
   </g>
-  <text x="610" y="155" font-size="12" fill="#94a3b8">last = output</text>
+  <text x="610" y="155" font-size="12" fill="#64748b">last = output</text>
 
   <!-- reverse arrow -->
   <path d="M557 176 C 557 210, 89 210, 89 240" fill="none" stroke="#6366f1" stroke-width="2" marker-end="url(#ar)"/>
@@ -40,6 +42,6 @@
   <!-- insight callout -->
   <rect x="40" y="338" width="680" height="62" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
   <text x="58" y="362" font-size="12.5" fill="#3730a3">Why reverse works: in this order every node is reached <tspan font-weight="700">after</tspan> all nodes that consume it. So when we call</text>
-  <text x="58" y="381" font-size="12.5" fill="#3730a3"><tspan font-family="ui-monospace, Menlo, monospace">node._backward(node.grad)</tspan>, the node's grad already holds the complete dL/d(node) — nothing more will be added.</text>
-  <text x="58" y="395" font-size="11" fill="#6366f1">The sort uses an explicit stack (iterative), so even very deep graphs never overflow the call stack.</text>
+  <text x="58" y="381" font-size="12.5" fill="#3730a3"><tspan font-family="ui-monospace, Menlo, monospace">node._backward(node.grad)</tspan>, that node's grad already holds the full dL/d(node).</text>
+  <text x="58" y="395" font-size="11" fill="#4338ca">The sort uses an explicit stack (iterative), so even very deep graphs never overflow the call stack.</text>
 </svg>

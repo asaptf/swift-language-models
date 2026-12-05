@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 500" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>The ladder of character-level models</title>
+  <desc>Same task — "predict the next character" — solved with steadily more context and more learning power.</desc>
   <defs>
     <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
@@ -10,35 +12,35 @@
 
   <!-- big ascending arrow -->
   <line x1="60" y1="448" x2="720" y2="150" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="2 6"/>
-  <text x="392" y="470" font-size="12" fill="#94a3b8" text-anchor="middle">more context  ·  more capability  ·  fewer dead ends  →</text>
+  <text x="392" y="470" font-size="12" fill="#64748b" text-anchor="middle">more context  ·  more capability  ·  fewer dead ends  →</text>
 
   <!-- Step 1: n-gram counting -->
   <rect x="30" y="356" width="180" height="86" rx="11" fill="#f1f5f9" stroke="#64748b"/>
   <text x="120" y="384" font-size="15" font-weight="700" fill="#334155" text-anchor="middle">1 · n-gram</text>
   <text x="120" y="404" font-size="11.5" fill="#475569" text-anchor="middle">counts frequencies</text>
   <text x="120" y="420" font-size="11.5" fill="#475569" text-anchor="middle">no gradients, no learning</text>
-  <text x="120" y="436" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="middle">../ngram.swift</text>
+  <text x="120" y="436" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="middle">../ngram.swift</text>
 
   <!-- Step 2: neural bigram -->
   <rect x="218" y="284" width="180" height="86" rx="11" fill="#f0fdf4" stroke="#22c55e"/>
   <text x="308" y="312" font-size="15" font-weight="700" fill="#15803d" text-anchor="middle">2 · neural bigram</text>
   <text x="308" y="332" font-size="11.5" fill="#15803d" text-anchor="middle">1 char of context</text>
   <text x="308" y="348" font-size="11.5" fill="#15803d" text-anchor="middle">learns logits by SGD</text>
-  <text x="308" y="364" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#86b89a" text-anchor="middle">Bigram.swift</text>
+  <text x="308" y="364" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">Bigram.swift</text>
 
   <!-- Step 3: MLP -->
   <rect x="406" y="212" width="180" height="86" rx="11" fill="#eef2ff" stroke="#6366f1"/>
   <text x="496" y="240" font-size="15" font-weight="700" fill="#4338ca" text-anchor="middle">3 · MLP</text>
   <text x="496" y="260" font-size="11.5" fill="#4338ca" text-anchor="middle">N chars of context</text>
   <text x="496" y="276" font-size="11.5" fill="#4338ca" text-anchor="middle">embeddings + tanh layer</text>
-  <text x="496" y="292" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#a5b4fc" text-anchor="middle">MLP.swift</text>
+  <text x="496" y="292" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#4f46e5" text-anchor="middle">MLP.swift</text>
 
   <!-- Step 4: Transformer -->
   <rect x="594" y="140" width="180" height="86" rx="11" fill="#fef3c7" stroke="#f59e0b"/>
   <text x="684" y="168" font-size="15" font-weight="700" fill="#b45309" text-anchor="middle">4 · Transformer</text>
   <text x="684" y="188" font-size="11.5" fill="#b45309" text-anchor="middle">attention over context</text>
   <text x="684" y="204" font-size="11.5" fill="#b45309" text-anchor="middle">the modern recipe</text>
-  <text x="684" y="220" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#d8a23f" text-anchor="middle">../mini-gpt/</text>
+  <text x="684" y="220" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#b45309" text-anchor="middle">../mini-gpt/</text>
 
   <!-- connecting arrows between steps -->
   <line x1="210" y1="384" x2="216" y2="372" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
