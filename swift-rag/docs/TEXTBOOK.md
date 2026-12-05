@@ -317,8 +317,8 @@ static func load(from path: String) -> InvertedIndex? {
 On startup we load `index.json` and reuse it **only if** the stored corpus fingerprint and
 chunking parameters still match (Chapter 2.4); otherwise we rebuild.
 
-✅ **Check:** the word "honey" has `df = 3` and "nectar" has `df = 1`. Which one will BM25 treat
-as more informative, and why? *(Nectar — it is rarer, appearing in fewer chunks, so a match on
+✅ **Check:** the word "honey" has `df = 3` and "pollen" has `df = 1`. Which one will BM25 treat
+as more informative, and why? *(Pollen — it is rarer, appearing in fewer chunks, so a match on
 it is a stronger signal. Chapter 4 turns this into the IDF weight.)*
 
 ---
