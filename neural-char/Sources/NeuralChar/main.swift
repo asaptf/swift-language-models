@@ -68,7 +68,14 @@ print("rules — no derivative was coded by hand for this specific expression.")
 //  STAGE 2 — gradient check: is the engine actually correct?
 // =============================================================================
 banner("STAGE 2 — gradient check (analytic vs numerical)")
-runGradientCheck()
+// If backprop disagrees with the numerical derivative, every later stage would
+// train on wrong gradients. Stop here with a non-zero exit code instead, so a
+// broken engine is impossible to miss (test.sh and CI rely on this).
+if !runGradientCheck() {
+    FileHandle.standardError.write(Data(
+        "Gradient check FAILED: the autograd engine is wrong. Stopping.\n".utf8))
+    exit(1)
+}
 
 // =============================================================================
 //  STAGE 3 — load data and build the character vocabulary.
