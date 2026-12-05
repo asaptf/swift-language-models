@@ -9,13 +9,29 @@
 #
 #     ./run.sh                               # interactive chat REPL
 #     ./run.sh ask "How is lava made?"       # one-shot question
-#     ./run.sh search "honey bees"           # retrieval only (no model load)
+#     ./run.sh search "honey bees"           # retrieval only (no model download)
 #     RAG_SMALL=1 ./run.sh                   # use the fast 15M model
 #
 #  See all flags in Config.swift, or read docs/TEXTBOOK.md.
 # =============================================================================
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
+
+# `search`, `index` and `help` never load the language model (see main.swift),
+# so they must not trigger the 58–418 MB download either. For them we only make
+# sure the binary is built — the same thing examples.sh does for its search demos.
+case "${1:-}" in
+    search|index|help|-h|--help)
+        if [ -x ".build/release/rag" ]; then
+            # Quiet incremental build; if it fails, rebuild loudly to show why.
+            swift build -c release >/dev/null 2>&1 || swift build -c release
+        else
+            echo "building swift-rag (release, first time; no model download needed)…" >&2
+            swift build -c release
+        fi
+        exec ./.build/release/rag "$@"
+        ;;
+esac
 
 # Fast path when already set up: an incremental build is near-instant if nothing
 # changed. If the binary or the model files are missing — or the quick build
