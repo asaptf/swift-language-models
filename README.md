@@ -299,7 +299,7 @@ work — they are documented in each part's README.
 |------|-----------------|--------------------|:-----:|:-------------:|:---------------------:|
 | 1 · ngram | 5.9+ | none | ✅ | ✅ | ✅ |
 | 2 · neural-char | 5.9+ | none | ✅ | ✅ | ✅ |
-| 3 · mini-gpt | 5.9+ | **MLX** + full Xcode with the **Metal Toolchain** | ❌ | ❌ | ✅ |
+| 3 · mini-gpt | **6.0+** (Xcode 16+) | **MLX** + full Xcode with the **Metal Toolchain** | ❌ | ❌ | ✅ |
 | 4 · swift-rag | 5.9+ | `curl` (one-time model download ~58–418 MB) | ✅ | ✅ | ✅ |
 
 Three of the four parts run anywhere Swift runs. Only **Part 3 requires an
@@ -307,7 +307,9 @@ Apple-Silicon Mac**, because MLX executes on the Metal GPU with no CPU/CUDA
 fallback. (`test.sh` and `setup.sh` detect this and skip Part 3 elsewhere rather
 than failing.)
 
-Check your toolchain with `swift --version` (tested with Swift 6.x).
+Check your toolchain with `swift --version` (tested with Swift 6.x). Part 3 needs
+Swift 6.0 or newer because the pinned MLX package declares `swift-tools-version: 5.12`,
+which only Swift 6 toolchains accept.
 
 ---
 
