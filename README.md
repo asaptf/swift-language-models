@@ -1,5 +1,7 @@
 # swift-model — Language Models From Scratch, in Pure Swift
 
+[![CI](https://github.com/asaptf/swift-language-models/actions/workflows/ci.yml/badge.svg)](https://github.com/asaptf/swift-language-models/actions/workflows/ci.yml)
+
 > A four-part, build-it-yourself course that climbs from *counting letters* all
 > the way to *retrieval-augmented generation* — every idea written out in plain
 > Swift, every line commented, nothing hidden behind a framework you can't read.
@@ -282,7 +284,7 @@ you.
 |--------|--------------|
 | [`run.sh`](run.sh) | **The one command.** `./run.sh <part> [args…]` builds the chosen part if needed (delegating to its smart `run.sh`/`setup.sh`) and runs it, forwarding all arguments. Parts: `ngram`/`1`, `neural`/`2`, `gpt`/`3`, `rag`/`4`. |
 | [`setup.sh`](setup.sh) | **Warm-up.** Checks for a Swift toolchain, reports each part's platform readiness, and pre-builds the pure-Swift parts (1, 2, 4) so the first `run.sh` is instant. Part 3 (MLX/Metal) is prepared via its own setup on first run. |
-| [`test.sh`](test.sh) | **Smoke test.** Compiles every part (and actually *runs* Part 1), skipping Part 3 automatically off Apple Silicon. Prints a pass/fail/skip summary and exits non-zero on any failure — handy before committing. |
+| [`test.sh`](test.sh) | **Smoke test.** Compiles every part, runs Part 1, runs Part 2's gradient check and a short bigram, and checks that Part 4's BM25 retrieval ranks the right chunks. Skips Part 3 automatically off Apple Silicon. Prints a pass/fail/skip summary and exits non-zero on any failure. CI runs the same script on Linux and macOS for every push and pull request. |
 
 The per-part scripts they delegate to ([`mini-gpt/run.sh`](mini-gpt/run.sh),
 [`mini-gpt/setup.sh`](mini-gpt/setup.sh),
