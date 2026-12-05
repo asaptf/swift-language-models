@@ -659,8 +659,8 @@ responsive; the returned `String` is decoded from the full byte buffer and is al
 > answer. For question-answering that determinism is a feature. Temperature/top-k sampling (which
 > the sibling [mini-gpt](../../mini-gpt) project demonstrates) is future work here.
 
-✅ **Check:** the prompt encodes to 158 tokens and `maxNewTokens = 80`, but `maxContext = 256`.
-How many new tokens can actually be generated? *(`min(158 + 80, 256) − 158 = 80` — it fits. If
+✅ **Check:** the prompt encodes to 128 tokens and `maxNewTokens = 120`, but `maxContext = 256`.
+How many new tokens can actually be generated? *(`min(128 + 120, 256) − 128 = 120` — it fits. If
 the prompt were 220 tokens, only `256 − 220 = 36` would fit.)*
 
 ---
