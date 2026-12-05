@@ -45,7 +45,7 @@ preferred-citation:
   isbn: "979-8184964683"
   languages:
     - en
-  url: "https://www.amazon.es/dp/B0H7JCYGFQ"
+  url: "https://www.amazon.com/dp/B0H7JCYGFQ"
 references:
   - type: book
     title: "Cómo funciona un LLM: De cero a tu propio Transformer"
