@@ -862,30 +862,32 @@ the synonym win doesn't make up for the noise. With a strong embedding model the
 
 Let us score chunk **#6** for the term **"nectar"**, using the numbers from this project's index.
 
-Given: `N = 11` chunks, `df("nectar") = 1`, `tf("nectar", #6) = 2`, `|#6| ≈ 60` tokens,
-`avgdl ≈ 72`, `k1 = 1.2`, `b = 0.75`.
+Given: `N = 11` chunks, `df("nectar") = 2` (it appears in chunks #5 and #6),
+`tf("nectar", #6) = 2`, `|#6| = 84` tokens, `avgdl ≈ 72.45`, `k1 = 1.2`, `b = 0.75`.
 
 **① IDF:**
 ```
 IDF = ln(1 + (N − df + 0.5)/(df + 0.5))
-    = ln(1 + (11 − 1 + 0.5)/(1 + 0.5))
-    = ln(1 + 10.5/1.5) = ln(8.0) ≈ 2.079
+    = ln(1 + (11 − 2 + 0.5)/(2 + 0.5))
+    = ln(1 + 9.5/2.5) = ln(4.8) ≈ 1.569
 ```
 
 **③ Length factor:**
 ```
-1 − b + b·(|D|/avgdl) = 1 − 0.75 + 0.75·(60/72) = 0.25 + 0.625 = 0.875
+1 − b + b·(|D|/avgdl) = 1 − 0.75 + 0.75·(84/72.45) = 0.25 + 0.870 = 1.120
 ```
 
 **② tf component, combined with IDF:**
 ```
 score = IDF · tf·(k1+1) / (tf + k1·lengthFactor)
-      = 2.079 · (2 · 2.2) / (2 + 1.2·0.875)
-      = 2.079 · 4.4 / 3.05 ≈ 3.00
+      = 1.569 · (2 · 2.2) / (2 + 1.2·1.120)
+      = 1.569 · 4.4 / 3.343 ≈ 2.06
 ```
 
-A single rare term contributes ~3.0 — which is why a chunk that matches a couple of rare query
-terms easily reaches the ~3.7–3.9 we saw in Chapter 5. Now you can compute any BM25 score by hand.
+One term in one chunk contributes about 2 points. Chunk #6 is slightly longer than average, so it
+is nudged down a little (length factor 1.12 > 1). Scores of ~3.7–3.9 in Chapter 5 are just a
+few such contributions added up: #6 scores 3.745 for the bee query because "honey" and "bees"
+each add ≈ 1.87. Now you can compute any BM25 score by hand.
 
 ---
 
