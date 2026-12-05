@@ -11,10 +11,10 @@
   <!-- TOKEN LANE -->
   <text x="40" y="110" font-size="12" font-weight="700" fill="#1d4ed8">TOKEN IDS  [T]</text>
   <g font-family="ui-monospace, Menlo, monospace" font-size="13" text-anchor="middle">
-    <rect x="40" y="120" width="36" height="30" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="58" y="140" fill="#1d4ed8">17</text>
-    <rect x="40" y="152" width="36" height="30" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="58" y="172" fill="#1d4ed8">43</text>
-    <rect x="40" y="184" width="36" height="30" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="58" y="204" fill="#1d4ed8">52</text>
-    <rect x="40" y="216" width="36" height="30" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="58" y="236" fill="#1d4ed8">54</text>
+    <rect x="40" y="120" width="36" height="30" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="58" y="140" fill="#1d4ed8">18</text>
+    <rect x="40" y="152" width="36" height="30" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="58" y="172" fill="#1d4ed8">42</text>
+    <rect x="40" y="184" width="36" height="30" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="58" y="204" fill="#1d4ed8">51</text>
+    <rect x="40" y="216" width="36" height="30" rx="6" fill="#dbeafe" stroke="#3b82f6"/><text x="58" y="236" fill="#1d4ed8">52</text>
   </g>
   <line x1="84" y1="178" x2="126" y2="178" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
   <rect x="130" y="120" width="150" height="116" rx="10" fill="#eff6ff" stroke="#3b82f6"/>

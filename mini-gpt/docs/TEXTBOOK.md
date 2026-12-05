@@ -192,7 +192,7 @@ validation loss rises). We will see exactly that happen in Chapter 10.
 
 ## Chapter 3 — Embeddings — meaning and position
 
-The model cannot do arithmetic on a character id like `43` directly — the number is arbitrary.
+The model cannot do arithmetic on a character id like `42` directly — the number is arbitrary.
 So the first thing it does is replace each id with a **learned vector** of length `C`. Two
 lookup tables are involved.
 
