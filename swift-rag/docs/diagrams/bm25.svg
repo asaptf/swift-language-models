@@ -14,7 +14,7 @@
   <rect x="40" y="86" width="780" height="74" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
   <text x="60" y="118" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="#334155">score(D,Q) =</text>
   <text x="178" y="113" font-size="20" fill="#475569">Σ</text>
-  <text x="172" y="133" font-size="10" fill="#64748b">t ∈ Q</text>
+  <text x="172" y="133" font-size="11.5" fill="#64748b">t ∈ Q</text>
   <text x="210" y="118" font-size="15" font-family="ui-monospace, Menlo, monospace" font-weight="700" fill="#7c3aed">IDF(t)</text>
   <text x="290" y="118" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="#475569">×</text>
   <text x="314" y="110" font-size="13.5" font-family="ui-monospace, Menlo, monospace" font-weight="700" fill="#15803d">tf · (k₁+1)</text>
@@ -24,19 +24,19 @@
   <!-- ① IDF card -->
   <rect x="40" y="184" width="250" height="248" rx="12" fill="#ede9fe" stroke="#8b5cf6"/>
   <text x="60" y="210" font-size="13.5" font-weight="700" fill="#6d28d9">① IDF — rarity weight</text>
-  <text x="60" y="230" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#7c3aed">ln(1 + (N−df+0.5)/(df+0.5))</text>
+  <text x="60" y="230" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#7c3aed">ln(1 + (N−df+0.5)/(df+0.5))</text>
   <text x="60" y="250" font-size="11.5" fill="#6d28d9">Rare words (small df) score</text>
   <text x="60" y="266" font-size="11.5" fill="#6d28d9">much higher than common ones.</text>
   <!-- mini bars -->
   <line x1="70" y1="418" x2="270" y2="418" stroke="#c4b5fd" stroke-width="1.2"/>
   <rect x="92" y="300" width="44" height="118" rx="4" fill="#8b5cf6"/>
-  <text x="114" y="294" font-size="11" font-weight="700" fill="#6d28d9" text-anchor="middle">2.08</text>
-  <text x="114" y="432" font-size="10.5" fill="#7c3aed" text-anchor="middle">"pollen"</text>
-  <text x="114" y="445" font-size="9.5" fill="#a78bda" text-anchor="middle">df=1</text>
+  <text x="114" y="294" font-size="11.5" font-weight="700" fill="#6d28d9" text-anchor="middle">2.08</text>
+  <text x="114" y="432" font-size="11.5" fill="#7c3aed" text-anchor="middle">"pollen"</text>
+  <text x="114" y="445" font-size="11.5" fill="#7c3aed" text-anchor="middle">df=1</text>
   <rect x="186" y="348" width="44" height="70" rx="4" fill="#c4b5fd"/>
-  <text x="208" y="342" font-size="11" font-weight="700" fill="#6d28d9" text-anchor="middle">1.23</text>
-  <text x="208" y="432" font-size="10.5" fill="#7c3aed" text-anchor="middle">"honey"</text>
-  <text x="208" y="445" font-size="9.5" fill="#a78bda" text-anchor="middle">df=3</text>
+  <text x="208" y="342" font-size="11.5" font-weight="700" fill="#6d28d9" text-anchor="middle">1.23</text>
+  <text x="208" y="432" font-size="11.5" fill="#7c3aed" text-anchor="middle">"honey"</text>
+  <text x="208" y="445" font-size="11.5" fill="#7c3aed" text-anchor="middle">df=3</text>
 
   <!-- ② TF saturation card -->
   <rect x="305" y="184" width="250" height="248" rx="12" fill="#f0fdf4" stroke="#22c55e"/>
@@ -46,10 +46,10 @@
   <!-- axes -->
   <line x1="335" y1="410" x2="535" y2="410" stroke="#86efac" stroke-width="1.2"/>
   <line x1="335" y1="410" x2="335" y2="262" stroke="#86efac" stroke-width="1.2"/>
-  <text x="435" y="426" font-size="10" fill="#16a34a" text-anchor="middle">term frequency (tf) →</text>
+  <text x="435" y="426" font-size="11.5" fill="#15803d" text-anchor="middle">term frequency (tf) →</text>
   <!-- asymptote -->
   <line x1="335" y1="278" x2="535" y2="278" stroke="#16a34a" stroke-width="1" stroke-dasharray="4 3" opacity="0.6"/>
-  <text x="531" y="274" font-size="9.5" fill="#16a34a" text-anchor="end">→ k₁+1 ceiling</text>
+  <text x="531" y="274" font-size="11.5" fill="#15803d" text-anchor="end">→ k₁+1 ceiling</text>
   <!-- saturating curve: f(tf)=tf(k1+1)/(tf+k1), k1=1.2; x=335+10·tf (tf 0..20), y=410−60·f, so the k1+1=2.2 ceiling sits at y=278 -->
   <polyline fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
     points="335,410.0 340,371.2 345,350.0 350,336.7 355,327.5 365,315.7 375,308.5 395,300.0 415,295.2 435,292.1 475,288.4 535,285.5"/>
@@ -64,13 +64,13 @@
   <!-- two doc bars -->
   <line x1="600" y1="412" x2="800" y2="412" stroke="#fcd34d" stroke-width="1.2"/>
   <rect x="628" y="356" width="46" height="56" rx="4" fill="#f59e0b"/>
-  <text x="651" y="350" font-size="10" font-weight="700" fill="#b45309" text-anchor="middle">short |D|</text>
-  <text x="651" y="428" font-size="9.5" fill="#d97706" text-anchor="middle">higher score</text>
+  <text x="651" y="350" font-size="11.5" font-weight="700" fill="#b45309" text-anchor="middle">short |D|</text>
+  <text x="651" y="428" font-size="11.5" fill="#b45309" text-anchor="middle">higher score</text>
   <rect x="726" y="300" width="46" height="112" rx="4" fill="#fbbf24"/>
-  <text x="749" y="294" font-size="10" font-weight="700" fill="#b45309" text-anchor="middle">long |D|</text>
-  <text x="749" y="428" font-size="9.5" fill="#d97706" text-anchor="middle">penalized</text>
-  <text x="700" y="446" font-size="9.5" fill="#92400e" text-anchor="middle">b=0 → off · b=1 → full · we use 0.75</text>
+  <text x="749" y="294" font-size="11.5" font-weight="700" fill="#b45309" text-anchor="middle">long |D|</text>
+  <text x="749" y="428" font-size="11.5" fill="#b45309" text-anchor="middle">penalized</text>
+  <text x="700" y="446" font-size="11.5" fill="#92400e" text-anchor="middle">b=0 → off · b=1 → full · we use 0.75</text>
 
   <!-- defaults footer -->
-  <text x="40" y="462" font-size="11" fill="#94a3b8">N = total chunks · df = chunks containing the term · |D| = this chunk's length · avgdl = average chunk length · defaults k₁=1.2, b=0.75.</text>
+  <text x="40" y="462" font-size="11.5" fill="#64748b">N = total chunks · df = chunks containing the term · |D| = this chunk's length · avgdl = average chunk length · defaults k₁=1.2, b=0.75.</text>
 </svg>

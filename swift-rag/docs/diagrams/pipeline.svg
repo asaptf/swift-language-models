@@ -17,34 +17,34 @@
   <text x="40" y="100" font-size="12" font-weight="700" fill="#15803d">PHASE 1 · BUILD ONCE  (cached in index.json, rebuilt only when the corpus changes)</text>
 
   <!-- corpus -->
-  <rect x="40" y="110" width="140" height="44" rx="9" fill="#f0fdf4" stroke="#22c55e"/>
-  <text x="110" y="130" font-size="13.5" font-weight="600" fill="#15803d" text-anchor="middle">corpus/*.txt</text>
-  <text x="110" y="146" font-size="10.5" fill="#16a34a" text-anchor="middle">your documents</text>
-  <line x1="180" y1="132" x2="208" y2="132" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="40" y="110" width="150" height="44" rx="9" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="115" y="130" font-size="13.5" font-weight="600" fill="#15803d" text-anchor="middle">corpus/*.txt</text>
+  <text x="115" y="146" font-size="12" fill="#15803d" text-anchor="middle">your documents</text>
+  <line x1="190" y1="132" x2="218" y2="132" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
 
   <!-- chunk -->
-  <rect x="210" y="110" width="150" height="44" rx="9" fill="#f0fdf4" stroke="#22c55e"/>
-  <text x="285" y="130" font-size="13.5" font-weight="600" fill="#15803d" text-anchor="middle">Chunk</text>
-  <text x="285" y="146" font-size="10.5" fill="#16a34a" text-anchor="middle">~800 chars, overlap 150</text>
-  <line x1="360" y1="132" x2="388" y2="132" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="220" y="110" width="180" height="44" rx="9" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="310" y="130" font-size="13.5" font-weight="600" fill="#15803d" text-anchor="middle">Chunk</text>
+  <text x="310" y="146" font-size="12" fill="#15803d" text-anchor="middle">~800 chars, overlap 150</text>
+  <line x1="400" y1="132" x2="428" y2="132" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
 
   <!-- analyze -->
-  <rect x="390" y="110" width="160" height="44" rx="9" fill="#f0fdf4" stroke="#22c55e"/>
-  <text x="470" y="130" font-size="13.5" font-weight="600" fill="#15803d" text-anchor="middle">Analyze &amp; count</text>
-  <text x="470" y="146" font-size="10.5" fill="#16a34a" text-anchor="middle">lowercase, drop stopwords</text>
-  <line x1="550" y1="132" x2="578" y2="132" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="430" y="110" width="190" height="44" rx="9" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="525" y="130" font-size="13.5" font-weight="600" fill="#15803d" text-anchor="middle">Analyze &amp; count</text>
+  <text x="525" y="146" font-size="12" fill="#15803d" text-anchor="middle">lowercase, drop stopwords</text>
+  <line x1="620" y1="132" x2="648" y2="132" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
 
   <!-- index store -->
-  <rect x="580" y="104" width="180" height="56" rx="10" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
-  <text x="670" y="128" font-size="14" font-weight="700" fill="#6d28d9" text-anchor="middle">Inverted index</text>
-  <text x="670" y="146" font-size="10.5" fill="#7c3aed" text-anchor="middle">term → postings · lengths</text>
+  <rect x="650" y="104" width="200" height="56" rx="10" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="750" y="128" font-size="14" font-weight="700" fill="#6d28d9" text-anchor="middle">Inverted index</text>
+  <text x="750" y="146" font-size="12" fill="#7c3aed" text-anchor="middle">term → postings · lengths</text>
 
   <!-- divider -->
   <line x1="40" y1="184" x2="860" y2="184" stroke="#eef2f7" stroke-width="1.5"/>
 
   <!-- feeder: index store → BM25 search -->
-  <path d="M 670 160 C 670 210, 300 200, 285 246" fill="none" stroke="#8b5cf6" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arD)"/>
-  <text x="505" y="212" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="middle">reads the cached index.json</text>
+  <path d="M 750 160 C 750 210, 300 200, 285 246" fill="none" stroke="#8b5cf6" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arD)"/>
+  <text x="600" y="228" font-size="12" font-weight="600" fill="#7c3aed" text-anchor="middle">reads the cached index.json</text>
 
   <!-- ============ PHASE 2 — ASKING ============ -->
   <text x="40" y="232" font-size="12" font-weight="700" fill="#1d4ed8">PHASE 2 · ANSWER EACH QUESTION</text>
@@ -52,42 +52,42 @@
   <!-- question -->
   <rect x="40" y="246" width="120" height="58" rx="9" fill="#dbeafe" stroke="#3b82f6"/>
   <text x="100" y="270" font-size="13.5" font-weight="600" fill="#1d4ed8" text-anchor="middle">Question</text>
-  <text x="100" y="289" font-size="10.5" fill="#2563eb" text-anchor="middle">"what is lava?"</text>
+  <text x="100" y="289" font-size="12" fill="#2563eb" text-anchor="middle">"what is lava?"</text>
   <line x1="160" y1="275" x2="183" y2="275" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
 
   <!-- bm25 -->
   <rect x="185" y="246" width="120" height="58" rx="9" fill="#dcfce7" stroke="#22c55e"/>
   <text x="245" y="270" font-size="13" font-weight="600" fill="#15803d" text-anchor="middle">BM25 search</text>
-  <text x="245" y="289" font-size="10.5" fill="#16a34a" text-anchor="middle">score every chunk</text>
+  <text x="245" y="289" font-size="12" fill="#15803d" text-anchor="middle">score every chunk</text>
   <line x1="305" y1="275" x2="328" y2="275" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
 
   <!-- top-k -->
   <rect x="330" y="246" width="120" height="58" rx="9" fill="#dcfce7" stroke="#22c55e"/>
   <text x="390" y="270" font-size="13" font-weight="600" fill="#15803d" text-anchor="middle">Top-k chunks</text>
-  <text x="390" y="289" font-size="10.5" fill="#16a34a" text-anchor="middle">the 4 best passages</text>
+  <text x="390" y="289" font-size="12" fill="#15803d" text-anchor="middle">best 4 passages</text>
   <line x1="450" y1="275" x2="473" y2="275" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
 
   <!-- prompt -->
   <rect x="475" y="246" width="125" height="58" rx="9" fill="#fef3c7" stroke="#f59e0b"/>
   <text x="537" y="270" font-size="13" font-weight="600" fill="#b45309" text-anchor="middle">Build prompt</text>
-  <text x="537" y="289" font-size="10" fill="#d97706" text-anchor="middle">notes + Q · ≤256 tok</text>
+  <text x="537" y="289" font-size="12" fill="#b45309" text-anchor="middle">≤ 256 tokens</text>
   <line x1="600" y1="275" x2="623" y2="275" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
 
   <!-- llama -->
   <rect x="625" y="246" width="120" height="58" rx="9" fill="#eef2ff" stroke="#6366f1"/>
   <text x="685" y="270" font-size="13" font-weight="600" fill="#4338ca" text-anchor="middle">Llama-2</text>
-  <text x="685" y="289" font-size="10.5" fill="#6366f1" text-anchor="middle">greedy generate</text>
+  <text x="685" y="289" font-size="12" fill="#4338ca" text-anchor="middle">greedy generate</text>
   <line x1="745" y1="275" x2="768" y2="275" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
 
   <!-- answer -->
   <rect x="770" y="246" width="92" height="58" rx="9" fill="#0f172a"/>
   <text x="816" y="270" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Answer</text>
-  <text x="816" y="289" font-size="10.5" fill="#cbd5e1" text-anchor="middle">+ sources</text>
+  <text x="816" y="289" font-size="12" fill="#cbd5e1" text-anchor="middle">+ sources</text>
 
   <!-- bottom note -->
-  <rect x="40" y="346" width="822" height="92" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="40" y="346" width="822" height="98" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
   <text x="60" y="372" font-size="13" font-weight="700" fill="#334155">Why split the work this way?</text>
   <text x="60" y="394" font-size="12.5" fill="#475569">• The model never has to <tspan font-style="italic">memorise</tspan> your documents — it only has to <tspan font-style="italic">read</tspan> the few passages retrieval hands it.</text>
   <text x="60" y="414" font-size="12.5" fill="#475569">• Retrieval quality (the green boxes) matters more than model size — which is why a tiny local model still works.</text>
-  <text x="60" y="432" font-size="11.5" fill="#94a3b8">Green = pure-Swift BM25 retrieval · Indigo = the vendored Llama-2 engine · Amber = the bridge that joins them.</text>
+  <text x="60" y="432" font-size="12" fill="#64748b">Green = pure-Swift BM25 retrieval · Indigo = the vendored Llama-2 engine · Amber = the bridge that joins them.</text>
 </svg>

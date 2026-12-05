@@ -8,10 +8,10 @@
   </defs>
   <rect x="0" y="0" width="580" height="680" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
   <text x="40" y="44" font-size="22" font-weight="700" fill="#0f172a">The whole model, top to bottom</text>
-  <text x="40" y="68" font-size="13" fill="#64748b">Data flows downward. Shapes (right) use B=batch, T=time, C=128, V=vocab.</text>
+  <text x="40" y="68" font-size="13" fill="#64748b">Data flows down. B=batch, T=time, C=128, V=vocab.</text>
 
   <!-- shape column header -->
-  <text x="540" y="68" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="end">SHAPE</text>
+  <text x="540" y="68" font-size="11" font-weight="700" fill="#64748b" text-anchor="end">SHAPE</text>
 
   <!-- ids -->
   <rect x="150" y="86" width="260" height="44" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
@@ -34,11 +34,11 @@
 
   <rect x="134" y="276" width="292" height="58" rx="9" fill="#ffffff" stroke="#c7d2fe"/>
   <text x="280" y="300" font-size="13" fill="#4338ca" text-anchor="middle">LayerNorm → Causal Self-Attention</text>
-  <text x="280" y="320" font-size="12" fill="#6366f1" text-anchor="middle">then add to input  (residual)</text>
+  <text x="280" y="320" font-size="12" fill="#4338ca" text-anchor="middle">then add to input  (residual)</text>
 
   <rect x="134" y="344" width="292" height="58" rx="9" fill="#ffffff" stroke="#c7d2fe"/>
   <text x="280" y="368" font-size="13" fill="#4338ca" text-anchor="middle">LayerNorm → MLP (4× , GELU)</text>
-  <text x="280" y="388" font-size="12" fill="#6366f1" text-anchor="middle">then add to input  (residual)</text>
+  <text x="280" y="388" font-size="12" fill="#4338ca" text-anchor="middle">then add to input  (residual)</text>
 
   <text x="540" y="330" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">[B, T, C]</text>
   <line x1="280" y1="426" x2="280" y2="446" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
@@ -60,5 +60,5 @@
   <rect x="150" y="588" width="260" height="48" rx="10" fill="#0f172a"/>
   <text x="280" y="610" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">Logits</text>
   <text x="280" y="628" font-size="11" fill="#cbd5e1" text-anchor="middle">→ softmax → next-character probabilities</text>
-  <text x="540" y="616" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="end">[B, T, V]</text>
+  <text x="540" y="616" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">[B, T, V]</text>
 </svg>

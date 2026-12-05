@@ -21,8 +21,8 @@
   <line x1="84" y1="178" x2="126" y2="178" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
   <rect x="130" y="120" width="150" height="116" rx="10" fill="#eff6ff" stroke="#3b82f6"/>
   <text x="205" y="160" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">Token embedding</text>
-  <text x="205" y="180" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#3b82f6" text-anchor="middle">table [60, 128]</text>
-  <text x="205" y="206" font-size="11" fill="#64748b" text-anchor="middle">one row per character</text>
+  <text x="205" y="180" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8" text-anchor="middle">table [60, 128]</text>
+  <text x="205" y="206" font-size="12" fill="#64748b" text-anchor="middle">one row per character</text>
   <line x1="284" y1="178" x2="326" y2="178" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
 
   <!-- token vectors -->
@@ -31,7 +31,7 @@
     <rect x="330" y="156" width="150" height="16" rx="4" fill="#bfdbfe" stroke="#3b82f6"/>
     <rect x="330" y="188" width="150" height="16" rx="4" fill="#bfdbfe" stroke="#3b82f6"/>
     <rect x="330" y="220" width="150" height="16" rx="4" fill="#bfdbfe" stroke="#3b82f6"/>
-    <text x="405" y="252" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8" text-anchor="middle">token vectors [T,128]</text>
+    <text x="405" y="252" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8" text-anchor="middle">token vectors [T,128]</text>
   </g>
 
   <!-- POSITION LANE -->
@@ -44,21 +44,22 @@
   </g>
   <line x1="84" y1="362" x2="126" y2="362" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
   <rect x="130" y="306" width="150" height="112" rx="10" fill="#f5f3ff" stroke="#8b5cf6"/>
-  <text x="205" y="346" font-size="13" font-weight="700" fill="#6d28d9" text-anchor="middle">Positional embedding</text>
-  <text x="205" y="366" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#8b5cf6" text-anchor="middle">table [64, 128]</text>
-  <text x="205" y="392" font-size="11" fill="#64748b" text-anchor="middle">one row per slot</text>
+  <text x="205" y="338" font-size="13" font-weight="700" fill="#6d28d9" text-anchor="middle">Positional</text>
+  <text x="205" y="354" font-size="13" font-weight="700" fill="#6d28d9" text-anchor="middle">embedding</text>
+  <text x="205" y="374" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#6d28d9" text-anchor="middle">table [64, 128]</text>
+  <text x="205" y="396" font-size="12" fill="#64748b" text-anchor="middle">one row per slot</text>
   <line x1="284" y1="362" x2="326" y2="362" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
   <g>
     <rect x="330" y="308" width="150" height="16" rx="4" fill="#ddd6fe" stroke="#8b5cf6"/>
     <rect x="330" y="340" width="150" height="16" rx="4" fill="#ddd6fe" stroke="#8b5cf6"/>
     <rect x="330" y="372" width="150" height="16" rx="4" fill="#ddd6fe" stroke="#8b5cf6"/>
     <rect x="330" y="404" width="150" height="16" rx="4" fill="#ddd6fe" stroke="#8b5cf6"/>
-    <text x="405" y="436" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#6d28d9" text-anchor="middle">position vectors [T,128]</text>
+    <text x="405" y="436" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#6d28d9" text-anchor="middle">position vectors [T,128]</text>
   </g>
 
   <!-- PLUS -->
   <circle cx="545" cy="270" r="22" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
-  <text x="545" y="279" font-size="26" font-weight="700" fill="#f59e0b" text-anchor="middle">+</text>
+  <text x="545" y="279" font-size="26" font-weight="700" fill="#b45309" text-anchor="middle">+</text>
   <line x1="484" y1="180" x2="528" y2="255" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
   <line x1="484" y1="360" x2="528" y2="285" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
   <line x1="568" y1="270" x2="612" y2="270" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)"/>
@@ -71,6 +72,7 @@
   <rect x="648" y="288" width="160" height="14" rx="4" fill="#bbf7d0" stroke="#22c55e"/>
   <text x="728" y="324" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">[B, T, 128]</text>
 
-  <text x="616" y="364" font-size="12" fill="#64748b">Same position table is reused for every</text>
-  <text x="616" y="382" font-size="12" fill="#64748b">sequence in the batch (broadcast over B).</text>
+  <text x="616" y="364" font-size="12" fill="#64748b">The same position table is reused</text>
+  <text x="616" y="382" font-size="12" fill="#64748b">for every sequence in the batch</text>
+  <text x="616" y="400" font-size="12" fill="#64748b">(broadcast over B).</text>
 </svg>

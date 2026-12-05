@@ -28,7 +28,7 @@
   <rect x="120" y="132" width="204" height="34" fill="#fef3c7"/>
   <!-- the t→h cell -->
   <rect x="154" y="132" width="34" height="34" fill="#f59e0b"/>
-  <text x="171" y="153" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">hi</text>
+  <text x="171" y="153" font-size="10.5" font-weight="700" fill="#78350f" text-anchor="middle">hi</text>
   <!-- grid lines -->
   <g stroke="#e2e8f0" stroke-width="1">
     <line x1="154" y1="132" x2="154" y2="336"/><line x1="188" y1="132" x2="188" y2="336"/><line x1="222" y1="132" x2="222" y2="336"/><line x1="256" y1="132" x2="256" y2="336"/><line x1="290" y1="132" x2="290" y2="336"/>
@@ -62,6 +62,6 @@
 
   <!-- caption -->
   <rect x="40" y="356" width="680" height="48" rx="10" fill="#f1f5f9" stroke="#e2e8f0"/>
-  <text x="58" y="378" font-size="12.5" fill="#334155">Training pushes the logits so that, after 't', the column for 'h' scores highest — the model learns "t → h → e",</text>
-  <text x="58" y="396" font-size="12.5" fill="#334155">i.e. the word "the". With V=29 there are V² = 841 logits, all learned by gradient descent from the ln(V) start.</text>
+  <text x="58" y="378" font-size="12.5" fill="#334155">Training pushes up the logit for 'h' after 't' (and 'e' after 'h'): the model learns "the".</text>
+  <text x="58" y="396" font-size="12.5" fill="#334155">With V=29 there are V² = 841 logits, all learned by gradient descent from the ln(V) start.</text>
 </svg>

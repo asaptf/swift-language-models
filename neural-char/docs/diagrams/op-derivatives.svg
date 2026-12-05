@@ -6,9 +6,9 @@
   <text x="40" y="66" font-size="13" fill="#64748b">The whole engine is these few rules. Backward multiplies the incoming grad by the local derivative.</text>
 
   <!-- header -->
-  <text x="58" y="100" font-size="11" font-weight="700" fill="#94a3b8">OPERATION</text>
-  <text x="288" y="100" font-size="11" font-weight="700" fill="#94a3b8">FORWARD  (out.data)</text>
-  <text x="500" y="100" font-size="11" font-weight="700" fill="#94a3b8">LOCAL DERIVATIVE(S)</text>
+  <text x="58" y="100" font-size="11" font-weight="700" fill="#64748b">OPERATION</text>
+  <text x="288" y="100" font-size="11" font-weight="700" fill="#64748b">FORWARD  (out.data)</text>
+  <text x="500" y="100" font-size="11" font-weight="700" fill="#64748b">LOCAL DERIVATIVE(S)</text>
   <line x1="40" y1="110" x2="720" y2="110" stroke="#e2e8f0" stroke-width="1.5"/>
 
   <!-- rows: primitives -->
@@ -41,7 +41,7 @@
     <rect x="44" y="284" width="6" height="20" rx="3" fill="#6366f1"/>
     <text x="60" y="299" font-size="13" fill="#1e293b">a.exp()</text>
     <text x="288" y="299" font-size="13" fill="#475569">eᵃ</text>
-    <text x="500" y="299" font-size="13" fill="#0f172a">eᵃ   (= out, its own derivative)</text>
+    <text x="500" y="299" font-size="13" fill="#0f172a">eᵃ   (= out itself)</text>
 
     <rect x="40" y="314" width="680" height="40" fill="#ffffff"/>
     <rect x="44" y="324" width="6" height="20" rx="3" fill="#6366f1"/>
@@ -54,13 +54,13 @@
     <rect x="44" y="372" width="6" height="20" rx="3" fill="#64748b"/>
     <text x="60" y="387" font-size="13" fill="#334155">-a ,  a - b</text>
     <text x="288" y="387" font-size="12.5" fill="#64748b">derived</text>
-    <text x="500" y="387" font-size="12.5" fill="#334155">a + (−1·b)  — reuses + and ×</text>
+    <text x="500" y="387" font-size="12.5" fill="#334155">a + (−1·b): reuses + and ×</text>
 
     <rect x="40" y="402" width="680" height="40" fill="#f1f5f9"/>
     <rect x="44" y="412" width="6" height="20" rx="3" fill="#64748b"/>
     <text x="60" y="427" font-size="13" fill="#334155">a / b</text>
     <text x="288" y="427" font-size="12.5" fill="#64748b">derived</text>
-    <text x="500" y="427" font-size="12.5" fill="#334155">a · b⁻¹  — reuses × and pow</text>
+    <text x="500" y="427" font-size="12.5" fill="#334155">a · b⁻¹: reuses × and pow</text>
   </g>
 
   <!-- footnote chips -->

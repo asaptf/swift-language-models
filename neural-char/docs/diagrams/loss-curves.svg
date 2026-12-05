@@ -13,14 +13,14 @@
     <line x1="90" y1="292.5" x2="700" y2="292.5"/>
     <line x1="90" y1="360" x2="700" y2="360"/>
   </g>
-  <g font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="end">
+  <g font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">
     <text x="80" y="94">4</text><text x="80" y="161">3</text><text x="80" y="229">2</text><text x="80" y="296">1</text><text x="80" y="364">0</text>
   </g>
 
   <!-- axes -->
   <line x1="90" y1="90" x2="90" y2="360" stroke="#94a3b8" stroke-width="1.5"/>
   <line x1="90" y1="360" x2="700" y2="360" stroke="#94a3b8" stroke-width="1.5"/>
-  <g font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="middle">
+  <g font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="middle">
     <text x="90" y="378">0%</text><text x="242" y="378">25%</text><text x="395" y="378">50%</text><text x="547" y="378">75%</text><text x="700" y="378">100%</text>
   </g>
   <text x="395" y="400" font-size="12" fill="#64748b" text-anchor="middle">training progress  (bigram: 100 epochs · MLP: 2500 steps)</text>

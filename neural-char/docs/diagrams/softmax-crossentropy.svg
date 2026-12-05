@@ -11,9 +11,9 @@
   <text x="40" y="66" font-size="13" fill="#64748b">Example over a 4-char vocabulary {a,b,c,d}, where the true next character is <tspan font-weight="700" fill="#b45309">b</tspan>.</text>
 
   <!-- column headers -->
-  <text x="106" y="104" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="middle">LOGITS z</text>
-  <text x="300" y="104" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="middle">exp(z)</text>
-  <text x="496" y="104" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="middle">PROBABILITIES  (÷ Z)</text>
+  <text x="106" y="104" font-size="11" font-weight="700" fill="#64748b" text-anchor="middle">LOGITS z</text>
+  <text x="300" y="104" font-size="11" font-weight="700" fill="#64748b" text-anchor="middle">exp(z)</text>
+  <text x="496" y="104" font-size="11" font-weight="700" fill="#64748b" text-anchor="middle">PROBABILITIES  (÷ Z)</text>
 
   <!-- row labels -->
   <g font-size="13" font-weight="700" fill="#475569" text-anchor="middle">
@@ -55,7 +55,7 @@
   <!-- loss formula band -->
   <rect x="40" y="316" width="680" height="46" rx="10" fill="#0f172a"/>
   <text x="60" y="344" font-size="14" font-family="ui-monospace, Menlo, monospace" fill="#ffffff">loss = −log p[b] = −log(0.782) = 0.246</text>
-  <text x="420" y="344" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8">= logsumexp(z) − z[b] = ln(25.68) − 3.0</text>
+  <text x="704" y="344" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="end">= logsumexp(z) − z[b] = ln(25.68) − 3.0</text>
 
   <!-- baseline callout -->
   <rect x="40" y="372" width="680" height="58" rx="10" fill="#f1f5f9" stroke="#e2e8f0"/>

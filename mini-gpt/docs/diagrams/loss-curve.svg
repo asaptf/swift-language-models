@@ -18,7 +18,7 @@
     <line x1="90" y1="283.3" x2="700" y2="283.3"/>
     <line x1="90" y1="331.7" x2="700" y2="331.7"/>
   </g>
-  <g font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="end">
+  <g font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">
     <text x="80" y="94">6</text><text x="80" y="142">5</text><text x="80" y="190">4</text>
     <text x="80" y="238">3</text><text x="80" y="287">2</text><text x="80" y="335">1</text><text x="80" y="384">0</text>
   </g>
@@ -26,7 +26,7 @@
   <!-- axes -->
   <line x1="90" y1="90" x2="90" y2="380" stroke="#94a3b8" stroke-width="1.5"/>
   <line x1="90" y1="380" x2="700" y2="380" stroke="#94a3b8" stroke-width="1.5"/>
-  <g font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="middle">
+  <g font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="middle">
     <text x="90" y="398">0</text><text x="293" y="398">1000</text><text x="497" y="398">2000</text><text x="700" y="398">3000</text>
   </g>
   <text x="395" y="420" font-size="12" fill="#64748b" text-anchor="middle">training step</text>
@@ -45,7 +45,7 @@
   <!-- val min dot + label -->
   <circle cx="141" cy="247" r="5" fill="#f43f5e" stroke="#ffffff" stroke-width="1.5"/>
   <text x="156" y="244" font-size="11" font-weight="700" fill="#be123c">val minimum ≈ step 250</text>
-  <text x="156" y="259" font-size="10.5" fill="#94a3b8">best point to stop for generalisation</text>
+  <text x="156" y="259" font-size="10.5" fill="#64748b">best point to stop for generalisation</text>
 
   <!-- end labels -->
   <circle cx="700" cy="375" r="4" fill="#6366f1"/>

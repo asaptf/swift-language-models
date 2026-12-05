@@ -14,17 +14,17 @@
   <!-- notes 100 tok (256 − 120 − 8 − 28): 141..430 -->
   <rect x="141" y="116" width="289" height="56" fill="#dcfce7" stroke="#22c55e"/>
   <text x="285" y="142" font-size="12.5" font-weight="700" fill="#15803d" text-anchor="middle">retrieved notes</text>
-  <text x="285" y="160" font-size="11" fill="#16a34a" text-anchor="middle">≈ 100 tokens (chunks, truncated to fit)</text>
+  <text x="285" y="160" font-size="11.5" fill="#15803d" text-anchor="middle">≈ 100 tokens (chunks, truncated to fit)</text>
   <!-- safety margin 8 tok: 430..453 -->
   <rect x="430" y="116" width="23" height="56" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="3 2"/>
-  <text x="441.5" y="150" font-size="11" font-weight="700" fill="#64748b" text-anchor="middle">8</text>
+  <text x="441.5" y="150" font-size="11.5" font-weight="700" fill="#64748b" text-anchor="middle">8</text>
   <!-- answer 120 tok (maxNewTokens default): 453..800 -->
   <rect x="453" y="116" width="347" height="56" rx="6" fill="#e0e7ff" stroke="#6366f1"/>
   <text x="626" y="142" font-size="12.5" font-weight="700" fill="#4338ca" text-anchor="middle">reserved for answer</text>
-  <text x="626" y="160" font-size="11" fill="#6366f1" text-anchor="middle">120 tokens (maxNewTokens)</text>
+  <text x="626" y="160" font-size="11.5" fill="#4338ca" text-anchor="middle">120 tokens (maxNewTokens)</text>
 
   <!-- scale ticks -->
-  <g font-size="10" font-family="ui-monospace, Menlo, monospace" fill="#94a3b8" text-anchor="middle">
+  <g font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="middle">
     <line x1="60"  y1="172" x2="60"  y2="180" stroke="#cbd5e1"/><text x="60"  y="192">0</text>
     <line x1="245" y1="172" x2="245" y2="180" stroke="#cbd5e1"/><text x="245" y="192">64</text>
     <line x1="430" y1="172" x2="430" y2="180" stroke="#cbd5e1"/><text x="430" y="192">128</text>
@@ -39,7 +39,7 @@
   <text x="245" y="224" font-size="11.5" font-weight="700" fill="#475569" text-anchor="middle">prompt sent to the model ≈ 128 tokens</text>
   <!-- budget arithmetic, on its own row (was colliding with the legend) -->
   <text x="470" y="212" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#475569">notes = 256 − 120 − 8 − 28 ≈ 100</text>
-  <text x="470" y="228" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748b">window − answer − margin − skeleton</text>
+  <text x="470" y="228" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#64748b">window − answer − margin − skeleton</text>
 
   <!-- legend -->
   <rect x="40" y="244" width="780" height="96" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
@@ -53,5 +53,5 @@
   <!-- honesty note -->
   <rect x="40" y="352" width="780" height="56" rx="12" fill="#fff1f2" stroke="#fda4af"/>
   <text x="58" y="376" font-size="12.5" fill="#9f1239"><tspan font-weight="700">Reality check:</tspan> with only 256 tokens, often just ONE retrieved chunk fits the prompt — a limit of the tiny</text>
-  <text x="58" y="396" font-size="12.5" fill="#9f1239">model, not of retrieval. All top-k chunks are still shown to you as sources; a bigger model with a larger window reads more.</text>
+  <text x="58" y="396" font-size="12.5" fill="#9f1239">model, not of retrieval. All top-k chunks are still listed as sources; a bigger window would fit more.</text>
 </svg>
