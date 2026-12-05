@@ -1,6 +1,9 @@
 # swift-model — Language Models From Scratch, in Pure Swift
 
 [![CI](https://github.com/asaptf/swift-language-models/actions/workflows/ci.yml/badge.svg)](https://github.com/asaptf/swift-language-models/actions/workflows/ci.yml)
+[![Swift 5.9+](https://img.shields.io/badge/Swift-5.9%2B-F05138?logo=swift&logoColor=white)](#requirements--platforms)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Cite this](https://img.shields.io/badge/cite-CITATION.cff-6e40c9)](#citing-this-work)
 
 > A four-part, build-it-yourself course that climbs from *counting letters* all
 > the way to *retrieval-augmented generation* — every idea written out in plain
@@ -32,6 +35,7 @@ works* — not just how to call an API.
 - [Requirements & platforms](#requirements--platforms)
 - [How the parts relate](#how-the-parts-relate)
 - [FAQ](#faq)
+- [Citing this work](#citing-this-work)
 - [Credits & further reading](#credits--further-reading)
 
 ---
@@ -79,6 +83,7 @@ example, and its chapters point straight at the parts in this repo:
 | Edition | Store | Link |
 |---|---|---|
 | 🇬🇧 **English** — *How LLMs Work: From Zero to Your Own Transformer* | Amazon US | [amazon.com/dp/B0H7BPJLHC](https://www.amazon.com/dp/B0H7BPJLHC) |
+| 🇬🇧 **English**, paperback (ISBN 979-8184964683) | Amazon ES | [amazon.es/dp/B0H7JCYGFQ](https://www.amazon.es/dp/B0H7JCYGFQ) |
 | 🇪🇸 **Español** — *Cómo funciona un LLM: De cero a tu propio Transformer* | Amazon US | [amazon.com/dp/B0H7C1D3NT](https://www.amazon.com/dp/B0H7C1D3NT) |
 | 🇪🇸 **Español** — *Cómo funciona un LLM: De cero a tu propio Transformer* | Amazon ES | [amazon.es/dp/B0H7C1D3NT](https://www.amazon.es/dp/B0H7C1D3NT) |
 
@@ -367,6 +372,36 @@ without ceremony. "From scratch" is the whole point: the value here is seeing th
 mechanism, so the only thing we *don't* reimplement is Part 3's array framework
 (MLX) and Part 4's inference kernel (a vendored, unmodified `llama2.swift`) —
 and both parts say exactly what they delegate and why.
+
+---
+
+## Citing this work
+
+If this course or its code helps your teaching, writing or research, please
+cite the book it accompanies. GitHub's **Cite this repository** button (in the
+sidebar) gives APA and BibTeX, built from [`CITATION.cff`](CITATION.cff).
+
+```bibtex
+@book{sapunov2026llms,
+  author    = {Sapunov, Andrey},
+  title     = {How LLMs Work: From Zero to Your Own Transformer},
+  year      = {2026},
+  publisher = {Independently published},
+  isbn      = {979-8184964683}
+}
+```
+
+To cite the code itself, cite this repository at the release you used:
+
+```bibtex
+@software{sapunov2026swiftlm,
+  author  = {Sapunov, Andrey},
+  title   = {swift-language-models: Language models from scratch in Swift},
+  year    = {2026},
+  version = {1.0.0},
+  url     = {https://github.com/asaptf/swift-language-models}
+}
+```
 
 ---
 

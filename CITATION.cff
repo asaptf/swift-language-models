@@ -1,0 +1,59 @@
+# How to cite this repository. GitHub reads this file and shows a
+# "Cite this repository" button with APA and BibTeX built from it.
+#
+# The preferred citation is the book this code accompanies. To cite the code
+# itself, use the top-level entry (the software release).
+cff-version: 1.2.0
+message: >-
+  If you use this code or its textbooks, please cite the book it accompanies
+  (the preferred citation below). To cite the code itself, cite this
+  repository at the version you used.
+type: software
+title: "swift-language-models: Language models from scratch in Swift"
+abstract: >-
+  A four-part course that builds language models from scratch in Swift: a
+  counting n-gram model, a pure-Swift autograd engine with a neural
+  character model, a small GPT Transformer on MLX, and retrieval-augmented
+  generation over your own documents. Each part has a chapter-by-chapter
+  textbook and diagrams, and is the code companion to the book "How LLMs
+  Work: From Zero to Your Own Transformer".
+authors:
+  - family-names: Sapunov
+    given-names: Andrey
+version: 1.0.0
+date-released: "2026-12-05"
+license: Apache-2.0
+repository-code: "https://github.com/asaptf/swift-language-models"
+keywords:
+  - language models
+  - Swift
+  - transformer
+  - autograd
+  - retrieval-augmented generation
+  - BM25
+  - MLX
+  - education
+preferred-citation:
+  type: book
+  title: "How LLMs Work: From Zero to Your Own Transformer"
+  authors:
+    - family-names: Sapunov
+      given-names: Andrey
+  year: 2026
+  publisher:
+    name: Independently published
+  isbn: "979-8184964683"
+  languages:
+    - en
+  url: "https://www.amazon.es/dp/B0H7JCYGFQ"
+references:
+  - type: book
+    title: "Cómo funciona un LLM: De cero a tu propio Transformer"
+    authors:
+      - family-names: Sapunov
+        given-names: Andrey
+    year: 2026
+    languages:
+      - es
+    url: "https://www.amazon.com/dp/B0H7C1D3NT"
+    notes: Spanish edition of the book.
