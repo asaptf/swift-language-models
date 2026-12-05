@@ -9,29 +9,31 @@
 #     2. report each part's platform readiness (Part 3 needs Apple Silicon),
 #     3. pre-build the pure-Swift parts (2 and 4) in release mode so your first
 #        `./run.sh` is instant, and
-#     4. on an Apple-Silicon Mac, hand off to mini-gpt/setup.sh, which installs
-#        MLX and compiles the Metal shaders Part 3 needs.
+#     4. only if you pass --gpt (Apple-Silicon Mac), hand off to
+#        mini-gpt/setup.sh, which installs MLX and compiles the Metal shaders
+#        Part 3 needs. Without --gpt, Part 3 sets itself up the first time you
+#        run `./run.sh gpt`.
 #
 #  What it deliberately does NOT do: download swift-rag's language model. That
 #  is a 58–418 MB download triggered the first time you actually run Part 4
 #  (`./run.sh rag`), so a plain setup stays fast and offline-friendly.
 #
 #  Usage:
-#     ./setup.sh          # prepare everything this machine can run
+#     ./setup.sh          # toolchain check + pre-build Parts 1, 2, 4 (fast)
 #     ./setup.sh --gpt    # also run the (slower) Part 3 MLX/Metal setup
-#     SKIP_GPT=1 ./setup.sh   # never touch Part 3, even on Apple Silicon
 # =============================================================================
 set -uo pipefail   # no -e: we want to attempt every part and summarize at the end.
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
-# Whether to run Part 3's heavier MLX/Metal setup. By default we run it on
-# Apple Silicon (that is the only place it can work); --gpt forces it and
-# SKIP_GPT=1 disables it.
-WANT_GPT=auto
+# Whether to run Part 3's heavier MLX/Metal setup. It is opt-in (--gpt): it can
+# take minutes and download Apple's Metal Toolchain, and `./run.sh gpt` does it
+# on demand anyway. SKIP_GPT=1 is still honoured (it wins over --gpt).
+WANT_GPT=no
 [ "${1:-}" = "--gpt" ] && WANT_GPT=yes
 [ "${SKIP_GPT:-0}" = "1" ] && WANT_GPT=no
+FAILED=0   # set to 1 when a part we actually attempted fails.
 
 # Pretty output, but only when attached to a terminal and NO_COLOR is unset.
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
@@ -78,6 +80,7 @@ build_part() {
     else
         err "$label failed to build (see the output above)"
         TODO+=("$label — fix the build error printed above")
+        FAILED=1
     fi
 }
 
@@ -108,21 +111,26 @@ say "${B}==> Part 3 · mini-gpt${X}  ${D}(mini-gpt/)${X}"
 if [ "$IS_APPLE_SILICON" -ne 1 ]; then
     warn "skipped — needs an Apple-Silicon Mac for MLX/Metal (you are on $OS/$ARCH)."
     TODO+=("3 · mini-gpt — needs Apple-Silicon macOS; not available here")
+elif [ "$WANT_GPT" = "no" ] \
+     && [ -x "$ROOT/mini-gpt/.build/release/MiniGPT" ] \
+     && [ -f "$ROOT/mini-gpt/.build/release/mlx.metallib" ]; then
+    # Same readiness check mini-gpt/run.sh uses.
+    ok "already set up — run with: ./run.sh gpt"
+    DONE+=("3 · mini-gpt (MLX + Metal ready)")
 elif [ "$WANT_GPT" = "no" ]; then
-    warn "skipped by request (SKIP_GPT=1)."
+    warn "not set up yet — it sets itself up on the first ./run.sh gpt"
+    warn "(or prepare it now with ./setup.sh --gpt; it can take a few minutes)."
     TODO+=("3 · mini-gpt — run ./run.sh gpt (or ./setup.sh --gpt) to set it up")
 else
     say "    This installs MLX and compiles Metal shaders; the first time it can"
     say "    take a few minutes and may download Apple's Metal Toolchain."
-    if [ "$WANT_GPT" = "auto" ]; then
-        say "    ${D}(skip this with SKIP_GPT=1 ./setup.sh)${X}"
-    fi
     if ( cd "$ROOT/mini-gpt" && ./setup.sh ); then
         ok "3 · mini-gpt is built and ready"
         DONE+=("3 · mini-gpt (MLX + Metal ready)")
     else
         err "mini-gpt setup did not complete (see the output above)"
         TODO+=("3 · mini-gpt — re-run ./run.sh gpt and follow its instructions")
+        FAILED=1
     fi
 fi
 
@@ -140,9 +148,6 @@ fi
 say ""
 say "Next: try ${B}./run.sh ngram${X}, or read ${B}README.md${X} for the full tour."
 
-# Exit non-zero only if a part we attempted actually failed to build (so CI can
-# react), but not merely because Part 3 is unavailable on this platform.
-for t in "${TODO[@]:-}"; do
-    case "$t" in *"fix the build error"*) exit 1;; esac
-done
-exit 0
+# Exit non-zero only if a part we attempted actually failed (so CI can react),
+# but not merely because Part 3 was skipped or is unavailable on this platform.
+exit "$FAILED"
