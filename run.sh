@@ -61,6 +61,19 @@ EOF
 part="${1:-}"
 shift || true   # drop the part name; "|| true" guards the no-arg case.
 
+# Arguments that name an existing file are turned into absolute paths before we
+# change directory, so `./run.sh neural mytext.txt` reads the file from where
+# you ran the command, not from inside the part's folder. Everything else
+# passes through as is. (Part 1 does not change directory, so it needs none.)
+ARGS=()
+for arg in "$@"; do
+    if [ -f "$arg" ]; then
+        ARGS+=("$(cd "$(dirname "$arg")" && pwd)/$(basename "$arg")")
+    else
+        ARGS+=("$arg")
+    fi
+done
+
 case "$part" in
     1|ngram)
         # Part 1 is a single self-contained script — no package to build.
@@ -71,12 +84,12 @@ case "$part" in
         # later training stages, so we use it. Passing the target name lets us
         # forward an optional input-file argument after it.
         cd "$ROOT/neural-char"
-        exec swift run -c release NeuralChar "$@"
+        exec swift run -c release NeuralChar ${ARGS[@]+"${ARGS[@]}"}
         ;;
     3|gpt|mini-gpt|minigpt)
         # Part 3 has its own run.sh that handles MLX/Metal setup on first run.
         cd "$ROOT/mini-gpt"
-        exec ./run.sh "$@"
+        exec ./run.sh ${ARGS[@]+"${ARGS[@]}"}
         ;;
     4|rag|swift-rag)
         # Part 4 has its own run.sh that downloads the model + builds the index.
