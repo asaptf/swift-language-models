@@ -13,6 +13,19 @@
 #  See all flags in Config.swift, or read docs/TEXTBOOK.md.
 # =============================================================================
 set -euo pipefail
+
+# Arguments that name an existing file are turned into absolute paths before we
+# change directory, so `mini-gpt/run.sh mytext.txt` reads the file from where you
+# ran the command, not from inside mini-gpt/. Everything else passes through as is.
+ARGS=()
+for arg in "$@"; do
+    if [ -f "$arg" ]; then
+        ARGS+=("$(cd "$(dirname "$arg")" && pwd)/$(basename "$arg")")
+    else
+        ARGS+=("$arg")
+    fi
+done
+
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 # Fast path when already set up: just do an incremental build (instant if
@@ -25,4 +38,4 @@ else
 fi
 
 # Hand off to the built binary (the colocated mlx.metallib is found next to it).
-exec ./.build/release/MiniGPT "$@"
+exec ./.build/release/MiniGPT ${ARGS[@]+"${ARGS[@]}"}

@@ -15,6 +15,19 @@
 #  See all options in CLI.swift, or read docs/TEXTBOOK.md.
 # =============================================================================
 set -euo pipefail
+
+# Arguments that name an existing file are turned into absolute paths before we
+# change directory, so `neural-char/run.sh mytext.txt` reads the file from where you
+# ran the command, not from inside neural-char/. Everything else passes through as is.
+ARGS=()
+for arg in "$@"; do
+    if [ -f "$arg" ]; then
+        ARGS+=("$(cd "$(dirname "$arg")" && pwd)/$(basename "$arg")")
+    else
+        ARGS+=("$arg")
+    fi
+done
+
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 # Fast path when already built: an incremental release build is near-instant if
@@ -27,4 +40,4 @@ else
 fi
 
 # Hand off to the built binary, forwarding all arguments.
-exec ./.build/release/NeuralChar "$@"
+exec ./.build/release/NeuralChar ${ARGS[@]+"${ARGS[@]}"}

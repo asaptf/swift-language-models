@@ -26,7 +26,8 @@ miniature, on a real ML framework, with every step written out explicitly.
 
 - **Apple Silicon Mac** (M1 or newer). MLX runs on the Metal GPU; there is no
   CPU/CUDA fallback here.
-- **macOS 14+**, a **Swift 5.9+** toolchain, and **full Xcode** with the **Metal
+- **macOS 14+**, a **Swift 6.0+** toolchain (Xcode 16 or newer; the pinned MLX
+  package needs it), and **full Xcode** with the **Metal
   Toolchain** (needed to compile the GPU shaders — see "The Metal step" below).
 
 ## Quick start
