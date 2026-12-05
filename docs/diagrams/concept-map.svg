@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 640" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Concept coverage matrix across the four parts</title>
+  <desc>A filled dot means the idea is introduced and explained there for the first time; a ring means it appears again, reinforced.</desc>
   <rect x="0" y="0" width="980" height="640" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
   <text x="40" y="46" font-size="23" font-weight="700" fill="#0f172a">What each part teaches</text>
   <text x="40" y="72" font-size="13.5" fill="#64748b">A filled dot means the idea is introduced and explained there for the first time; a ring means it appears again, reinforced.</text>

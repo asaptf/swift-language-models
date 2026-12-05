@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Temperature: one dial on the same distribution</title>
+  <desc>p = softmax(logits / T). Identical logits in all three panels — only T changes the shape.</desc>
   <rect x="0" y="0" width="760" height="400" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
   <text x="40" y="42" font-size="22" font-weight="700" fill="#0f172a">Temperature: one dial on the same distribution</text>
   <text x="40" y="66" font-size="13" fill="#64748b">p = softmax(logits / T). Identical logits in all three panels — only T changes the shape.</text>

@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Every operation and its local derivative</title>
+  <desc>The whole engine is these few rules. Backward multiplies the incoming grad by the local derivative.</desc>
   <rect x="0" y="0" width="760" height="470" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
   <text x="40" y="42" font-size="22" font-weight="700" fill="#0f172a">Every operation, and its local derivative</text>
   <text x="40" y="66" font-size="13" fill="#64748b">The whole engine is these few rules. Backward multiplies the incoming grad by the local derivative.</text>
