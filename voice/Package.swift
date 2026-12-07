@@ -11,8 +11,8 @@
 //               clips to one length, and a tiny PNG writer. Pure Swift,
 //               Foundation only — it builds and runs anywhere Swift does.
 //
-//    VoiceML  — the neural parts (the digit judge now; the codec and the token
-//               GPT later), built on MLX like Part 3. MLX runs on Apple's Metal
+//    VoiceML  — the neural parts (the digit judge, the codec and the token
+//               GPT), built on MLX like Part 3. MLX runs on Apple's Metal
 //               GPU, so this target exists only when building on an
 //               Apple-Silicon Mac.
 //

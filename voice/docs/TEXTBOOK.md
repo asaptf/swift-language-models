@@ -745,8 +745,9 @@ The recipe is the one from Part 3:
   0 for one that is sure and right;
 - gradients from `valueAndGrad`, and the **AdamW** optimiser (learning rate 10⁻³, weight
   decay 10⁻⁴);
-- **batches** of 64 clips, in a fresh random order every **epoch** (one pass over all
-  2700 training clips), 25 epochs.
+- **batches** of 64 clips, in a fresh random order every **epoch** (one pass over the
+  2700 training clips: 42 full batches, so 12 clips, different ones each time, sit
+  out), 25 epochs.
 
 One thing is new: **augmentation**. Before each batch, every clip gets two small random
 disturbances, so the judge cannot rely on details that are accidents of one recording:
@@ -987,8 +988,9 @@ search and most of them would hardly ever be used. **Residual vector quantizatio
 - book 2 picks the entry nearest to what book 1 **missed**, the residual *z* − *e*₁;
 - book 3 the entry nearest to *z* − *e*₁ − *e*₂, and book 4 the next residual.
 
-The quantized latent is the sum *e*₁ + *e*₂ + *e*₃ + *e*₄, and each book makes it closer
-to *z*. Four books of 256 can describe 256⁴ ≈ 4 billion different vectors per frame,
+The quantized latent is the sum *e*₁ + *e*₂ + *e*₃ + *e*₄, and each book is trained to
+bring it closer to *z*. On average it does (Chapter 7 measures how much), though nothing
+guarantees it for every single frame. Four books of 256 can describe 256⁴ ≈ 4 billion different vectors per frame,
 while each search is over just 256 entries.
 
 ```swift
@@ -1354,7 +1356,7 @@ codebook use on the test clips (entropy: 8.0 bits = every entry equally often):
   book 4   255 of 256 entries used   entropy 5.0 bits
 ```
 
-Every entry is used (thanks to the restarts), but not evenly: about 5.3 bits of the 8.
+Almost every entry is used (thanks to the restarts), but not evenly: about 5.3 bits of the 8.
 That is what a uniform choice among 2⁵·³ ≈ 40 entries would carry. Part of the reason
 is in the data: a fitted clip is often padded with silence, every silent frame looks
 the same, and so the same few entries are chosen again and again (you will see this in
@@ -1453,10 +1455,10 @@ Our codec is the textbook skeleton of EnCodec, SoundStream and Mimi. Real ones d
 mainly in scale and in one ingredient:
 
 - **a discriminator** (or several), trained to tell decoded audio from real audio. The
-  codec learns to fool it, which removes exactly the muffled, smeared quality that
+  codec learns to fool it, which targets exactly the muffled, smeared quality that
   spectral losses tolerate.
-- **24 kHz or more** instead of 8 kHz, millions of hours of varied audio instead of 2700
-  clips of six speakers, and days of training instead of minutes.
+- **24 kHz or more** instead of 8 kHz, far larger and more varied collections of speech,
+  music and other sounds instead of 2700 clips of six speakers, and much longer training.
 - **more books, used flexibly**: EnCodec trains with up to 32 and drops a random
   number of the later ones during training, so one model works at many bitrates.
 - **fewer frames**: Mimi uses 12.5 frames a second instead of our 125, so a language

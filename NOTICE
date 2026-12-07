@@ -24,7 +24,8 @@ language models, written in Swift:
                     retrieval plus a vendored, I/O-free Llama-2 inference engine.
   * ngram.swift   — a standalone character-level n-gram language model.
   * voice/        — sound as tokens: pure-Swift WAV, spectrogram and mel
-                    feature code (in progress); no external dependencies yet.
+                    feature code, plus a digit recogniser, a neural audio
+                    codec and a token GPT built on MLX (Apple Silicon only).
 
 
 THIRD-PARTY / VENDORED CODE
@@ -42,16 +43,17 @@ swift-rag/Sources/rag/vendor/llama2.swift
 BUILD-TIME DEPENDENCIES (fetched by SwiftPM; NOT redistributed in this repo)
 ----------------------------------------------------------------------------
 
-The mini-gpt/ project declares the following Swift Package Manager dependencies,
-which are downloaded at build time and remain under their own licenses:
+The mini-gpt/ project, and the voice/ project when built on an Apple-Silicon Mac,
+declare the following Swift Package Manager dependencies, which are downloaded at
+build time and remain under their own licenses:
 
   * mlx-swift       — https://github.com/ml-explore/mlx-swift (MIT).
   * swift-numerics  — https://github.com/apple/swift-numerics (Apache-2.0 with
                       the Swift runtime library exception); pulled transitively
                       by mlx-swift.
 
-The neural-char/, swift-rag/, voice/ and ngram.swift projects have no external
-package dependencies.
+The neural-char/, swift-rag/ and ngram.swift projects have no external package
+dependencies, and neither does voice/ when built anywhere else.
 
 
 MODELS AND DATA (downloaded at runtime; NOT redistributed in this repo)
