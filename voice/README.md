@@ -8,10 +8,11 @@ writes back into sound.
 > 🚧 **In progress.** What is here today: pure-Swift signal processing (WAV files,
 > the short-time Fourier transform, mel filterbank and log-mel features, spectrogram
 > pictures, the spoken-digit dataset), a small digit recogniser on MLX (the "judge"
-> that grades everything we generate), and a neural audio codec that turns each digit
-> into 384 tokens and back. The token GPT comes next.
+> that grades everything we generate), a neural audio codec that turns each digit
+> into 384 tokens and back, and a GPT that writes those tokens and says the digit you
+> ask for. An appendix on real speech systems comes next.
 
-Read **[docs/TEXTBOOK.md](docs/TEXTBOOK.md)**, Chapters 0–7, alongside the code.
+Read **[docs/TEXTBOOK.md](docs/TEXTBOOK.md)**, Chapters 0–9, alongside the code.
 
 ## Quick start
 
@@ -25,6 +26,8 @@ Read **[docs/TEXTBOOK.md](docs/TEXTBOOK.md)**, Chapters 0–7, alongside the cod
 ./run.sh listen me.wav        # which digit does it hear? (Mac)
 ./run.sh codec                # train the codec (~21 min) + measure it: 95.7% at 4 kbit/s (Mac)
 ./run.sh roundtrip me.wav     # sound → tokens → sound, with 1–4 codebooks (Mac)
+./run.sh gpt                  # train the GPT over codec tokens (~3 min) + grade it (Mac)
+./run.sh speak 2024           # the GPT says digits; WAV files in ./out/speak (Mac)
 ```
 
 The first run calls `./setup.sh`, which builds the program and downloads the dataset
@@ -48,7 +51,7 @@ need it.
 ```
 voice/
 ├── Sources/VoiceDSP/    ← the toolkit: WAV, Spectrum, Mel, Clip, Synth, Dataset, Picture, SelfTest
-├── Sources/VoiceML/     ← the neural parts on MLX (macOS only): GPU features, the judge, the codec
+├── Sources/VoiceML/     ← the neural parts on MLX (macOS only): GPU features, the judge, the codec, the GPT
 ├── Sources/Voice/       ← the command-line program
 ├── docs/TEXTBOOK.md     ← the textbook for this part
 ├── setup.sh · run.sh · examples.sh · prepare_metal.sh
@@ -61,6 +64,6 @@ voice/
 The [Free Spoken Digit Dataset](https://github.com/Jakobovski/free-spoken-digit-dataset)
 (FSDD): 3000 recordings of the digits 0–9 by six speakers, 8 kHz mono. It is licensed
 **CC BY-SA 4.0** and is not part of this repository: `setup.sh` downloads a pinned
-commit of it into `data/fsdd/`. The five `seven.*` spectrograms of recording `7_george_0` in
-`docs/images/` are derived from FSDD and are shared under the same CC BY-SA 4.0
+commit of it into `data/fsdd/`. The six `seven.*` spectrograms in `docs/images/` (of recording `7_george_0`, and
+one of a "seven" written by the models trained on FSDD) are derived from FSDD and are shared under the same CC BY-SA 4.0
 licence.
