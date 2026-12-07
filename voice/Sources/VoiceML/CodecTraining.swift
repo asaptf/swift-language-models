@@ -214,3 +214,29 @@ public func encodeCodes(_ codec: Codec, _ audio: MLXArray) -> MLXArray {
     }
     return concatenated(parts, axis: 0)
 }
+
+// MARK: - A quick check of the plumbing
+
+/// Push two random clips through an untrained codec and check the shapes,
+/// the token range, and that decoding the tokens gives the same sound as
+/// decoding the quantized latents directly. Returns (passed, detail).
+/// It says nothing about quality; that takes training (Chapter 6).
+public func codecPlumbingCheck() -> (passed: Bool, detail: String) {
+    MLXRandom.seed(1)
+    let codec = Codec()
+    let audio = MLXRandom.uniform(low: -0.5, high: 0.5, [2, clipLength])
+    let z = codec.encode(audio)
+    let (quantized, _, codes) = codec.quantize(z)
+    let direct = codec.decode(quantized)
+    let viaTokens = codec.decodeCodes(codes)
+    eval(z, codes, direct, viaTokens)
+
+    let shapes = z.shape == [2, framesPerClip, codeDim] && codes.shape == [2, framesPerClip, numBooks]
+        && viaTokens.shape == [2, clipLength]
+    let tokens = codes.asArray(Int32.self)
+    let inRange = tokens.allSatisfy { $0 >= 0 && $0 < Int32(bookSize) }
+    let difference = abs(direct - viaTokens).max().item(Float.self)
+    let passed = shapes && inRange && difference < 1e-4
+    return (passed, "\(clipLength) samples → \(framesPerClip)×\(numBooks) tokens in 0…\(bookSize - 1) → \(clipLength) samples; "
+            + "tokens and latents decode alike (largest difference " + String(format: "%.1e", difference) + ")")
+}

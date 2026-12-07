@@ -143,7 +143,10 @@ case "selftest":
         print("\(okCPU ? "✓" : "✗") MLX log-mel on the CPU device matches VoiceDSP — largest power difference \(String(format: "%.1e", onCPU)) of the peak (limit 1e-5)")
         print("\(okGPU ? "✓" : "✗") MLX log-mel on the GPU matches within its matmul precision — \(String(format: "%.1e", onGPU)) of the peak (limit 1e-2)")
         if !(okCPU && okGPU) { fail("the MLX features disagree with VoiceDSP") }
-        print("all \(checks.count + 2) checks passed")
+        let codec = codecPlumbingCheck()
+        print("\(codec.passed ? "✓" : "✗") codec plumbing — \(codec.detail)")
+        if !codec.passed { fail("the codec plumbing check failed") }
+        print("all \(checks.count + 3) checks passed")
         #else
         fail(neuralUnavailable)
         #endif
