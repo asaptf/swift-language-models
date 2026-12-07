@@ -49,8 +49,9 @@ public final class SpectralLoss {
         for s in spectra {
             // Floor the power BEFORE sqrt and log. In a silent bin the power is
             // ~0, where sqrt and log are steep: d√p/dp = 1/(2√p) and
-            // d log p/dp = 1/p blow up. Without the floor, the first full
-            // training run turned every number into NaN after ~900 steps.
+            // d log p/dp = 1/p blow up. The prototype's first full run, with
+            // no floor (and twice the learning rate, no gradient clipping),
+            // turned every number into NaN between steps 750 and 1000.
             let py = s.power(y) + 1e-4
             let px = s.power(x) + 1e-4
             let my = sqrt(py), mx = sqrt(px)
