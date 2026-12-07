@@ -7,10 +7,11 @@ writes back into sound.
 
 > 🚧 **In progress.** What is here today: pure-Swift signal processing (WAV files,
 > the short-time Fourier transform, mel filterbank and log-mel features, spectrogram
-> pictures, the spoken-digit dataset) and a small digit recogniser on MLX, the "judge"
-> that will grade everything we generate. The codec and the token GPT come next.
+> pictures, the spoken-digit dataset), a small digit recogniser on MLX (the "judge"
+> that grades everything we generate), and a neural audio codec that turns each digit
+> into 384 tokens and back. The token GPT comes next.
 
-Read **[docs/TEXTBOOK.md](docs/TEXTBOOK.md)**, Chapters 0–4, alongside the code.
+Read **[docs/TEXTBOOK.md](docs/TEXTBOOK.md)**, Chapters 0–7, alongside the code.
 
 ## Quick start
 
@@ -22,6 +23,8 @@ Read **[docs/TEXTBOOK.md](docs/TEXTBOOK.md)**, Chapters 0–4, alongside the cod
 ./run.sh spectrogram me.wav   # any WAV file of your own
 ./run.sh judge                # train + grade the digit recogniser: 99.0% (Mac)
 ./run.sh listen me.wav        # which digit does it hear? (Mac)
+./run.sh codec                # train the codec (~21 min) + measure it: 95.7% at 4 kbit/s (Mac)
+./run.sh roundtrip me.wav     # sound → tokens → sound, with 1–4 codebooks (Mac)
 ```
 
 The first run calls `./setup.sh`, which builds the program and downloads the dataset
@@ -45,7 +48,7 @@ need it.
 ```
 voice/
 ├── Sources/VoiceDSP/    ← the toolkit: WAV, Spectrum, Mel, Clip, Synth, Dataset, Picture, SelfTest
-├── Sources/VoiceML/     ← the neural parts on MLX (macOS only): GPU features, the judge
+├── Sources/VoiceML/     ← the neural parts on MLX (macOS only): GPU features, the judge, the codec
 ├── Sources/Voice/       ← the command-line program
 ├── docs/TEXTBOOK.md     ← the textbook for this part
 ├── setup.sh · run.sh · examples.sh · prepare_metal.sh
@@ -58,6 +61,6 @@ voice/
 The [Free Spoken Digit Dataset](https://github.com/Jakobovski/free-spoken-digit-dataset)
 (FSDD): 3000 recordings of the digits 0–9 by six speakers, 8 kHz mono. It is licensed
 **CC BY-SA 4.0** and is not part of this repository: `setup.sh` downloads a pinned
-commit of it into `data/fsdd/`. The two spectrograms of recording `7_george_0` in
+commit of it into `data/fsdd/`. The five `seven.*` spectrograms of recording `7_george_0` in
 `docs/images/` are derived from FSDD and are shared under the same CC BY-SA 4.0
 licence.

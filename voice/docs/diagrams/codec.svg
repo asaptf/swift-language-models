@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 1464" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>The codec: sound → tokens → sound</title>
+  <desc>A vertical pipeline. A clip of 6144 samples goes through an encoder with three stages that shrink time 64 times, giving 96 latent vectors of 64 numbers. Residual vector quantization with four codebooks turns each vector into four integers from 0 to 255: the tokens. The chosen codebook entries are added back up and a mirrored decoder with three stages grows them into 6144 samples again. A callout compares 128 000 bits per second of raw audio with 4000 bits per second of tokens.</desc>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="1464" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#0f172a">The codec: sound → tokens → sound</text>
+  <text x="40" y="68" font-size="13" fill="#64748b">Squeeze a clip into a short grid of integers, then rebuild the clip from the integers alone.</text>
+  <text x="820" y="68" font-size="12" font-weight="700" fill="#64748b" text-anchor="end">SHAPE</text>
+
+  <!-- 1. Audio clip -->
+  <rect x="40" y="86" width="600" height="64" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <circle cx="66" cy="111" r="11" fill="#3b82f6"/>
+  <text x="66" y="115.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="86" y="116" font-size="15" font-weight="700" fill="#1d4ed8">Audio clip</text>
+  <text x="58" y="138" font-size="12.5" fill="#1d4ed8">6144 samples at 8000 Hz = 0.768 s</text>
+  <text x="820" y="118" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[B, 6144]</text>
+  <text x="820" y="136" font-size="12" fill="#64748b" text-anchor="end">B = batch</text>
+  <line x1="426" y1="118" x2="618" y2="118" stroke="#93c5fd" stroke-width="1"/>
+  <path d="M426,117.9 L428,117.9 L430,117.7 L432,118 L434,118.6 L436,118.1 L438,118.2 L440,116.9 L442,118 L444,118.1 L446,119.2 L448,118.8 L450,116.5 L452,117.3 L454,116.1 L456,121 L458,119.1 L460,119.3 L462,115.3 L464,114 L466,119.8 L468,119.3 L470,125.1 L472,113.8 L474,115.2 L476,112 L478,120.1 L480,127.2 L482,118.7 L484,119.4 L486,103.1 L488,119.5 L490,119.6 L492,130.5 L494,121.9 L496,106.3 L498,113 L500,108.5 L502,136.4 L504,121.9 L506,122.9 L508,104.2 L510,106.1 L512,125 L514,123.4 L516,135.6 L518,105.3 L520,112.4 L522,106.3 L524,125.2 L526,131.7 L528,118.5 L530,117.6 L532,100.5 L534,121.6 L536,119.9 L538,129.6 L540,118.6 L542,109.7 L544,114.6 L546,114 L548,128.2 L550,119 L552,119.7 L554,111.8 L556,115 L558,120.4 L560,119.9 L562,121.9 L564,114.6 L566,117 L568,115.9 L570,119.7 L572,119.8 L574,118 L576,117.7 L578,116.1 L580,118.6 L582,118.2 L584,119 L586,117.9 L588,117.5 L590,117.8 L592,117.9 L594,118.5 L596,118 L598,118 L600,117.8 L602,117.9 L604,118.1 L606,118.1 L608,118.1 L610,117.9 L612,118 L614,118 L616,118 L618,118" fill="none" stroke="#1d4ed8" stroke-width="1.3" stroke-linejoin="round"/>
+  <line x1="340" y1="150" x2="340" y2="170" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 2. Encoder -->
+  <rect x="40" y="172" width="600" height="250" rx="10" fill="#eef2ff" stroke="#6366f1"/>
+  <circle cx="66" cy="197" r="11" fill="#6366f1"/>
+  <text x="66" y="201.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="86" y="202" font-size="15" font-weight="700" fill="#4338ca">Encoder<tspan font-size="13" font-weight="400"> (less time, more channels)</tspan></text>
+  <text x="58" y="224" font-size="12.5" fill="#4338ca">Each stage: 2 residual units (look around, keep a shortcut),</text>
+  <text x="58" y="242" font-size="12.5" fill="#4338ca">then Conv1d kernel 8, stride 4: time ÷4, channels ×2.</text>
+  <line x1="58" y1="256" x2="622" y2="256" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="58" y="276.5" font-size="12.5" fill="#4338ca">Conv1d 1→32 · kernel 7</text>
+  <rect x="426" y="270.5" width="192" height="3" fill="#6366f1"/>
+  <text x="820" y="276.5" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[B, 6144, 32]</text>
+  <line x1="58" y1="288" x2="622" y2="288" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="58" y="308.5" font-size="12.5" fill="#4338ca">Stage 1 · 2 residual units, then ÷4</text>
+  <rect x="426" y="301" width="48" height="6" fill="#6366f1"/>
+  <text x="820" y="308.5" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[B, 1536, 64]</text>
+  <line x1="58" y1="320" x2="622" y2="320" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="58" y="340.5" font-size="12.5" fill="#4338ca">Stage 2 · the same</text>
+  <rect x="426" y="330" width="12" height="12" fill="#6366f1"/>
+  <text x="820" y="340.5" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[B, 384, 128]</text>
+  <line x1="58" y1="352" x2="622" y2="352" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="58" y="372.5" font-size="12.5" fill="#4338ca">Stage 3 · the same</text>
+  <rect x="426" y="356" width="3" height="24" fill="#6366f1"/>
+  <text x="820" y="372.5" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[B, 96, 256]</text>
+  <line x1="58" y1="384" x2="622" y2="384" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="58" y="404.5" font-size="12.5" fill="#4338ca">Conv1d 256→64 · kernel 3</text>
+  <text x="618" y="404.5" font-size="12" fill="#6366f1" text-anchor="end">bar: width = time, height = channels</text>
+  <line x1="340" y1="422" x2="340" y2="442" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 3. Latents -->
+  <rect x="40" y="444" width="600" height="82" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <circle cx="66" cy="469" r="11" fill="#22c55e"/>
+  <text x="66" y="473.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="86" y="474" font-size="15" font-weight="700" fill="#15803d">Latents z</text>
+  <text x="58" y="496" font-size="12.5" fill="#15803d">96 vectors of 64 numbers: 4 × 4 × 4 = 64 times fewer steps than samples</text>
+  <text x="58" y="514" font-size="12.5" fill="#15803d">one vector per 64 samples = 8 ms · 125 vectors per second</text>
+  <text x="820" y="489.5" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[B, 96, 64]</text>
+  <line x1="340" y1="526" x2="340" y2="546" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 4. Residual vector quantization -->
+  <rect x="40" y="548" width="600" height="104" rx="10" fill="#fef3c7" stroke="#f59e0b"/>
+  <circle cx="66" cy="573" r="11" fill="#f59e0b"/>
+  <text x="66" y="577.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="86" y="578" font-size="15" font-weight="700" fill="#b45309">Residual vector quantization<tspan font-size="13" font-weight="400"> (RVQ)</tspan></text>
+  <text x="58" y="600" font-size="12.5" fill="#b45309">4 codebooks, each a table of 256 vectors of 64 numbers.</text>
+  <text x="58" y="618" font-size="12.5" fill="#b45309">Book 1 picks the entry nearest to the latent. Books 2, 3 and 4 each</text>
+  <text x="58" y="636" font-size="12.5" fill="#b45309">pick the entry nearest to what the books before them missed.</text>
+  <rect x="520" y="562" width="22" height="24" rx="3" fill="#ffffff" stroke="#f59e0b"/>
+  <text x="531" y="578.5" font-size="12" font-weight="700" fill="#b45309" text-anchor="middle">1</text>
+  <rect x="548" y="562" width="22" height="24" rx="3" fill="#ffffff" stroke="#f59e0b"/>
+  <text x="559" y="578.5" font-size="12" font-weight="700" fill="#b45309" text-anchor="middle">2</text>
+  <rect x="576" y="562" width="22" height="24" rx="3" fill="#ffffff" stroke="#f59e0b"/>
+  <text x="587" y="578.5" font-size="12" font-weight="700" fill="#b45309" text-anchor="middle">3</text>
+  <rect x="604" y="562" width="22" height="24" rx="3" fill="#ffffff" stroke="#f59e0b"/>
+  <text x="615" y="578.5" font-size="12" font-weight="700" fill="#b45309" text-anchor="middle">4</text>
+  <text x="512" y="578.5" font-size="12" fill="#b45309" text-anchor="end">books</text>
+  <line x1="340" y1="652" x2="340" y2="672" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 5. Codes = the tokens -->
+  <rect x="40" y="674" width="600" height="146" rx="10" fill="#fff1f2" stroke="#f43f5e" stroke-width="2.5"/>
+  <circle cx="66" cy="699" r="11" fill="#f43f5e"/>
+  <text x="66" y="703.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+  <text x="86" y="704" font-size="15" font-weight="700" fill="#be123c">Codes = the tokens</text>
+  <text x="58" y="726" font-size="12.5" fill="#be123c">4 integers per frame,</text>
+  <text x="58" y="744" font-size="12.5" fill="#be123c">each 0–255 (8 bits)</text>
+  <text x="58" y="778" font-size="12.5" font-weight="700" fill="#be123c">This is what the GPT</text>
+  <text x="58" y="796" font-size="12.5" font-weight="700" fill="#be123c">will read and write.</text>
+  <text x="820" y="742" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[B, 96, 4]</text>
+  <text x="820" y="760" font-size="12" fill="#64748b" text-anchor="end">integers 0–255</text>
+  <text x="820" y="778" font-size="12" fill="#64748b" text-anchor="end">96 × 4 = 384</text>
+  <text x="820" y="794" font-size="12" fill="#64748b" text-anchor="end">tokens per clip</text>
+  <text x="312" y="706" font-size="12" fill="#be123c" text-anchor="end">frame</text>
+  <text x="341" y="706" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">1</text>
+  <text x="379" y="706" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">2</text>
+  <text x="417" y="706" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">3</text>
+  <text x="455" y="706" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">4</text>
+  <text x="493" y="706" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">5</text>
+  <text x="561" y="706" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">96</text>
+  <text x="527" y="706" font-size="12" fill="#be123c" text-anchor="middle">…</text>
+  <text x="312" y="731.5" font-size="12" fill="#be123c" text-anchor="end">book 1</text>
+  <rect x="322" y="716" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="341" y="731.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">183</text>
+  <rect x="360" y="716" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="379" y="731.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">183</text>
+  <rect x="398" y="716" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="417" y="731.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">41</text>
+  <rect x="436" y="716" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="455" y="731.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">97</text>
+  <rect x="474" y="716" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="493" y="731.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">12</text>
+  <rect x="542" y="716" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="561" y="731.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">205</text>
+  <text x="527" y="731.5" font-size="12" fill="#be123c" text-anchor="middle">…</text>
+  <text x="312" y="753.5" font-size="12" fill="#be123c" text-anchor="end">book 2</text>
+  <rect x="322" y="738" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="341" y="753.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">27</text>
+  <rect x="360" y="738" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="379" y="753.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">150</text>
+  <rect x="398" y="738" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="417" y="753.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">150</text>
+  <rect x="436" y="738" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="455" y="753.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">8</text>
+  <rect x="474" y="738" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="493" y="753.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">233</text>
+  <rect x="542" y="738" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="561" y="753.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">61</text>
+  <text x="527" y="753.5" font-size="12" fill="#be123c" text-anchor="middle">…</text>
+  <text x="312" y="775.5" font-size="12" fill="#be123c" text-anchor="end">book 3</text>
+  <rect x="322" y="760" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="341" y="775.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">240</text>
+  <rect x="360" y="760" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="379" y="775.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">3</text>
+  <rect x="398" y="760" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="417" y="775.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">118</text>
+  <rect x="436" y="760" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="455" y="775.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">77</text>
+  <rect x="474" y="760" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="493" y="775.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">190</text>
+  <rect x="542" y="760" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="561" y="775.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">14</text>
+  <text x="527" y="775.5" font-size="12" fill="#be123c" text-anchor="middle">…</text>
+  <text x="312" y="797.5" font-size="12" fill="#be123c" text-anchor="end">book 4</text>
+  <rect x="322" y="782" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="341" y="797.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">9</text>
+  <rect x="360" y="782" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="379" y="797.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">222</text>
+  <rect x="398" y="782" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="417" y="797.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">56</text>
+  <rect x="436" y="782" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="455" y="797.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">131</text>
+  <rect x="474" y="782" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="493" y="797.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">70</text>
+  <rect x="542" y="782" width="38" height="22" fill="#ffffff" stroke="#fda4af"/>
+  <text x="561" y="797.5" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">249</text>
+  <text x="527" y="797.5" font-size="12" fill="#be123c" text-anchor="middle">…</text>
+  <line x1="340" y1="820" x2="340" y2="840" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 6. Look up and add -->
+  <rect x="40" y="842" width="600" height="82" rx="10" fill="#fef3c7" stroke="#f59e0b"/>
+  <circle cx="66" cy="867" r="11" fill="#f59e0b"/>
+  <text x="66" y="871.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+  <text x="86" y="872" font-size="15" font-weight="700" fill="#b45309">Look up and add</text>
+  <text x="58" y="894" font-size="12.5" fill="#b45309">replace every index by its codebook entry, then add the 4 vectors</text>
+  <text x="58" y="912" font-size="12.5" fill="#b45309">of each frame: the quantized latent ẑ, close to z but not equal</text>
+  <text x="820" y="887.5" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[B, 96, 64]</text>
+  <line x1="340" y1="924" x2="340" y2="944" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 7. Decoder -->
+  <rect x="40" y="946" width="600" height="250" rx="10" fill="#eef2ff" stroke="#6366f1"/>
+  <circle cx="66" cy="971" r="11" fill="#6366f1"/>
+  <text x="66" y="975.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+  <text x="86" y="976" font-size="15" font-weight="700" fill="#4338ca">Decoder<tspan font-size="13" font-weight="400"> (the encoder in reverse)</tspan></text>
+  <text x="58" y="998" font-size="12.5" fill="#4338ca">Each stage: transposed convolution (kernel 8, stride 4:</text>
+  <text x="58" y="1016" font-size="12.5" fill="#4338ca">time ×4, channels ÷2), then 2 residual units.</text>
+  <line x1="58" y1="1030" x2="622" y2="1030" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="58" y="1050.5" font-size="12.5" fill="#4338ca">Conv1d 64→256 · kernel 7</text>
+  <rect x="426" y="1034" width="3" height="24" fill="#6366f1"/>
+  <text x="820" y="1050.5" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[B, 96, 256]</text>
+  <line x1="58" y1="1062" x2="622" y2="1062" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="58" y="1082.5" font-size="12.5" fill="#4338ca">Stage 1 · ×4, then 2 residual units</text>
+  <rect x="426" y="1072" width="12" height="12" fill="#6366f1"/>
+  <text x="820" y="1082.5" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[B, 384, 128]</text>
+  <line x1="58" y1="1094" x2="622" y2="1094" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="58" y="1114.5" font-size="12.5" fill="#4338ca">Stage 2 · the same</text>
+  <rect x="426" y="1107" width="48" height="6" fill="#6366f1"/>
+  <text x="820" y="1114.5" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[B, 1536, 64]</text>
+  <line x1="58" y1="1126" x2="622" y2="1126" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="58" y="1146.5" font-size="12.5" fill="#4338ca">Stage 3 · the same</text>
+  <rect x="426" y="1140.5" width="192" height="3" fill="#6366f1"/>
+  <text x="820" y="1146.5" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[B, 6144, 32]</text>
+  <line x1="58" y1="1158" x2="622" y2="1158" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="58" y="1178.5" font-size="12.5" fill="#4338ca">Conv1d 32→1 · kernel 7 · tanh</text>
+  <line x1="340" y1="1196" x2="340" y2="1216" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 8. Reconstructed audio -->
+  <rect x="40" y="1218" width="600" height="64" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <circle cx="66" cy="1243" r="11" fill="#3b82f6"/>
+  <text x="66" y="1247.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+  <text x="86" y="1248" font-size="15" font-weight="700" fill="#1d4ed8">Reconstructed audio</text>
+  <text x="58" y="1270" font-size="12.5" fill="#1d4ed8">6144 samples, each in [−1, 1]</text>
+  <text x="820" y="1250" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[B, 6144]</text>
+  <line x1="426" y1="1250" x2="618" y2="1250" stroke="#93c5fd" stroke-width="1"/>
+  <path d="M426,1249.9 L428,1249.9 L430,1249.7 L432,1250 L434,1250.6 L436,1250.1 L438,1250.2 L440,1248.9 L442,1250 L444,1250.1 L446,1251.2 L448,1250.8 L450,1248.5 L452,1249.3 L454,1248.1 L456,1253 L458,1251.1 L460,1251.3 L462,1247.3 L464,1246 L466,1251.8 L468,1251.3 L470,1257.1 L472,1245.8 L474,1247.2 L476,1244 L478,1252.1 L480,1259.2 L482,1250.7 L484,1251.4 L486,1235.1 L488,1251.5 L490,1251.6 L492,1262.5 L494,1253.9 L496,1238.3 L498,1245 L500,1240.5 L502,1268.4 L504,1253.9 L506,1254.9 L508,1236.2 L510,1238.1 L512,1257 L514,1255.4 L516,1267.6 L518,1237.3 L520,1244.4 L522,1238.3 L524,1257.2 L526,1263.7 L528,1250.5 L530,1249.6 L532,1232.5 L534,1253.6 L536,1251.9 L538,1261.6 L540,1250.6 L542,1241.7 L544,1246.6 L546,1246 L548,1260.2 L550,1251 L552,1251.7 L554,1243.8 L556,1247 L558,1252.4 L560,1251.9 L562,1253.9 L564,1246.6 L566,1249 L568,1247.9 L570,1251.7 L572,1251.8 L574,1250 L576,1249.7 L578,1248.1 L580,1250.6 L582,1250.2 L584,1251 L586,1249.9 L588,1249.5 L590,1249.8 L592,1249.9 L594,1250.5 L596,1250 L598,1250 L600,1249.8 L602,1249.9 L604,1250.1 L606,1250.1 L608,1250.1 L610,1249.9 L612,1250 L614,1250 L616,1250 L618,1250" fill="none" stroke="#1d4ed8" stroke-width="1.3" stroke-linejoin="round"/>
+
+  <!-- Bitrate callout -->
+  <rect x="40" y="1304" width="780" height="106" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="58" y="1332" font-size="15" font-weight="700" fill="#0f172a">What it buys: the bitrate</text>
+  <text x="58" y="1360.5" font-size="12.5" fill="#334155">raw audio</text>
+  <rect x="130" y="1349" width="384" height="16" fill="#93c5fd" stroke="#3b82f6"/>
+  <text x="526" y="1360.5" font-size="12.5" fill="#334155">16 bits × 8000 samples/s = 128 000 bits/s</text>
+  <text x="58" y="1388.5" font-size="12.5" fill="#be123c">tokens</text>
+  <rect x="130" y="1377" width="12" height="16" fill="#f43f5e" stroke="#be123c"/>
+  <text x="154" y="1388.5" font-size="12.5" fill="#334155">4 codes × 8 bits × 125 frames/s = 4000 bits/s</text>
+  <text x="526" y="1388.5" font-size="14" font-weight="700" fill="#be123c">32× smaller</text>
+  <text x="40" y="1440" font-size="12.5" fill="#64748b">1 264 833 parameters · encoder, codebooks and decoder are trained together, end to end</text>
+</svg>

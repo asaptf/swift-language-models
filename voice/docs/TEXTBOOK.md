@@ -5,10 +5,11 @@ part teaches it to speak: we turn recordings of spoken digits into a short seque
 of tokens, train a GPT on those tokens, and decode what it writes back into sound.
 Everything is built from scratch in Swift, one chapter at a time.*
 
-> 🚧 **Work in progress.** This edition covers **Chapters 0–4**: how sound is stored,
-> how a spectrogram is computed, why the mel scale and the logarithm matter, and a
-> small digit recogniser that will grade everything we generate. The codec and the
-> token GPT follow in the next updates; see [What comes next](#what-comes-next).
+> 🚧 **Work in progress.** This edition covers **Chapters 0–7**: how sound is stored,
+> how a spectrogram is computed, why the mel scale and the logarithm matter, a small
+> digit recogniser that grades everything we generate, and a neural audio codec that
+> turns sound into tokens and back. The token GPT follows in the next update; see
+> [What comes next](#what-comes-next).
 
 ---
 
@@ -33,6 +34,9 @@ Wherever a concept appears, you will find:
 2. [The spectrum — which pitches, when](#chapter-2--the-spectrum--which-pitches-when)
 3. [Mel and log — listening like a human](#chapter-3--mel-and-log--listening-like-a-human)
 4. [The judge — an objective listener](#chapter-4--the-judge--an-objective-listener)
+5. [The codec — sound in, tokens out](#chapter-5--the-codec--sound-in-tokens-out)
+6. [Teaching the codec to listen](#chapter-6--teaching-the-codec-to-listen)
+7. [What the tokens keep](#chapter-7--what-the-tokens-keep)
 - [What comes next](#what-comes-next)
 - [Glossary](#glossary)
 - [Appendix A — the VoiceDSP API](#appendix-a--the-voicedsp-api)
@@ -81,7 +85,8 @@ and listen side by side.
 
 The self-test is the quickest way to see that everything works. Each line is a fact
 from this textbook, checked against the code. `./run.sh selftest` runs the first
-eight anywhere; `--gpu` adds the last two on a Mac:
+eight anywhere; `--gpu` adds the last three on a Mac (the codec of Chapter 5 is the
+last one):
 
 ```
 $ ./run.sh selftest --gpu
@@ -95,10 +100,11 @@ $ ./run.sh selftest --gpu
 ✓ PNG header — 88 bytes, 3×2
 ✓ MLX log-mel on the CPU device matches VoiceDSP — largest power difference 9.0e-07 of the peak (limit 1e-5)
 ✓ MLX log-mel on the GPU matches within its matmul precision — 2.6e-03 of the peak (limit 1e-2)
-all 10 checks passed
+✓ codec plumbing — 6144 samples → 96×4 tokens in 0…255 → 6144 samples; tokens and latents decode alike (largest difference 8.6e-07)
+all 11 checks passed
 ```
 
-By the end of Chapter 4 you will be able to explain every number in that output.
+By the end of Chapter 5 you will be able to explain every number in that output.
 
 ### Where the code lives
 
@@ -114,8 +120,10 @@ By the end of Chapter 4 you will be able to explain every number in that output.
 | `Sources/VoiceDSP/SelfTest.swift` | the checks above | all |
 | `Sources/VoiceML/GPUFeatures.swift` | the same log-mel features, batched on the GPU (MLX) | 4 |
 | `Sources/VoiceML/Judge.swift` | the digit recogniser: network, training, saving | 4 |
+| `Sources/VoiceML/Codec.swift` | the codec: encoder, residual VQ, decoder | 5 |
+| `Sources/VoiceML/CodecTraining.swift` | the spectral loss, codec training, dead-code restarts | 6–7 |
 | `Sources/Voice/main.swift` | the command-line program: argument parsing and printing | — |
-| `Sources/Voice/NeuralCommands.swift` | the `judge` and `listen` commands | 4 |
+| `Sources/Voice/NeuralCommands.swift` | the `judge`, `listen`, `codec` and `roundtrip` commands | 4–7 |
 
 ---
 
@@ -859,18 +867,619 @@ exactly those details.)
 
 ---
 
+## Chapter 5 — The codec — sound in, tokens out
+
+🎯 A GPT reads and writes **tokens**: small integers from a fixed vocabulary. Text
+comes with natural ones: characters in Part 3, word pieces in real models. Sound does
+not. It is 8000 real numbers a second, and a GPT that had to predict each one would
+need a sequence of 6144 steps for a single digit and would have to get every one of
+them almost exactly right.
+
+A **neural audio codec** fixes that. It is two networks with a vocabulary between
+them: an **encoder** that squeezes sound into a short sequence of tokens, and a
+**decoder** that turns tokens back into sound. EnCodec, SoundStream and Mimi, the
+codecs behind today's speaking models, all work this way. Ours is the same idea, small
+enough to read in one sitting:
+
+![The codec: audio is squeezed 64× in time, rounded to four codebooks, and rebuilt by the decoder](diagrams/codec.svg)
+
+```
+audio      [B, 6144]       8000 numbers a second
+  │ encoder: convolutions that shrink time 64×
+latents    [B, 96, 64]     125 vectors a second, 64 numbers each
+  │ residual vector quantization: 4 codebooks × 256 entries
+codes      [B, 96, 4]      125 × 4 integers a second, each 0…255 = the TOKENS
+  │ look the entries up again and add them
+latents'   [B, 96, 64]
+  │ decoder: transposed convolutions that grow time 64×
+audio'     [B, 6144]
+```
+
+This chapter builds the pieces. Chapter 6 trains them; Chapter 7 measures what came
+out.
+
+### 5.1 The encoder: shrinking time
+
+The encoder's job is to summarise every 64 samples (8 ms) as one vector of 64 numbers,
+a **latent**. It does that in three **stages**, each of which shrinks time by 4:
+4 × 4 × 4 = 64, so 6144 samples become 96 frames.
+
+🧮 The tool is the 1-D convolution from Chapter 4, now sliding along *samples* rather
+than spectrogram frames. Two settings matter here:
+
+- **stride 4**: the filter moves four samples at a time, so the output is four times
+  shorter. With kernel size 8 each output still sees a little of its neighbours, so no
+  sample falls between the cracks.
+- **dilation**: a kernel of size 3 with dilation *d* looks at `x[t − d]`, `x[t]`,
+  `x[t + d]`, with gaps between the taps. It sees further for the same cost.
+
+Before each shrink, two **residual units** look around and refine what they see:
+
+```swift
+// ResUnit: x + (a small network applied to x)
+func callAsFunction(_ x: MLXArray) -> MLXArray { x + mix(elu(wide(elu(x)))) }
+```
+
+`wide` is the dilated convolution (dilation 1 in the first unit, 3 in the second) and
+`mix` a kernel-1 convolution that recombines channels. The `x +` is a **shortcut**:
+each unit only has to learn a *correction* to its input, and gradients can flow
+straight through a deep stack: the residual connections of Part 3's Transformer. The activation is **ELU**, which is ReLU for positive inputs and a smooth
+curve towards −1 for negative ones; audio is signed, and smooth activations tend to give
+smoother waveforms.
+
+Each stage quarters the length while it doubles the channels: positions per second go
+8000 → 2000 → 500 → 125, and each position describes more. A last convolution then
+brings 256 channels down to the 64-number latent:
+
+| Step | Output shape | Numbers per second |
+|---|---|---|
+| audio | `[B, 6144]` | 8000 |
+| Conv1d 1 → 32, k = 7 | `[B, 6144, 32]` | 256 000 |
+| stage 1: 2 res units, Conv1d 32 → 64, k = 8, stride 4 | `[B, 1536, 64]` | 128 000 |
+| stage 2: 2 res units, Conv1d 64 → 128, k = 8, stride 4 | `[B, 384, 128]` | 64 000 |
+| stage 3: 2 res units, Conv1d 128 → 256, k = 8, stride 4 | `[B, 96, 256]` | 32 000 |
+| Conv1d 256 → 64, k = 3 | `[B, 96, 64]` | **8000** |
+
+The latents still carry 8000 real numbers a second, as many as the audio. The encoder
+has not compressed anything yet; it has *rearranged* the sound into a form where
+compressing is easy. The next step does the squeezing.
+
+### 5.2 Vector quantization: rounding to a codebook
+
+🎯 Chapter 1 quantized single samples: round each one to the nearest of 65 536 levels.
+**Vector quantization** does the same to whole vectors. A **codebook** is a table of
+256 vectors (its **entries**); each latent is replaced by the entry closest to it, and
+we write down only the entry's **index**, an integer from 0 to 255: one byte, one
+**token**.
+
+🧮 "Closest" means the smallest squared distance, which expands into three terms:
+
+  |r − w|² = |r|² − 2 r·w + |w|²
+
+The middle term for *every* pair of latent and entry is a single matrix product, so the
+whole search is one matmul on the GPU:
+
+```swift
+static func nearest(_ r: MLXArray, _ w: MLXArray) -> MLXArray {
+    let d = (r * r).sum(axis: 1, keepDims: true) - 2 * matmul(r, w.transposed())
+        + (w * w).sum(axis: 1).expandedDimensions(axis: 0)
+    return d.argMin(axis: 1)
+}
+```
+
+For 32 clips × 96 frames that is a `[3072, 256]` table of distances, and `argMin` picks
+the closest entry in every row.
+
+The codebook is *learned*. Its entries start random and move during training towards
+the places where latents actually fall (Chapter 6 shows how). The encoder learns at the
+same time to put latents where entries are. After training, the 256 entries are a
+vocabulary of 8-millisecond sound shapes.
+
+### 5.3 Residual VQ: four books, each fixing the last one's error
+
+One codebook of 256 entries is a coarse vocabulary: every 8 ms of every digit has to be
+one of 256 sounds. We could use a bigger book, but 65 536 entries would be slow to
+search and most of them would hardly ever be used. **Residual vector quantization**
+(RVQ) gets the precision of a huge book from several small ones:
+
+![Residual vector quantization: each book quantizes what the previous books missed](diagrams/rvq.svg)
+
+- book 1 picks the entry nearest to the latent *z*;
+- book 2 picks the entry nearest to what book 1 **missed**, the residual *z* − *e*₁;
+- book 3 the entry nearest to *z* − *e*₁ − *e*₂, and book 4 the next residual.
+
+The quantized latent is the sum *e*₁ + *e*₂ + *e*₃ + *e*₄, and each book makes it closer
+to *z*. Four books of 256 can describe 256⁴ ≈ 4 billion different vectors per frame,
+while each search is over just 256 entries.
+
+```swift
+for q in 0..<useBooks {
+    let w = books[q].weight
+    let index = Codec.nearest(stopGradient(residual), stopGradient(w))
+    let chosen = w.take(index, axis: 0)
+    …
+    total = total + chosen
+    residual = residual - stopGradient(chosen)
+    codes.append(index)
+}
+```
+
+(The lines left out are the training losses of Chapter 6.) RVQ has a property we will
+use in Chapter 7: the books are ordered from coarse to fine, so a decoder can **stop
+after any number of books**. One book gives a rough sketch of the sound; each further
+book adds detail. Fewer books, fewer bits, rougher sound.
+
+### 5.4 The decoder: growing time back
+
+The decoder mirrors the encoder. A kernel-7 convolution lifts the 64-number latent to 256
+channels; then three stages each grow time by 4 and halve the channels, and a last
+convolution brings 32 channels down to 1:
+
+```swift
+// DecoderStage: grow time 4×, halve the channels, then two residual units
+func callAsFunction(_ x: MLXArray) -> MLXArray { far(near(up(elu(x)))) }
+```
+
+`up` is a **transposed convolution**, informally "a convolution run backwards". A normal
+convolution with stride 4 reads 8 inputs and writes 1 output, then moves 4 inputs on. A
+transposed one reads 1 input and *writes* 8 outputs, weighted by its kernel, then moves
+4 outputs on; where the writes of neighbouring inputs overlap, they add up. So each
+latent paints a short stroke, every point of that stroke paints a stroke four times
+finer, and so on until there is one number per sample.
+
+The very last operation is `tanh`, which squashes any number into (−1, 1), the range of
+real audio. The decoder cannot produce a sample that would clip.
+
+### 5.5 Bits per second
+
+Each code is one of 256 values: 8 bits. Four codes per frame, 125 frames a second:
+
+| | Numbers per second | Bits per second | Smaller than the audio |
+|---|---|---|---|
+| audio, 16-bit at 8 kHz | 8000 samples | 128 000 | 1× |
+| codec, 4 books | 500 tokens | 4000 | 32× |
+| codec, 1 book | 125 tokens | 1000 | 128× |
+
+For the GPT of Chapter 8 the important column is the first: a 0.77-second digit becomes
+96 × 4 = **384 tokens** instead of 6144 samples, and each token is a choice among 256,
+exactly the kind of thing a GPT predicts well.
+
+> 💡 For comparison, a phone call (the G.711 standard) uses 64 000 bits a second for the
+> same 8 kHz audio, and the Opus codec makes speech sound fine at 6000 to 12 000.
+> Real neural codecs work at 24 kHz and still get by with about 1000 to 6000 bits a second.
+> Our 4000 bits a second for 8 kHz audio is not impressive as compression; it is a
+> vocabulary for a language model, and it is small enough to train in minutes.
+
+Where the 1 264 833 parameters live:
+
+| Part | Parameters |
+|---|---|
+| encoder: input conv, 3 stages, output conv | 566 912 |
+| codebooks: 4 × 256 × 64 | 65 536 |
+| decoder: input conv, 3 stages, output conv | 632 385 |
+| | **1 264 833** |
+
+That is 15 times the judge and about one and a half times Part 3's MiniGPT (814 848). Most of it sits in the
+deepest stages, where channels are widest: a convolution from *c* to *c* channels costs
+*c*² weights per tap.
+
+💻 All of it is `VoiceML/Codec.swift`: `encode` (audio → latents), `quantize` (latents →
+quantized latents, VQ loss and codes), `decode` (latents → audio), and
+`decodeCodes`, which turns tokens straight into sound and is what the GPT will use.
+
+✅ *Check:* the encoder's output has as many numbers per second as the audio. Where
+does the compression actually happen, and why can a decoder stop after two books?
+(In the quantizer: each 64-number latent is replaced by four bytes. RVQ orders the books
+from coarse to fine, each one correcting what the previous ones missed, so the sum of
+the first two entries is already an approximation of the latent, just a rougher one.)
+
+---
+
+## Chapter 6 — Teaching the codec to listen
+
+🎯 Training the codec means answering one question millions of times: *does the decoded
+sound match the original?* This chapter is about asking that question well, about
+getting gradients through a step that rounds, and about the ways this kind of training
+falls over and how to keep it standing.
+
+![How the codec learns: the forward path, the gradient skipping the quantizer, and the loss](diagrams/codec-training.svg)
+
+### 6.1 What "sounds the same" means
+
+The obvious loss compares the two waveforms sample by sample. For sound it is the wrong
+question. Shift a wave by half a cycle and every sample is wrong, yet it sounds the same: our
+ears are largely deaf to phase, which is why Chapter 2 could throw it away with
+`re² + im²`. A codec trained on samples alone spends its effort on phase details nobody
+hears and ends up muffled.
+
+So the main loss compares **spectrograms**, and it does so in three ways at once.
+
+**At three frame sizes**: 128, 256 and 512 samples (16, 32 and 64 ms), each with a hop
+of a quarter frame. Chapter 2 traded time for frequency: short frames see *when*
+precisely and *which pitch* vaguely, long frames the other way round. A *t* must click
+at the right moment, a vowel's harmonics must sit at the right frequencies, and no single
+frame size checks both. This is a **multi-resolution** spectral loss.
+
+**Two distances at each size**, between the decoded magnitudes |*Y*| and the original
+|*X*|:
+
+- **spectral convergence**, ‖ |*Y*| − |*X*| ‖ / ‖ |*X*| ‖: the error relative to the
+  original's size. It is dominated by the loudest bins, so it asks *are the loud parts
+  right?*
+- **log magnitude**, the mean of | log |*Y*| − log |*X*| |. A logarithm treats "twice as
+  loud" the same in every bin, so it asks *are the quiet parts right too?* That is where
+  the hiss of *s* and *f* lives.
+
+**One more at the judge's resolution**: the distance between log-mel spectrograms with
+the same 0.01 floor as Chapter 3. The codec is graded the way it will later be judged.
+
+Last, a small **waveform** term, 0.1 × mean |*y* − *x*|, keeps the output from drifting
+in ways spectrograms cannot see, such as a slow constant offset.
+
+💻 `SpectralLoss` in `VoiceML/CodecTraining.swift`, using the `GPUSpectrum` of
+Chapter 4:
+
+```swift
+for s in spectra {   // n = 128, 256, 512
+    let py = s.power(y) + 1e-4
+    let px = s.power(x) + 1e-4
+    let my = sqrt(py), mx = sqrt(px)
+    let convergence = sqrt(((my - mx) ** 2).sum() + 1e-7) / sqrt((mx ** 2).sum())
+    let logMagnitude = 0.5 * abs(log(py) - log(px)).mean()   // ½ log p = log |X|
+    total = total + convergence + logMagnitude
+}
+```
+
+The `+ 1e-4` matters a great deal; section 6.4 tells why.
+
+> 💡 Real codecs add one more judge: a **discriminator**, a second network trained to
+> tell real recordings from decoded ones, which the codec then learns to fool (a GAN).
+> It buys crispness, at the price of training two networks that fight each other. We
+> leave it out on purpose. Chapter 7 shows what spectral losses alone achieve, and where
+> they fall short.
+
+### 6.2 Gradients through a rounding step
+
+🎯 Training needs the gradient of the loss with respect to every weight, the encoder's
+included. But between the encoder and the decoder sits the quantizer, and "pick the
+nearest entry" is a jump: move a latent a little and the choice either stays the same
+(gradient zero) or switches to another entry (no gradient at all). The chain rule stops
+there.
+
+The standard fix is a cheerful cheat, the **straight-through estimator**: on the way
+forward use the quantized latent, on the way back pretend the quantizer was not there
+and hand the decoder's gradient straight to the encoder. In MLX it is one line:
+
+```swift
+let straightThrough = flat + stopGradient(total - flat)
+```
+
+Forward, `flat + (total − flat)` is just `total`, the sum of the chosen entries.
+Backward, `stopGradient` hides the bracket, so the expression looks like `flat`, the
+encoder's output, and its gradient passes through unchanged. It is not the true
+gradient (there is none); it is a useful direction, and it works because the chosen
+entry is close to the latent, so "how should the quantized latent move" is a fair guess
+for "how should the latent move".
+
+That leaves the codebooks themselves, which the straight-through path skips. Two extra
+losses pull the chosen entry and the encoder's output towards each other, each blocked
+in one direction by `stopGradient`:
+
+```swift
+vqLoss = vqLoss + ((stopGradient(residual) - chosen) ** 2).mean()   // codebook loss
+    + 0.25 * ((residual - stopGradient(chosen)) ** 2).mean()        // commitment loss
+```
+
+- the **codebook loss** moves each chosen entry towards the residual it was picked for:
+  entries drift to where the data is;
+- the **commitment loss** moves the encoder's output towards its chosen entry, gently
+  (× 0.25), so the encoder does not wander away from the vocabulary but still leads.
+
+### 6.3 Dead codes
+
+A codebook entry that is never chosen gets no codebook loss, so it never moves, so it is
+never chosen. It is **dead**: a wasted value of the 256, and one less word in the
+vocabulary. Random initial entries are mostly far from where the latents end up:
+after the first 20 steps of training, book 1 has used only 32 of its 256 entries.
+
+The fix is blunt. Count how often each entry was chosen; every 100 steps, take every
+entry used fewer than twice and move it onto a randomly chosen recent latent (for book 1)
+or residual (for books 2–4), plus a little noise. It then starts where real data lives
+and has a fair chance of being picked:
+
+```swift
+let dead = (0..<bookSize).filter { usage[q][$0] < 2 }
+…
+let pick = MLXRandom.randInt(0 ..< residual.dim(0), [dead.count])
+let fresh = residual.take(pick, axis: 0) + MLXRandom.normal([dead.count, codeDim]) * 0.01
+```
+
+The restarts stop after three quarters of training, so the codebooks can settle before
+the end.
+
+### 6.4 Keeping it stable: a NaN story
+
+The first full training run of the prototype behind this chapter went well for 750 steps.
+At step 1000 the log said:
+
+```
+codec step  1000  spectral nan  vq nan  lr 9.6e-04  (159s)  judge on test reconstructions 10.0%
+```
+
+**NaN**, "not a number", is what floating point produces for things like 0/0 or ∞ − ∞.
+Once one weight is NaN, every number it touches becomes NaN, and a step later the whole
+network is. The judge's 10% is chance: the codec was producing nothing.
+
+The likely culprit was the loss. In a silent bin the power *p* is nearly 0, and that is where
+square roots and logarithms are steep: d√*p*/d*p* = 1 / (2√*p*) and d log *p* / d*p* = 1/*p*
+both grow without limit as *p* → 0. A batch with a few perfectly silent bins can produce
+a gradient so large that one update throws the weights into overflow. Four changes, all
+in the code of this chapter, made training stable:
+
+1. **A floor on the power** before `sqrt` and `log`: `power + 1e-4`. The slopes can no
+   longer exceed 1/(2·0.01) = 50 and 10⁴. Anything quieter than the floor, about 90 dB
+   below the loudest bins of a word, now counts as the same silence, which the ear
+   agrees with.
+2. **Gradient clipping**: if all gradients together, as one long vector, are longer than
+   1, shrink them to length 1. One unlucky batch can no longer throw the model far.
+3. **A gentler learning rate**: 5 × 10⁻⁴ instead of 10⁻³, reached through a 300-step
+   **warm-up** and then lowered along a cosine to 5% of the peak by the end. Fresh
+   codebooks are fragile early on; small steps at the end polish.
+4. **A guard**: if the loss is ever not a finite number, stop and say so, rather than
+   train on NaN for half an hour.
+
+```swift
+let (grads, gradNorm) = clipGradNorm(gradients: rawGrads, maxNorm: 1.0)
+optimizer.update(model: codec, gradients: grads)
+…
+guard reconstruction.isFinite else { … return nil }
+```
+
+We changed all four at once, so we cannot say which one alone would have been enough;
+together they have not failed since.
+
+> ⚠️ **NaN is quiet.** Training does not crash; it keeps running and keeps printing,
+> just "nan" instead of numbers, and the time is lost. If a loss can go NaN, check for
+> it every step.
+
+### 6.5 Running it
+
+`./run.sh codec` trains the codec (it first trains the judge if there is none), saves it
+to `out/codec.safetensors` and reuses it next time; `--retrain` forces a new run. Each
+step is a batch of 32 random training clips, each at a random gain between 0.6 and 1.
+8000 steps take about 21 minutes:
+
+```
+training the codec: 1264833 parameters, 8000 steps of 32 clips
+(about 21 minutes on an M-series Mac; the judge listens every 1000 steps)
+  codes in use per book: 32/256  73/256  112/256  150/256
+  step   250   reconstruction 5.524   vq 3.279   lr 4.2e-04   (44 s)
+  step   500   reconstruction 4.155   vq 0.284   lr 5.0e-04   (87 s)
+  codes in use per book: 256/256  254/256  252/256  254/256
+  step  1000   reconstruction 3.550   vq 0.376   lr 4.8e-04   (174 s)   judge 32.3%
+  step  2000   reconstruction 3.052   vq 0.617   lr 4.3e-04   (343 s)   judge 42.7%
+  step  3000   reconstruction 2.819   vq 0.625   lr 3.5e-04   (504 s)   judge 66.0%
+  step  4000   reconstruction 2.670   vq 0.727   lr 2.6e-04   (659 s)   judge 79.7%
+  step  5000   reconstruction 2.477   vq 0.835   lr 1.7e-04   (810 s)   judge 91.3%
+  step  6000   reconstruction 2.308   vq 0.863   lr 9.5e-05   (962 s)   judge 93.3%
+  step  7000   reconstruction 2.231   vq 0.902   lr 4.3e-05   (1120 s)   judge 94.3%
+  step  8000   reconstruction 2.199   vq 0.908   lr 2.5e-05   (1277 s)   judge 95.7%
+```
+
+(The program prints a line every 250 steps; this is every 1000th.) Things to notice:
+
+- **The dead-code restarts work.** At step 20 the four books use 32, 73, 112 and 150
+  of their entries; by step 1000 nearly all 256, and from step 3000 all of them.
+- **The reconstruction loss falls from 5.5 to 2.2**, though not smoothly: between
+  logs it sometimes rises a little (3.55 → 3.57 around step 1250), because every batch
+  is a different random 32 clips.
+- **The VQ loss rises** after the first few hundred steps. It is the squared distance
+  between latents and their chosen entries, and as the encoder learns to say more it
+  spreads its latents out, so the distances grow with them. The VQ loss is a pull that
+  keeps the two together, not a score. Watch the reconstruction and the judge.
+- **The judge is the number that matters**, and it moves late: 43% at step 2000, then
+  80%, 91%, 93%, 94%, 96%. The spectral loss had been improving all along, but the judge
+  climbs fastest while the loss goes from about 3.0 down to 2.5.
+
+Your numbers will differ a little: the random generator is seeded, but the GPU does not
+promise bit-identical results from run to run.
+
+> ⚠️ **Half the steps is not half the result.** A first version of this chapter trained
+> for 4000 steps. That run ended with the judge at **74.0%**, while the 8000-step run had
+> already reached 79.7% by its step 4000 and then kept going to 95.7%. The cause is the
+> cosine schedule: it always ends near zero, so a run of 4000 steps spends its second
+> half on small steps and learns less in total, even over the same 4000 steps. And
+> because the judge's score is steep in the loss (2.65 → 74%, 2.20 → 96%), a modest
+> difference in loss becomes a large one in intelligibility. `./run.sh codec --steps 4000`
+> reproduces the shorter run in about eleven minutes, if you want to hear the difference.
+
+---
+
+## Chapter 7 — What the tokens keep
+
+🎯 A codec makes two promises: the tokens are small, and the sound that comes back is
+still the sound that went in. Chapter 5 settled the first. This chapter tests the
+second, with the judge from Chapter 4, with numbers about the codebooks, and with your
+ears.
+
+### 7.1 What each codebook buys
+
+After training, `./run.sh codec` decodes the 300 test recordings, which the codec never
+saw, using only the first 1, 2, 3 or all 4 books, and lets the judge listen:
+
+```
+the codec on the 300 test clips (the judge hears the originals at 99.0%):
+
+  books   bits per second   smaller than 16-bit audio   judge hears the digit   log-mel distance
+  raw     128000            1×
+  1       1000              128×                         51.3%                  0.67
+  2       2000              64×                          82.3%                  0.44
+  3       3000              43×                          94.3%                  0.35
+  4       4000              32×                          95.7%                  0.32
+```
+
+The **log-mel distance** is the mean absolute difference between the log-mel
+spectrograms of the original and the decoded clip, in natural-log units: 0.69 would
+mean "off by a factor of two" in every band, on average.
+
+Each book is 1000 bits a second, but they are not worth the same:
+
+- **Book 1 alone** keeps the digit recognisable half the time. It carries the coarse
+  shape of each 8 ms: how loud, voiced or hissed, where the lowest harmonics are.
+- **Book 2** adds the most: +31 points. **Book 3** adds another 12.
+- **Book 4** adds only 1.4 points. By then the judge hears almost everything it can; the
+  last book still brings the spectrogram closer (0.35 → 0.32), which is detail of the
+  voice rather than of the digit.
+
+That is the coarse-to-fine order of RVQ from Chapter 5, now measured. With 4 books the
+judge hears the right digit in 287 of 300 clips, against 297 of 300 for the originals:
+the codec costs about ten recordings in three hundred.
+
+### 7.2 Are the books used well?
+
+A book of 256 entries can carry 8 bits per frame, but only if its entries are used
+evenly. If one entry were picked half the time, the choice would be far more
+predictable, and a predictable choice carries less information. **Entropy** measures
+how much a choice really carries, in bits:
+
+  H = − Σ p(k) · log₂ p(k)
+
+where p(k) is how often entry *k* is chosen. It is 8.0 when all 256 entries are equally
+likely and 0 when the same entry is always chosen.
+
+```
+codebook use on the test clips (entropy: 8.0 bits = every entry equally often):
+  book 1   256 of 256 entries used   entropy 5.4 bits
+  book 2   256 of 256 entries used   entropy 5.5 bits
+  book 3   256 of 256 entries used   entropy 5.1 bits
+  book 4   255 of 256 entries used   entropy 5.0 bits
+```
+
+Every entry is used (thanks to the restarts), but not evenly: about 5.3 bits of the 8.
+That is what a uniform choice among 2⁵·³ ≈ 40 entries would carry. Part of the reason
+is in the data: a fitted clip is often padded with silence, every silent frame looks
+the same, and so the same few entries are chosen again and again (you will see this in
+the next section). Added up, the four books carry at most about 21 bits a frame, some 2600 bits a
+second of real information in a 4000-bit stream (at most, because the books are not
+independent of each other).
+
+For the GPT of Chapter 8 that is good news. Uneven tokens are partly *predictable*
+tokens, and predicting is all a GPT does.
+
+### 7.3 Listen
+
+The numbers say the digits survive. What they do not say is how the result *sounds*.
+`./run.sh codec` writes one test clip of every digit to `out/codec/`: the original, and
+the decoded versions with 1 to 4 books. Play them in order:
+
+```bash
+cd out/codec && for f in 7_*; do echo $f; afplay $f; done
+```
+
+To push any recording through the codec, `roundtrip` shows its tokens and the judge's
+verdict on each version:
+
+```
+$ ./run.sh roundtrip data/fsdd/recordings/7_george_0.wav
+7_george_0.wav: 0.64 s → fitted to 6144 samples → 96 frames × 4 books = 384 tokens
+
+the first 12 frames (8 ms each), one column per book:
+  frame  0    42 130 210 132
+  frame  1   149 130 210 132
+  frame  2   149  37 210 132
+  frame  3   149  37 210 132
+  frame  4   149  37 210 132
+  frame  5   149 130 210 132
+  frame  6   149 130 246 217
+  frame  7    54 130 210 132
+  frame  8    32 253 128 132
+  frame  9   111 190  46  83
+  frame 10    16 190   0  81
+  frame 11   160 190 246 149
+  …
+
+  fitted original   → out/7_george_0.fitted.wav   judge: 7 (100%)
+  1 book  1000 b/s → out/7_george_0.codec1.wav   judge: 7 (100%)
+  2 books 2000 b/s → out/7_george_0.codec2.wav   judge: 7 (100%)
+  3 books 3000 b/s → out/7_george_0.codec3.wav   judge: 7 (100%)
+  4 books 4000 b/s → out/7_george_0.codec4.wav   judge: 7 (100%)
+```
+
+Each row is 8 ms of sound, and each column one book: four bytes that the decoder turns
+back into 64 samples. This is what the GPT of Chapter 8 will read and write, 96 rows per
+digit.
+
+The first rows are silence. The recording is 0.64 s long, so fitting it to 0.768 s put
+64 ms of padding on each side: 8 frames. Silence has its own words, almost always the
+same four (149 130 210 132), and from frame 8 on, where the *s* of "seven" begins, the
+tokens start to change every frame. A clear "seven" like this one survives even a single
+book; the clips that need all four are the mumbled and the quiet ones.
+
+The spectrograms show what the judge's single number hides. The fitted original:
+
+![Spectrogram of "seven" by george, fitted to 0.768 s](images/seven.fitted.png)
+
+After a round trip with **1 book** (1000 bits a second):
+
+![The same "seven" decoded from book 1 only](images/seven.codec1.png)
+
+and with **all 4 books** (4000 bits a second):
+
+![The same "seven" decoded from all four books](images/seven.codec4.png)
+
+With one book the low harmonics of the two vowels survive, as bright stripes at the
+bottom, but everything above about 1 kHz has turned into a grey haze: the formants that
+tell an *e* from an *a* are mostly gone. Four books bring the formants back, the two
+bright patches in the middle of each vowel. But look at the upper half: where the
+original has crisp, evenly spaced harmonic stripes, the codec has rough blobs. The
+energy is in the right place; the fine structure is not.
+
+That is the typical sound of a codec trained on spectral losses alone: intelligible, a
+little hoarse and buzzy, and it is the price of phase that Chapter 2 announced. The
+losses of Chapter 6 compare magnitudes and never phase (only the small waveform term
+sees it), so the decoder has to invent the phase of every harmonic itself. Where
+neighbouring frames disagree about it, the harmonic does not continue as one clean
+tone, and its stripe smears into a blob. A blob with the right total energy scores
+almost as well as a crisp stripe, so the losses barely complain.
+
+### 7.4 What a real codec does better
+
+Our codec is the textbook skeleton of EnCodec, SoundStream and Mimi. Real ones differ
+mainly in scale and in one ingredient:
+
+- **a discriminator** (or several), trained to tell decoded audio from real audio. The
+  codec learns to fool it, which removes exactly the muffled, smeared quality that
+  spectral losses tolerate.
+- **24 kHz or more** instead of 8 kHz, millions of hours of varied audio instead of 2700
+  clips of six speakers, and days of training instead of minutes.
+- **more books, used flexibly**: EnCodec trains with up to 32 and drops a random
+  number of the later ones during training, so one model works at many bitrates.
+- **fewer frames**: Mimi uses 12.5 frames a second instead of our 125, so a language
+  model on top needs ten times fewer steps per second of speech, and it trains its first
+  book to carry the *meaning* of speech rather than just its sound.
+
+The appendix at the end of this part comes back to those systems. For us, the codec
+has done its job: a spoken digit is now 384 tokens from a vocabulary of 256, and those
+tokens still say the digit.
+
+✅ *Check:* book 4 costs as many bits as book 1 but raises the judge's score by only 1.4
+points. Why might a codec keep it anyway? (The judge measures only whether the *digit*
+survives. Book 4 still brings the spectrogram closer to the original, 0.35 → 0.32, which
+is detail of the voice: who is speaking and how it sounds. A listener, unlike the judge,
+cares about that.)
+
+---
+
 ## What comes next
 
-The next updates of this part build on these features, in this order:
+The next update of this part puts a language model on top of the codec:
 
 | Chapter | What we build | What it shows |
 |---|---|---|
-| 5–7 | a **neural audio codec** with residual vector quantization | squeezing 8000 numbers a second into 4 kbit/s of tokens, and back |
 | 8–9 | a **GPT over codec tokens** | the Transformer from Part 3, now writing speech one token at a time |
 
-In the prototype behind this part, the judge heard the right digit in 95.7% of test
-recordings after a round trip through the codec (98.7% for the originals), and the GPT
-said the digit it was asked for 79% of the time.
+Each digit is now 384 tokens from a vocabulary of 256. In the prototype behind this
+part, a GPT trained on those tokens said the digit it was asked for 79% of the time.
 
 ---
 
@@ -882,30 +1491,52 @@ said the digit it was asked for 79% of the time.
 | **augmentation** | random, harmless changes to training examples (here gain and faint noise) |
 | **batch** | a stack of same-shaped examples processed together |
 | **bin** | one output of the DFT; bin *k* measures *k* · `sr` / *n* Hz |
+| **bitrate** | bits per second; 4 books × 8 bits × 125 frames = 4000 for our codec |
+| **codebook** | a learned table of vectors (here 256 of 64 numbers); a latent is replaced by its nearest entry |
+| **codebook loss** | pulls each chosen codebook entry towards the latent it was chosen for |
+| **codec** | an encoder and a decoder with a compact representation in between; ours is neural |
+| **commitment loss** | pulls the encoder's output towards its chosen codebook entry (× 0.25) |
 | **confusion matrix** | counts of (said, heard) pairs; everything off the diagonal is a mistake |
 | **convolution (1-D)** | the same small filter applied at every position along time |
 | **cross-entropy** | −log of the probability a model gave the right answer |
+| **dead code** | a codebook entry that is (almost) never chosen, so it never learns; restarted from real latents |
 | **DFT** | Discrete Fourier Transform: correlating a frame with cosines and sines |
+| **dilation** | gaps between a convolution's taps, so it sees further for the same cost |
+| **discriminator** | in a GAN, a network trained to tell real recordings from generated ones |
+| **ELU** | exponential linear unit: *x* for *x* > 0, a smooth curve towards −1 below |
+| **entropy** | the average number of bits a choice really carries; 8.0 for 256 equally likely codes |
 | **epoch** | one pass over all training examples |
 | **FFT** | a fast algorithm for the DFT, same result, O(*n* log *n*) |
 | **formant** | a frequency region boosted by the shape of the throat and mouth |
 | **frame** | a short slice of samples (here 256) analysed as one unit |
+| **gradient clipping** | shrinking the gradient vector to a maximum length before each update |
 | **harmonic** | a multiple of the pitch *f₀*; voiced sounds contain all of them |
 | **hop** | how far the next frame starts after the previous one (here 64) |
 | **judge** | our digit recogniser, used as an objective measure of intelligibility |
+| **latent** | the encoder's summary of a stretch of sound, here 64 numbers per 8 ms |
 | **leakage** | energy smeared across bins by the hard edges of a frame |
-| **logit** | a raw score per class; softmax turns the scores into probabilities |
 | **log floor** | the constant added before the logarithm; it defines silence |
+| **logit** | a raw score per class; softmax turns the scores into probabilities |
 | **mel** | a pitch scale on which equal steps sound equally far apart |
 | **mel filterbank** | triangular filters, evenly spaced in mel, that pool DFT bins into bands |
+| **multi-resolution spectral loss** | comparing spectrograms at several frame sizes, so both timing and pitch count |
+| **NaN** | "not a number", the result of 0/0 or ∞ − ∞; it spreads to everything it touches |
 | **Nyquist limit** | the highest frequency a sample rate can describe, `sr / 2` |
 | **phase** | where in its cycle a wave starts; discarded by `re² + im²` |
 | **quantization** | rounding each measurement to one of a fixed set of levels |
+| **residual unit** | *x* + (a small network applied to *x*): it learns a correction, and gradients pass straight through |
+| **RVQ** | residual vector quantization: each codebook quantizes what the previous ones missed |
 | **sample rate** | how many measurements are taken per second |
 | **softmax** | e^score for each class, divided by the sum, so the results add up to 1 |
+| **spectral convergence** | ‖ \|*Y*\| − \|*X*\| ‖ / ‖ \|*X*\| ‖: are the loud parts of the spectrum right? |
 | **spectrogram** | power spectra of consecutive frames, side by side |
 | **STFT** | short-time Fourier transform: the DFT of many overlapping frames |
+| **straight-through estimator** | using the quantized value forward but passing gradients as if quantization were not there |
 | **stride** | how many positions a convolution moves between outputs; 2 halves the length |
+| **token** | a small integer from a fixed vocabulary; here one codebook index, 0…255 |
+| **transposed convolution** | a convolution run backwards: each input writes a kernel-shaped stroke of outputs; stride grows time |
+| **vector quantization** | replacing a vector by the nearest entry of a codebook and keeping only its index |
+| **warm-up** | starting training with a small learning rate that grows over the first steps |
 | **window** | a smooth bump (here Hann) that fades a frame in and out |
 
 ---
@@ -948,3 +1579,11 @@ Everything in `Sources/VoiceDSP` is plain Swift with no dependencies.
 | `trainJudge(train:, test:, epochs: 25)` | `Judge` | AdamW, batches of 64, gain + noise augmentation |
 | `judgeDigits(judge, audio)` / `judgeAccuracy(judge, audio, labels:)` | `[Int]` / `Double` | in chunks of 100 clips |
 | `saveModel(model, to:)` / `loadModel(Judge(), from:)` | — / `Judge` | `.safetensors` files |
+| `Codec()` | `.encode` `[B, L]` → `[B, L/64, 64]`, `.decode` back | 1 264 833 parameters; `codeDim` 64, `numBooks` 4, `bookSize` 256 |
+| `codec.quantize(z, books: 4)` | `(quantized, vqLoss, codes)` | residual VQ with the straight-through estimator; codes `[B, T, books]` |
+| `codec.decodeCodes(codes)` | audio `[B, 64·T]` | tokens straight to sound; fewer than 4 books is fine |
+| `SpectralLoss()` | callable: `(y, x)` → scalar | 3 frame sizes + log-mel distance, power floored at 10⁻⁴ |
+| `trainCodec(train:, test:, judge:, steps:)` | `Codec?` | nil if the loss stops being a number |
+| `reconstruct(codec, audio, books: 4)` | `[N, L]` | encode → quantize → decode, 100 clips at a time |
+| `encodeCodes(codec, audio)` | `[N, 96, 4]` | the tokens of many clips |
+| `codecPlumbingCheck()` | `(passed, detail)` | the codec line of `selftest --gpu`: shapes, token range, tokens decode like latents |
