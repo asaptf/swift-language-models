@@ -58,6 +58,20 @@ func fail(_ message: String) -> Never {
     exit(1)
 }
 
+/// A numeric option that must be a positive whole number, or its default.
+func positiveInt(_ name: String, default value: Int) -> Int {
+    guard let text = options[name] else { return value }
+    guard let n = Int(text), n > 0 else { fail("--\(name) needs a whole number above 0, not \"\(text)\"") }
+    return n
+}
+
+/// A numeric option that must be a positive, finite number, or its default.
+func positiveFloat(_ name: String, default value: Float) -> Float {
+    guard let text = options[name] else { return value }
+    guard let x = Float(text), x.isFinite, x > 0 else { fail("--\(name) needs a number above 0, not \"\(text)\"") }
+    return x
+}
+
 func printHelp() {
     print("""
     Voice — Part 5: sound as tokens
@@ -233,7 +247,7 @@ case "dataset":
 
 case "judge":
     #if canImport(VoiceML)
-    runJudge(data: dataDir, out: outDir, epochs: Int(options["epochs"] ?? "") ?? 25,
+    runJudge(data: dataDir, out: outDir, epochs: positiveInt("epochs", default: 25),
              retrain: options["retrain"] != nil)
     #else
     fail(neuralUnavailable)
@@ -249,8 +263,8 @@ case "listen":
 
 case "codec":
     #if canImport(VoiceML)
-    let steps = Int(options["steps"] ?? "") ?? 8000
-    runCodec(data: dataDir, out: outDir, steps: steps, retrain: options["retrain"] != nil)
+    runCodec(data: dataDir, out: outDir, steps: positiveInt("steps", default: 8000),
+             retrain: options["retrain"] != nil)
     #else
     fail(neuralUnavailable)
     #endif
@@ -265,7 +279,7 @@ case "roundtrip":
 
 case "gpt":
     #if canImport(VoiceML)
-    runGPT(data: dataDir, out: outDir, maxSteps: Int(options["steps"] ?? "") ?? 3000,
+    runGPT(data: dataDir, out: outDir, maxSteps: positiveInt("steps", default: 3000),
            retrain: options["retrain"] != nil)
     #else
     fail(neuralUnavailable)
@@ -274,8 +288,8 @@ case "gpt":
 case "speak":
     #if canImport(VoiceML)
     guard positional.count >= 2 else { fail("usage: speak <digits|all>, e.g. speak 7 or speak 2024") }
-    runSpeak(positional[1], out: outDir, count: Int(options["count"] ?? "") ?? 1,
-             temperature: Float(options["temperature"] ?? "") ?? 0.8)
+    runSpeak(positional[1], out: outDir, count: positiveInt("count", default: 1),
+             temperature: positiveFloat("temperature", default: 0.8))
     #else
     fail(neuralUnavailable)
     #endif
