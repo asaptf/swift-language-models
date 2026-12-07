@@ -105,12 +105,12 @@ build_part "2 · neural-char" "neural-char"
 build_part "4 · swift-rag" "swift-rag"
 
 # ---------------------------------------------------------------------------
-# 4b. Part 5 — voice. Off the Mac it is pure Swift (the DSP chapters): pre-build
-#     it. On a Mac it also compiles MLX and its Metal shaders for the neural
+# 4b. Part 5 — voice. Off Apple Silicon it is pure Swift (the DSP chapters):
+#     pre-build it. On an Apple-Silicon Mac it also compiles MLX and its Metal shaders for the neural
 #     chapters, which takes minutes, so — like Part 3 — it sets itself up on
 #     the first `./run.sh voice` (which also downloads its ~25 MB dataset).
 # ---------------------------------------------------------------------------
-if [ "$OS" != "Darwin" ]; then
+if [ "$IS_APPLE_SILICON" -ne 1 ]; then
     build_part "5 · voice" "voice"
 elif [ -x "$ROOT/voice/.build/release/Voice" ] && [ -f "$ROOT/voice/.build/release/mlx.metallib" ]; then
     say "${B}==> Part 5 · voice${X}  ${D}(voice/)${X}"

@@ -12,7 +12,7 @@
 #     5. download the Free Spoken Digit Dataset (~25 MB, 3000 WAV files) into
 #        data/fsdd/recordings — unless it is already there.
 #
-#  On Linux steps 2 and 4 are skipped: the DSP chapters are pure Swift.
+#  Off Apple Silicon steps 2 and 4 are skipped: the DSP chapters are pure Swift.
 #
 #  The dataset is not stored in this repository. It is pinned to one commit of
 #  https://github.com/Jakobovski/free-spoken-digit-dataset so everyone trains on
@@ -57,10 +57,15 @@ step "Checking the Swift toolchain"
 command -v swift >/dev/null 2>&1 || die "Swift not found. On macOS: xcode-select --install; elsewhere see swift.org/install"
 ok "$(swift --version 2>/dev/null | head -1)"
 
+# IS_MAC means "an Apple-Silicon Mac": the only machine where the package
+# includes MLX (see Package.swift).
 IS_MAC=0
-[ "$(uname -s)" = "Darwin" ] && IS_MAC=1
-if [ "$IS_MAC" -eq 1 ] && [ "$(uname -m)" != "arm64" ]; then
-    warn "This is an Intel Mac: MLX needs Apple Silicon, so only the DSP commands will work."
+if [ "$(uname -s)" = "Darwin" ]; then
+    if [ "$(uname -m)" = "arm64" ]; then
+        IS_MAC=1
+    else
+        warn "This is an Intel Mac: MLX needs Apple Silicon, so only the DSP commands will work."
+    fi
 fi
 
 # ---- 2. Metal shader compiler (macOS) ---------------------------------------

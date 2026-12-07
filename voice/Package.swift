@@ -13,14 +13,16 @@
 //
 //    VoiceML  — the neural parts (the digit judge now; the codec and the token
 //               GPT later), built on MLX like Part 3. MLX runs on Apple's Metal
-//               GPU, so this target exists only when building on macOS.
+//               GPU, so this target exists only when building on an
+//               Apple-Silicon Mac.
 //
-//    Voice    — the command-line program (`./run.sh ...`). On Linux it is built
-//               without VoiceML: the DSP chapters work, and the neural commands
-//               say that they need an Apple-Silicon Mac.
+//    Voice    — the command-line program (`./run.sh ...`). Elsewhere (Linux, an
+//               Intel Mac) it is built without VoiceML: the DSP chapters work,
+//               and the neural commands say that they need an Apple-Silicon Mac.
 //
-//  A manifest is ordinary Swift, so `#if os(macOS)` below is evaluated on the
-//  machine that builds the package.
+//  A manifest is ordinary Swift, so the `#if` below is evaluated on the
+//  machine that builds the package. With MLX, building needs Swift 6.0+ (the
+//  MLX package requires it); without, Swift 5.9 is enough.
 //
 //  Build & run from this folder with:
 //      swift run -c release Voice selftest
@@ -34,7 +36,7 @@ var targets: [Target] = [
 ]
 var programDependencies: [Target.Dependency] = ["VoiceDSP"]
 
-#if os(macOS)
+#if os(macOS) && arch(arm64)
 // mlx-swift — Swift bindings for MLX, Apple's array and automatic
 // differentiation framework. Same pin as Part 3 (see Package.resolved).
 dependencies.append(.package(url: "https://github.com/ml-explore/mlx-swift", from: "0.31.4"))

@@ -29,7 +29,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 # First run: full setup (build, Metal shaders on a Mac, dataset). Later runs:
 # a quiet incremental build, which is instant when nothing changed.
 NEEDS_METAL=0
-[ "$(uname -s)" = "Darwin" ] && [ ! -f ".build/release/mlx.metallib" ] && NEEDS_METAL=1
+[ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "arm64" ] && [ ! -f ".build/release/mlx.metallib" ] && NEEDS_METAL=1
 if [ ! -x ".build/release/Voice" ] || [ "$NEEDS_METAL" -eq 1 ]; then
     ./setup.sh
 else
