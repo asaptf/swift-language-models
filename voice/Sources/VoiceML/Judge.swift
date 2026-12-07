@@ -10,7 +10,7 @@
 //  this sound like?" If the codec keeps 95% of digits recognisable, it works;
 //  if the GPT asked for "seven" produces something the judge hears as seven,
 //  it said seven. The judge is a measuring instrument, so it must be good on
-//  real speech first: 98.7% on the 300 held-out test recordings.
+//  real speech first: 99.0% on the 300 held-out test recordings.
 //
 //  The network
 //  -----------
@@ -109,8 +109,8 @@ public func judgeAccuracy(_ judge: Judge, _ audio: MLXArray, labels: [Int]) -> D
 /// Train a judge from scratch on the training clips, reporting test accuracy
 /// every few epochs through `log`.
 ///
-/// One epoch = every training clip once, in a fresh random order, in batches
-/// of 64. Before each batch we apply two small random disturbances
+/// One epoch = one pass in a fresh random order, in full batches of 64; the
+/// few clips left over (12 of 2700) sit that epoch out. Before each batch we apply two small random disturbances
 /// ("augmentation"), so the judge cannot rely on details that are accidents
 /// of one recording:
 ///   • a random gain between 0.5 and 1.0 — loudness must not matter;

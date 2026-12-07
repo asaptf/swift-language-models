@@ -162,6 +162,13 @@ func runCodec(data: URL, out: URL, steps: Int, retrain: Bool) {
         }
         codec = fresh
         save(codec, to: weights, what: "the codec")
+        // A GPT learned the old codec's tokens. A new codec numbers its
+        // codebook entries differently, so that GPT would now speak nonsense.
+        let gpt = out.appendingPathComponent("gpt.safetensors")
+        if FileManager.default.fileExists(atPath: gpt.path) {
+            try? FileManager.default.removeItem(at: gpt)
+            print("removed \(gpt.path): it learned the old codec's tokens (./run.sh gpt trains a new one)")
+        }
     }
 
     // What does each codebook buy? Decode the 300 test clips with 1, 2, 3 and

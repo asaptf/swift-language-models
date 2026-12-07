@@ -1,18 +1,18 @@
 # Voice — sound as tokens
 
 Part 5 of the course. Parts 1–4 teach a machine to continue text; this part teaches
-it to speak. The finished part turns recordings of spoken digits into short sequences
+it to speak. It turns recordings of spoken digits into short sequences
 of tokens with a small neural codec, trains a GPT on those tokens, and decodes what it
 writes back into sound.
 
-> 🚧 **In progress.** What is here today: pure-Swift signal processing (WAV files,
-> the short-time Fourier transform, mel filterbank and log-mel features, spectrogram
-> pictures, the spoken-digit dataset), a small digit recogniser on MLX (the "judge"
-> that grades everything we generate), a neural audio codec that turns each digit
-> into 384 tokens and back, and a GPT that writes those tokens and says the digit you
-> ask for. An appendix on real speech systems comes next.
+What is inside: pure-Swift signal processing (WAV files, the short-time Fourier
+transform, mel filterbank and log-mel features, spectrogram pictures, the spoken-digit
+dataset), a small digit recogniser on MLX (the "judge" that grades everything we
+generate), a neural audio codec that turns each digit into 384 tokens and back, and a
+GPT that writes those tokens and says the digit you ask for.
 
-Read **[docs/TEXTBOOK.md](docs/TEXTBOOK.md)**, Chapters 0–9, alongside the code.
+Read **[docs/TEXTBOOK.md](docs/TEXTBOOK.md)**, Chapters 0–9, alongside the code;
+Appendix C maps it onto real speech systems (EnCodec, Mimi, VALL-E, Moshi).
 
 ## Quick start
 
