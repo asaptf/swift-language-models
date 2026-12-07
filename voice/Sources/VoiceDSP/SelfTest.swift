@@ -101,7 +101,23 @@ public func runSelfTest() -> [Check] {
               "loudest band at 1/4, 1/2, 3/4 of the clip: \(loudest[q]), \(loudest[2 * q]), \(loudest[3 * q])")
     }
 
-    // 7. The PNG encoder writes the right signature and size.
+    // 7. fitClip centres a short clip in silence, finds the loud part of a
+    //    long one, and scales the peak to 0.9.
+    do {
+        let short = fitClip([Float](repeating: 0.1, count: 1000))
+        let firstSound = short.firstIndex { $0 != 0 }!
+        var long = [Float](repeating: 0.001, count: 20_000)
+        for i in 12_000..<13_000 { long[i] = 0.5 }               // a burst well past the start
+        let fitted = fitClip(long)
+        let burst = fitted.firstIndex { abs($0) > 0.5 }!
+        let ok = short.count == clipLength && firstSound == (clipLength - 1000) / 2
+            && abs(short.max()! - 0.9) < 1e-6 && fitted.count == clipLength && burst > 0
+            && abs(fitted.max()! - 0.9) < 1e-6
+        check("clips fitted to \(clipLength) samples", ok,
+              "short clip starts at \(firstSound) (expected \((clipLength - 1000) / 2)), long clip keeps the burst at \(burst)")
+    }
+
+    // 8. The PNG encoder writes the right signature and size.
     do {
         var img = RGBImage(width: 3, height: 2)
         img.set(0, 0, (255, 0, 0))

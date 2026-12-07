@@ -5,10 +5,10 @@ part teaches it to speak: we turn recordings of spoken digits into a short seque
 of tokens, train a GPT on those tokens, and decode what it writes back into sound.
 Everything is built from scratch in Swift, one chapter at a time.*
 
-> 🚧 **Work in progress.** This edition covers the foundations, **Chapters 0–3**:
-> how sound is stored, how a spectrogram is computed and why the mel scale and the
-> logarithm matter. The judge, the codec and the token GPT follow in the next
-> updates; see [What comes next](#what-comes-next).
+> 🚧 **Work in progress.** This edition covers **Chapters 0–4**: how sound is stored,
+> how a spectrogram is computed, why the mel scale and the logarithm matter, and a
+> small digit recogniser that will grade everything we generate. The codec and the
+> token GPT follow in the next updates; see [What comes next](#what-comes-next).
 
 ---
 
@@ -32,9 +32,11 @@ Wherever a concept appears, you will find:
 1. [Sound is a list of numbers](#chapter-1--sound-is-a-list-of-numbers)
 2. [The spectrum — which pitches, when](#chapter-2--the-spectrum--which-pitches-when)
 3. [Mel and log — listening like a human](#chapter-3--mel-and-log--listening-like-a-human)
+4. [The judge — an objective listener](#chapter-4--the-judge--an-objective-listener)
 - [What comes next](#what-comes-next)
 - [Glossary](#glossary)
 - [Appendix A — the VoiceDSP API](#appendix-a--the-voicedsp-api)
+- [Appendix B — the VoiceML API](#appendix-b--the-voiceml-api)
 
 ### Notation used throughout
 
@@ -47,6 +49,7 @@ Wherever a concept appears, you will find:
 | `F` | number of frames, `(L − n) / hop + 1` | 93 for `L = 6144` |
 | `K` | number of frequency bins, `n / 2 + 1` | 129, each 31.25 Hz wide |
 | `M` | number of mel bands | 40 |
+| `B` | batch size — clips processed together | 64 in training |
 
 ---
 
@@ -60,6 +63,7 @@ folder (`voice/`):
 ./examples.sh            # a menu of guided examples, in textbook order
 ./run.sh synth chirp     # make a test sound and draw its spectrogram
 ./run.sh dataset         # statistics of the spoken-digit dataset
+./run.sh judge           # train and grade the digit recogniser (Mac, Chapter 4)
 ```
 
 The first `./run.sh` runs `./setup.sh`, which builds the program and downloads the
@@ -71,24 +75,30 @@ into `out/`. On a Mac, `open out/chirp.png` and `afplay out/chirp.wav` let you l
 and listen side by side.
 
 > 💡 Chapters 0–3 are **pure Swift with no dependencies**. They run on macOS and on
-> Linux alike. Only the neural chapters, from Chapter 4 on, will need an Apple-Silicon
-> Mac for MLX, as Part 3 does.
+> Linux alike. The neural chapters, from Chapter 4 on, need an Apple-Silicon Mac for
+> MLX, as Part 3 does; on a Mac the first `./run.sh` also compiles MLX and its Metal
+> shaders, which takes a few minutes once.
 
 The self-test is the quickest way to see that everything works. Each line is a fact
-from this textbook, checked against the code:
+from this textbook, checked against the code. `./run.sh selftest` runs the first
+eight anywhere; `--gpu` adds the last two on a Mac:
 
 ```
+$ ./run.sh selftest --gpu
 ✓ WAV round trip — 2000 samples, worst error 2.9e-05 (limit 4.6e-05)
 ✓ sine lands in the right bin — peak bin 32 (expected 32), power 1024.0 (expected 1024.0)
 ✓ two tones stay apart — strongest bins [16, 64] (expected [16, 64])
 ✓ mel filters tile the spectrum — largest gap from 1: 3.0e-08, empty filters: 0
 ✓ silence sits on the floor — 59×40 values, all -4.605 (expected -4.605)
 ✓ a chirp climbs — loudest band at 1/4, 1/2, 3/4 of the clip: 18, 26, 32
+✓ clips fitted to 6144 samples — short clip starts at 2572 (expected 2572), long clip keeps the burst at 5088
 ✓ PNG header — 88 bytes, 3×2
-all 7 checks passed
+✓ MLX log-mel on the CPU device matches VoiceDSP — largest power difference 9.0e-07 of the peak (limit 1e-5)
+✓ MLX log-mel on the GPU matches within its matmul precision — 2.6e-03 of the peak (limit 1e-2)
+all 10 checks passed
 ```
 
-By the end of Chapter 3 you will be able to predict every number in that output.
+By the end of Chapter 4 you will be able to explain every number in that output.
 
 ### Where the code lives
 
@@ -99,9 +109,13 @@ By the end of Chapter 3 you will be able to predict every number in that output.
 | `Sources/VoiceDSP/Synth.swift` | test sounds whose spectrum we know in advance | 2 |
 | `Sources/VoiceDSP/Spectrum.swift` | the Hann window, the DFT tables, the spectrogram | 2 |
 | `Sources/VoiceDSP/Mel.swift` | the mel scale, the filterbank, log-mel features | 3 |
+| `Sources/VoiceDSP/Clip.swift` | fitting every clip to one length and loudness | 4 |
 | `Sources/VoiceDSP/Picture.swift` | drawing spectrograms (PNG and terminal text) | — |
 | `Sources/VoiceDSP/SelfTest.swift` | the checks above | all |
+| `Sources/VoiceML/GPUFeatures.swift` | the same log-mel features, batched on the GPU (MLX) | 4 |
+| `Sources/VoiceML/Judge.swift` | the digit recogniser: network, training, saving | 4 |
 | `Sources/Voice/main.swift` | the command-line program: argument parsing and printing | — |
+| `Sources/Voice/NeuralCommands.swift` | the `judge` and `listen` commands | 4 |
 
 ---
 
@@ -330,8 +344,8 @@ return (0..<bins).map { re[$0] * re[$0] + im[$0] * im[$0] }
 > 💡 Real libraries use the **FFT** (Fast Fourier Transform), which gets the same
 > numbers in O(*n* log *n*) instead of O(*n*²). We use the slow, obvious form on
 > purpose. Drawing the spectrogram of a one-second clip still takes only a few
-> hundredths of a second, and in Chapter 5 the very same tables become two matrix
-> multiplies on the GPU, inside a training loop that needs gradients.
+> hundredths of a second, and in Chapter 4 the very same tables become two matrix
+> multiplies on the GPU, batched over many clips at once.
 
 > ⚠️ The `(t * k) % n` is not decoration. `cos(2π·t·k/n)` is periodic, so reducing
 > `t·k` modulo `n` gives the same angle with a much smaller number, which keeps
@@ -522,7 +536,7 @@ against the faint noise of a real room.
 > ⚠️ This is not hypothetical. In the prototype of this part the floor was 10⁻⁶, and
 > the digit recogniser of Chapter 4 scored a disappointing 65.3% on real test
 > recordings: it had partly learned to read the silence. With the floor raised to 0.01
-> it scored 98.7%.
+> it scored 98.7% (and 99.0% in the final version of Chapter 4).
 
 Here is "seven" again, as the model will see it: 40 log-mel bands instead of 129
 linear bins. The harmonic stripes have mostly merged into the formant bands, which is
@@ -556,19 +570,307 @@ it get 59 frames, and why is every value −4.605? (4000 samples: (4000 − 256)
 
 ---
 
+## Chapter 4 — The judge — an objective listener
+
+🎯 From the next chapter on we will *make* sound: a codec that compresses and rebuilds
+recordings, then a GPT that writes new ones. That produces thousands of clips, and
+nobody can listen to all of them, let alone listen to them the same way twice. So
+before we generate anything, we build a measuring instrument: a small recogniser,
+trained on real recordings, that answers one question about any clip: *which digit
+does this sound like?*
+
+If the codec keeps 95% of digits recognisable, it works. If the GPT is asked for
+"seven" and the judge hears seven, it said seven. A measuring instrument must be
+trustworthy first, so this chapter ends with the judge's own exam: 300 recordings it
+never saw during training.
+
+> 💡 This chapter and everything after it use **MLX**, Apple's array framework, as Part 3
+> does. They need an Apple-Silicon Mac. On Linux, `./run.sh judge` says so politely and
+> the DSP commands keep working.
+
+### 4.1 One length, one loudness
+
+Networks train on **batches**: a stack of examples processed together, which only
+works if every example has the same shape. Our recordings run from 0.14 s to 2.28 s,
+so each one is fitted to exactly 6144 samples (0.768 s):
+
+- **too long** → keep the loudest window of that length: the spoken digit, not the
+  silence or the breath before it;
+- **too short** → put it in the middle and fill both sides with silence.
+
+Then the loudness. Peaks in the dataset run from 0.01 to 1.00, so every clip is scaled
+until its peak is 0.9. "How loud did the speaker talk" is then no longer a clue a model
+could latch onto; the digit itself has to be.
+
+💻 `fitClip` in `VoiceDSP/Clip.swift` tries every window start in steps of 64 samples
+and keeps the one with the most energy (the sum of squared samples):
+
+```swift
+for start in stride(from: 0, through: x.count - length, by: 64) {
+    var energy: Float = 0
+    for i in stride(from: start, to: start + length, by: 4) { energy += x[i] * x[i] }
+    if energy > bestEnergy { bestEnergy = energy; best = start }
+}
+y = Array(x[best..<best + length])
+```
+
+Summing every 4th sample is plenty to compare windows and four times cheaper.
+`loadDigitDataset(in:)` reads all 3000 files, fits each one and splits them the FSDD
+way. It takes well under a second.
+
+### 4.2 The features, now on the GPU
+
+The judge listens with exactly the log-mel features of Chapter 3. But VoiceDSP computes
+them one clip at a time in plain loops; for training we want a whole batch at once,
+on the GPU. Chapter 2 already wrote the DFT as two matrix products, so the GPU version
+in `VoiceML/GPUFeatures.swift` is a direct translation. It even reuses the very same
+tables: `DFT(n:)` and `MelFilterbank` are built by VoiceDSP and uploaded once.
+
+```
+audio    [B, 6144]
+frames   [B, 93, 256]     gather: frame f is samples f·64 ..< f·64 + 256
+re, im   [B, 93, 129]     frames · C,  frames · S      (Hann window folded in)
+power    [B, 93, 129]     re² + im²
+mel      [B, 93, 40]      power · melWeights
+logmel   [B, 93, 40]      log(mel + 0.01)
+```
+
+The only new trick is the framing. Instead of a loop, `take` gathers all frames in
+one operation from an index matrix whose row *f* lists the positions f·64, f·64 + 1, …:
+
+```swift
+var index = [Int32](repeating: 0, count: count * n)
+for f in 0..<count { for t in 0..<n { index[f * n + t] = Int32(f * hop + t) } }
+return x.take(MLXArray(index, [count, n]), axis: 1)
+```
+
+and the rest is three matrix multiplies:
+
+```swift
+let fr = frames(x)
+let re = matmul(fr, cosTable), im = matmul(fr, sinTable)
+return log(matmul(re * re + im * im, melWeights) + logFloor)
+```
+
+Two implementations of the same maths should agree, and `./run.sh selftest --gpu`
+checks that they do. The check compares mel *power* rather than its logarithm, relative
+to the loudest value of each clip, because in a quiet band the power is the tiny
+leftover of large sums that mostly cancel, and `log` magnifies any difference there.
+
+```
+✓ MLX log-mel on the CPU device matches VoiceDSP — largest power difference 9.0e-07 of the peak (limit 1e-5)
+✓ MLX log-mel on the GPU matches within its matmul precision — 2.6e-03 of the peak (limit 1e-2)
+```
+
+> ⚠️ **The same maths is not always the same numbers.** On MLX's CPU device the two
+> agree to float32 precision, about 10⁻⁶. On the GPU the difference is a thousand times
+> larger. Measuring it while writing this chapter showed why: up to about 256 rows, the
+> GPU's float32 matrix multiply matches the CPU to ~5 × 10⁻⁷; at 372 rows (our four test
+> clips × 93 frames) and above, it takes a faster path whose relative error is about
+> 10⁻³. For a recogniser that is irrelevant. It is still worth knowing that a GPU result
+> can move in the third digit when nothing but the batch size changed.
+
+### 4.3 The network
+
+![The judge: log-mel features, three 1-D convolutions, a mean over time and ten scores](diagrams/judge.svg)
+
+🧮 The input is a log-mel spectrogram, `[B, 93 frames, 40 bands]`. We read it as a
+sequence in time with 40 **channels**, one per mel band, and slide small filters along
+the time axis. That is a **1-D convolution**: a filter of kernel size *k* looks at *k*
+neighbouring frames at once (all 40 bands of each), multiplies them by its weights and
+adds them up, producing one number per output channel. The same weights are used at
+every position, so a pattern (the hiss of an *s*, a vowel sliding upward) is
+recognised wherever in the clip it occurs.
+
+| Layer | Output | What it sees |
+|---|---|---|
+| log-mel − per-clip mean | `[B, 93, 40]` | one 32 ms frame |
+| Conv1d, k = 5, + ReLU | `[B, 93, 64]` | 5 frames: about 40 ms of sound |
+| Conv1d, k = 5, stride 2, + ReLU | `[B, 47, 96]` | longer patterns, half as many positions |
+| Conv1d, k = 3, stride 2, + ReLU | `[B, 24, 128]` | syllable-sized patterns |
+| mean over time | `[B, 128]` | "which patterns occurred", not when |
+| Linear | `[B, 10]` | one score (**logit**) per digit |
+
+**Stride 2** moves the filter two frames at a time, halving the length. Each deeper
+layer therefore covers a longer stretch of the original sound with the same small
+kernel. **ReLU** (`max(0, x)`) between layers is what lets a stack of linear filters
+learn something more than one big linear filter could. The **mean over time** at the
+end makes the answer independent of exactly where in the 0.77 s the word sits.
+
+💻 The whole forward pass:
+
+```swift
+public func callAsFunction(_ audio: MLXArray) -> MLXArray {
+    var x = logMel(audio)
+    x = x - x.mean(axis: 1, keepDims: true)
+    x = relu(c1(x))
+    x = relu(c2(x))
+    x = relu(c3(x))
+    return fc(x.mean(axis: 1))
+}
+```
+
+The second line is **per-clip mean removal**: from each mel band we subtract its average
+over the clip. In the log domain a constant gain is a constant shift
+(log(*g*·*p*) = log *g* + log *p*), so this removes a microphone that is a little
+bass-heavy, or a speaker who leans in. What remains is how the sound *changes*, which
+is what tells digits apart.
+
+Where the 81 962 parameters live:
+
+| Layer | Weights | Biases | Total |
+|---|---|---|---|
+| Conv1d 40 → 64, k = 5 | 40 × 64 × 5 = 12 800 | 64 | 12 864 |
+| Conv1d 64 → 96, k = 5 | 64 × 96 × 5 = 30 720 | 96 | 30 816 |
+| Conv1d 96 → 128, k = 3 | 96 × 128 × 3 = 36 864 | 128 | 36 992 |
+| Linear 128 → 10 | 1 280 | 10 | 1 290 |
+| | | | **81 962** |
+
+That is a tenth of Part 3's MiniGPT, and plenty: the task is ten classes, and the
+features have already done much of the work.
+
+### 4.4 Training
+
+The recipe is the one from Part 3:
+
+- **cross-entropy** loss: −log of the probability the judge gave the right digit,
+  averaged over the batch. It is 2.3 (= log 10) for a judge that guesses uniformly, and
+  0 for one that is sure and right;
+- gradients from `valueAndGrad`, and the **AdamW** optimiser (learning rate 10⁻³, weight
+  decay 10⁻⁴);
+- **batches** of 64 clips, in a fresh random order every **epoch** (one pass over all
+  2700 training clips), 25 epochs.
+
+One thing is new: **augmentation**. Before each batch, every clip gets two small random
+disturbances, so the judge cannot rely on details that are accidents of one recording:
+
+```swift
+let gain = MLXRandom.uniform(low: 0.5, high: 1.0, [batch, 1])
+let noise = MLXRandom.normal([batch, clipLength]) * 0.003
+let x = audio.take(idx, axis: 0) * gain + noise
+```
+
+- a random **gain** between 0.5 and 1.0: loudness must not matter;
+- faint white **noise** (σ = 0.003, about 50 dB below the peak): neither must the exact
+  background. Codec output will differ from the original in precisely such faint
+  details, and we want the judge to grade the *digit*, not the hiss.
+
+`./run.sh judge` trains it, saves it to `out/judge.safetensors` and reuses it next time
+(`--retrain` forces a new run). The random generator is seeded, so every run prints the
+same numbers:
+
+```
+training the judge: 81962 parameters, 25 epochs of 2700 clips
+  epoch  1   loss 1.357   test accuracy  75.3%   (0 s)
+  epoch  5   loss 0.074   test accuracy  96.7%   (1 s)
+  epoch 10   loss 0.024   test accuracy  98.0%   (1 s)
+  epoch 15   loss 0.021   test accuracy  97.0%   (1 s)
+  epoch 20   loss 0.009   test accuracy  99.0%   (2 s)
+  epoch 25   loss 0.007   test accuracy  99.0%   (2 s)
+```
+
+Two seconds. After a single epoch it is already right three times out of four.
+
+> 💡 Test accuracy wobbles (98.0% → 97.0% → 99.0%) while the loss keeps falling. With
+> 300 test clips, one percentage point is three recordings; a wobble of that size is
+> noise, not a trend. Read accuracy on a small test set with error bars in mind.
+
+### 4.5 The judge's exam
+
+After training, `judge` grades itself on the 300 held-out recordings:
+
+```
+test accuracy: 297 of 300 = 99.0%
+
+confusion matrix (rows: said, columns: heard; · = 0)
+          0  1  2  3  4  5  6  7  8  9
+  0  │  29  ·  1  ·  ·  ·  ·  ·  ·  ·
+  1  │   · 30  ·  ·  ·  ·  ·  ·  ·  ·
+  2  │   ·  · 30  ·  ·  ·  ·  ·  ·  ·
+  3  │   ·  ·  · 30  ·  ·  ·  ·  ·  ·
+  4  │   ·  ·  ·  · 30  ·  ·  ·  ·  ·
+  5  │   ·  ·  ·  ·  · 30  ·  ·  ·  ·
+  6  │   ·  ·  ·  ·  ·  · 28  1  1  ·
+  7  │   ·  ·  ·  ·  ·  ·  · 30  ·  ·
+  8  │   ·  ·  ·  ·  ·  ·  ·  · 30  ·
+  9  │   ·  ·  ·  ·  ·  ·  ·  ·  · 30
+
+per speaker:
+  george    50 of 50
+  jackson   49 of 50
+  lucas     49 of 50
+  nicolas   49 of 50
+  theo      50 of 50
+  yweweler  50 of 50
+
+mistakes (listen to them in data/fsdd/recordings):
+  0_lucas_3.wav  heard as 2
+  6_jackson_1.wav  heard as 7
+  6_nicolas_0.wav  heard as 8
+```
+
+A **confusion matrix** shows not just how often the judge is wrong but *how*: row =
+what was said, column = what was heard, so every number off the diagonal is a mistake.
+Two of the three involve "six", whose *s-k-s* is mostly hiss, and the mistakes are
+spread over three different speakers, so no voice is a blind spot.
+
+Listen to the mistakes yourself (`afplay data/fsdd/recordings/6_jackson_1.wav`). Then
+ask the judge about any recording with `listen`, which prints its three most likely
+digits:
+
+```
+$ ./run.sh listen data/fsdd/recordings/6_jackson_1.wav
+6_jackson_1.wav: 0.64 s
+  7   89.7%  ████████████████████████████████████
+  6   10.2%  ████
+  4    0.1%
+```
+
+The probabilities come from the ten scores through **softmax**: e^score, normalised to
+sum to 1.
+
+> ⚠️ **A judge always answers.** Ask it about the synthetic vowel from Chapter 2, which
+> is no digit at all (`./run.sh listen out/vowel.wav`), and it still names one, just
+> without conviction: 23% "six", 13% "eight", 13% "seven". Low confidence is the only
+> sign that the question made no sense.
+
+### 4.6 What the judge can and cannot tell us
+
+From now on, "the judge hears the right digit in 95% of clips" will be our main
+number. It is worth being precise about what that number means:
+
+- It measures **intelligibility of the digit**, not sound quality. A clip can sound
+  muffled, metallic or robotic and still score 100%.
+- It knows **six voices**, the same six in training and test. A brand-new speaker is
+  outside its experience.
+- It is a network, so it can be fooled: a sound designed to push its scores can be
+  "heard" as a digit by the judge and as noise by us.
+
+So the judge replaces neither ears nor a proper listening test. What it gives us is
+cheap, repeatable and fair across thousands of clips, which is exactly what we need
+to compare codec settings and to check a generator.
+
+✅ *Check:* why does the judge subtract each band's mean, and why do we add noise and
+random gain during training? (In the log domain a fixed gain or microphone colouring is
+a constant offset per band, so subtracting the mean removes it. Gain and noise
+augmentation teach the judge that loudness and faint background are not part of a digit,
+which matters most when it grades codec output that differs from the original in
+exactly those details.)
+
+---
+
 ## What comes next
 
 The next updates of this part build on these features, in this order:
 
 | Chapter | What we build | What it shows |
 |---|---|---|
-| 4 | a small convolutional **digit recogniser** on log-mel features | an objective "listener" that we will use to grade every sound we generate |
 | 5–7 | a **neural audio codec** with residual vector quantization | squeezing 8000 numbers a second into 4 kbit/s of tokens, and back |
 | 8–9 | a **GPT over codec tokens** | the Transformer from Part 3, now writing speech one token at a time |
 
-In the prototype behind this part, the recogniser hears 98.7% of real test recordings
-correctly and 95.7% after a round trip through the codec, and the GPT says the digit
-it is asked for 79% of the time.
+In the prototype behind this part, the judge heard the right digit in 95.7% of test
+recordings after a round trip through the codec (98.7% for the originals), and the GPT
+said the digit it was asked for 79% of the time.
 
 ---
 
@@ -577,14 +879,22 @@ it is asked for 79% of the time.
 | Term | Meaning |
 |---|---|
 | **aliasing** | a frequency above `sr / 2` showing up disguised as a lower one |
+| **augmentation** | random, harmless changes to training examples (here gain and faint noise) |
+| **batch** | a stack of same-shaped examples processed together |
 | **bin** | one output of the DFT; bin *k* measures *k* · `sr` / *n* Hz |
+| **confusion matrix** | counts of (said, heard) pairs; everything off the diagonal is a mistake |
+| **convolution (1-D)** | the same small filter applied at every position along time |
+| **cross-entropy** | −log of the probability a model gave the right answer |
 | **DFT** | Discrete Fourier Transform: correlating a frame with cosines and sines |
+| **epoch** | one pass over all training examples |
 | **FFT** | a fast algorithm for the DFT, same result, O(*n* log *n*) |
 | **formant** | a frequency region boosted by the shape of the throat and mouth |
 | **frame** | a short slice of samples (here 256) analysed as one unit |
 | **harmonic** | a multiple of the pitch *f₀*; voiced sounds contain all of them |
 | **hop** | how far the next frame starts after the previous one (here 64) |
+| **judge** | our digit recogniser, used as an objective measure of intelligibility |
 | **leakage** | energy smeared across bins by the hard edges of a frame |
+| **logit** | a raw score per class; softmax turns the scores into probabilities |
 | **log floor** | the constant added before the logarithm; it defines silence |
 | **mel** | a pitch scale on which equal steps sound equally far apart |
 | **mel filterbank** | triangular filters, evenly spaced in mel, that pool DFT bins into bands |
@@ -592,8 +902,10 @@ it is asked for 79% of the time.
 | **phase** | where in its cycle a wave starts; discarded by `re² + im²` |
 | **quantization** | rounding each measurement to one of a fixed set of levels |
 | **sample rate** | how many measurements are taken per second |
+| **softmax** | e^score for each class, divided by the sum, so the results add up to 1 |
 | **spectrogram** | power spectra of consecutive frames, side by side |
 | **STFT** | short-time Fourier transform: the DFT of many overlapping frames |
+| **stride** | how many positions a convolution moves between outputs; 2 halves the length |
 | **window** | a smooth bump (here Hann) that fades a frame in and out |
 
 ---
@@ -616,4 +928,23 @@ Everything in `Sources/VoiceDSP` is plain Swift with no dependencies.
 | `logMelSpectrogram(audio, mels: 40)` | `Spectrogram` `[F, M]` | `log(mel power + 0.01)` |
 | `spectrogramImage(spec, range:, cellWidth:, cellHeight:)` | `RGBImage` | `.pngData()` to save |
 | `spectrogramText(spec, range:)` | `String` | the terminal preview |
-| `runSelfTest()` | `[Check]` | the seven checks of Chapter 0 |
+| `fitClip(samples, length: 6144, peak: 0.9)` | `[Float]` | loudest window or centred padding, then peak scaling |
+| `loadDigitDataset(in: folder)` | `(train, test)` of `[LabelledClip]` | fitted clips, FSDD split |
+| `runSelfTest()` | `[Check]` | the eight plain-Swift checks of Chapter 0 |
+
+---
+
+## Appendix B — the VoiceML API
+
+`Sources/VoiceML` is built only on macOS, on top of MLX.
+
+| Call | Returns | Notes |
+|---|---|---|
+| `GPUSpectrum(n:, hop:)` | `.frames(x)` `[B, F, n]`, `.power(x)` `[B, F, n/2+1]` | VoiceDSP's DFT tables on the GPU |
+| `GPULogMel()` | callable: `[B, L]` → `[B, F, 40]` | same features as `logMelSpectrogram` |
+| `stackClips(clips)` | `MLXArray` `[N, 6144]` | fitted clips as one array |
+| `gpuFeatureMismatch(on: .cpu / .gpu)` | `Float` | the `selftest --gpu` check |
+| `Judge()` | callable: `[B, 6144]` → logits `[B, 10]` | 81 962 parameters |
+| `trainJudge(train:, test:, epochs: 25)` | `Judge` | AdamW, batches of 64, gain + noise augmentation |
+| `judgeDigits(judge, audio)` / `judgeAccuracy(judge, audio, labels:)` | `[Int]` / `Double` | in chunks of 100 clips |
+| `saveModel(model, to:)` / `loadModel(Judge(), from:)` | — / `Judge` | `.safetensors` files |

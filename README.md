@@ -128,7 +128,7 @@ that part needs the first time:
 ./run.sh neural                        # Part 2 — train the autograd bigram + MLP
 ./run.sh gpt --steps 1500              # Part 3 — train MiniGPT (Apple Silicon)
 ./run.sh rag ask "what is lava?"       # Part 4 — retrieve + answer from the corpus
-./run.sh voice synth chirp             # Part 5 (in progress) — sound as numbers
+./run.sh voice judge                   # Part 5 (in progress) — sound as tokens
 ```
 
 Anything after the part name is **passed straight through** to that part, so:
@@ -271,7 +271,7 @@ swift-model/
 ├── neural-char/           ← Part 2: autograd engine + neural bigram + MLP
 ├── mini-gpt/              ← Part 3: a char-level GPT Transformer (MLX/Metal)
 ├── swift-rag/             ← Part 4: BM25 retrieval + local Llama-2 generation
-└── voice/                 ← Part 5 (in progress): sound as tokens — spectrograms so far
+└── voice/                 ← Part 5 (in progress): sound as tokens — spectrograms + digit judge
 ```
 
 Parts 2–5 are each a standalone SwiftPM package with its own `Sources/`,
@@ -310,11 +310,14 @@ work — they are documented in each part's README.
 | 2 · neural-char | 5.9+ | none | ✅ | ✅ | ✅ |
 | 3 · mini-gpt | **6.0+** (Xcode 16+) | **MLX** + full Xcode with the **Metal Toolchain** | ❌ | ❌ | ✅ |
 | 4 · swift-rag | 5.9+ | `curl` (one-time model download ~58–418 MB) | ✅ | ✅ | ✅ |
+| 5 · voice *(in progress)* | 5.9+; **6.0+** on Apple Silicon | `curl` (dataset ~25 MB); on Apple Silicon also **MLX** + the **Metal Toolchain** | ◐ | ◐ | ✅ |
 
-Three of the four parts run anywhere Swift runs. Only **Part 3 requires an
-Apple-Silicon Mac**, because MLX executes on the Metal GPU with no CPU/CUDA
-fallback. (`test.sh` and `setup.sh` detect this and skip Part 3 elsewhere rather
-than failing.)
+◐ = the signal-processing chapters (0–3) only; the neural chapters need MLX.
+
+Parts 1, 2 and 4 run anywhere Swift runs. **Part 3 requires an Apple-Silicon
+Mac**, because MLX executes on the Metal GPU with no CPU/CUDA fallback, and so do
+the neural chapters of Part 5. (`test.sh` and `setup.sh` detect this and skip or
+trim those parts elsewhere rather than failing.)
 
 Check your toolchain with `swift --version` (tested with Swift 6.x). Part 3 needs
 Swift 6.0 or newer because the pinned MLX package declares `swift-tools-version: 5.12`,

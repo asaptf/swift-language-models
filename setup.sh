@@ -7,7 +7,7 @@
 #
 #     1. verify you have a Swift toolchain (and tell you how to get one if not),
 #     2. report each part's platform readiness (Part 3 needs Apple Silicon),
-#     3. pre-build the pure-Swift parts (2, 4 and 5) in release mode so your first
+#     3. pre-build the pure-Swift parts (2 and 4, and 5 off the Mac) in release mode so your first
 #        `./run.sh` is instant, and
 #     4. only if you pass --gpt (Apple-Silicon Mac), hand off to
 #        mini-gpt/setup.sh, which installs MLX and compiles the Metal shaders
@@ -20,7 +20,7 @@
 #  goes for Part 5's spoken-digit dataset (~25 MB), fetched by voice/setup.sh.
 #
 #  Usage:
-#     ./setup.sh          # toolchain check + pre-build Parts 1, 2, 4, 5 (fast)
+#     ./setup.sh          # toolchain check + pre-build Parts 1, 2, 4 (+5 on Linux) (fast)
 #     ./setup.sh --gpt    # also run the (slower) Part 3 MLX/Metal setup
 # =============================================================================
 set -uo pipefail   # no -e: we want to attempt every part and summarize at the end.
@@ -105,10 +105,22 @@ build_part "2 · neural-char" "neural-char"
 build_part "4 · swift-rag" "swift-rag"
 
 # ---------------------------------------------------------------------------
-# 4b. Part 5 — voice. Its signal-processing chapters are pure Swift. Pre-build
-#     it; the dataset download happens on first `./run.sh voice`.
+# 4b. Part 5 — voice. Off Apple Silicon it is pure Swift (the DSP chapters):
+#     pre-build it. On an Apple-Silicon Mac it also compiles MLX and its Metal shaders for the neural
+#     chapters, which takes minutes, so — like Part 3 — it sets itself up on
+#     the first `./run.sh voice` (which also downloads its ~25 MB dataset).
 # ---------------------------------------------------------------------------
-build_part "5 · voice" "voice"
+if [ "$IS_APPLE_SILICON" -ne 1 ]; then
+    build_part "5 · voice" "voice"
+elif [ -x "$ROOT/voice/.build/release/Voice" ] && [ -f "$ROOT/voice/.build/release/mlx.metallib" ]; then
+    say "${B}==> Part 5 · voice${X}  ${D}(voice/)${X}"
+    ok "already set up — run with: ./run.sh voice"
+    DONE+=("5 · voice (MLX + Metal ready)")
+else
+    say "${B}==> Part 5 · voice${X}  ${D}(voice/)${X}"
+    warn "not set up yet — it sets itself up on the first ./run.sh voice"
+    TODO+=("5 · voice — run ./run.sh voice selftest to set it up")
+fi
 
 # ---------------------------------------------------------------------------
 # 5. Part 3 — mini-gpt. Needs Apple Silicon + MLX + the Metal toolchain. Its own

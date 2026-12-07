@@ -5,12 +5,12 @@ it to speak. The finished part turns recordings of spoken digits into short sequ
 of tokens with a small neural codec, trains a GPT on those tokens, and decodes what it
 writes back into sound.
 
-> 🚧 **In progress.** What is here today is the foundation: pure-Swift signal
-> processing. Reading and writing WAV files, the short-time Fourier transform, the mel
-> filterbank and log-mel features, spectrogram pictures, and the spoken-digit dataset.
-> The digit recogniser, the codec and the token GPT come next.
+> 🚧 **In progress.** What is here today: pure-Swift signal processing (WAV files,
+> the short-time Fourier transform, mel filterbank and log-mel features, spectrogram
+> pictures, the spoken-digit dataset) and a small digit recogniser on MLX, the "judge"
+> that will grade everything we generate. The codec and the token GPT come next.
 
-Read **[docs/TEXTBOOK.md](docs/TEXTBOOK.md)**, Chapters 0–3, alongside the code.
+Read **[docs/TEXTBOOK.md](docs/TEXTBOOK.md)**, Chapters 0–4, alongside the code.
 
 ## Quick start
 
@@ -20,31 +20,37 @@ Read **[docs/TEXTBOOK.md](docs/TEXTBOOK.md)**, Chapters 0–3, alongside the cod
 ./run.sh synth chirp          # a test sound + its spectrogram, in ./out
 ./run.sh dataset              # statistics of the spoken-digit dataset
 ./run.sh spectrogram me.wav   # any WAV file of your own
+./run.sh judge                # train + grade the digit recogniser: 99.0% (Mac)
+./run.sh listen me.wav        # which digit does it hear? (Mac)
 ```
 
 The first run calls `./setup.sh`, which builds the program and downloads the dataset
-(~25 MB). `./setup.sh --no-data` skips the download; `selftest` and `synth` do not
+(~25 MB). On a Mac it also compiles MLX and its Metal shaders, which takes a few
+minutes once. `./setup.sh --no-data` skips the download; `selftest` and `synth` do not
 need it.
 
 ![Spectrogram of a spoken "seven"](docs/images/seven.png)
 
 ## Requirements
 
-- A Swift 5.9+ toolchain. The current chapters are **pure Swift with no
-  dependencies**, so they run on macOS and Linux.
-- The neural chapters still to come will use MLX, like Part 3, and so will need an
-  Apple-Silicon Mac.
+- A Swift 5.9+ toolchain. Chapters 0–3 are **pure Swift with no dependencies**, so
+  they run on macOS and Linux.
+- The neural chapters (4 on) use MLX, like Part 3: an **Apple-Silicon Mac**, macOS 14+,
+  Swift 6.0+ (Xcode 16+) with the Metal Toolchain (`setup.sh` installs the toolchain if it is missing).
+  On Linux or an Intel Mac the package builds without MLX and the neural commands
+  say so.
 
 ## Layout
 
 ```
 voice/
-├── Sources/VoiceDSP/    ← the toolkit: WAV, Spectrum, Mel, Synth, Dataset, Picture, SelfTest
+├── Sources/VoiceDSP/    ← the toolkit: WAV, Spectrum, Mel, Clip, Synth, Dataset, Picture, SelfTest
+├── Sources/VoiceML/     ← the neural parts on MLX (macOS only): GPU features, the judge
 ├── Sources/Voice/       ← the command-line program
 ├── docs/TEXTBOOK.md     ← the textbook for this part
-├── setup.sh · run.sh · examples.sh
+├── setup.sh · run.sh · examples.sh · prepare_metal.sh
 ├── data/                ← the downloaded dataset (not in git)
-└── out/                 ← WAV and PNG files the program writes (not in git)
+└── out/                 ← WAV, PNG and model files the program writes (not in git)
 ```
 
 ## The dataset

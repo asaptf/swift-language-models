@@ -32,7 +32,10 @@ menu() {
     printf "  ${C}chirp${X}     a rising tone: straight in Hz, bent in mel              (Ch. 3)\n"
     printf "  ${C}dataset${X}   who speaks, how long the clips are                      (Ch. 1)\n"
     printf "  ${C}digits${X}    spectrograms of one speaker saying 0–9                  (Ch. 3)\n"
-    printf "  ${C}mine${X}      your own recording:  ./examples.sh mine my.wav          (Ch. 1)\n\n"
+    printf "  ${C}mine${X}      your own recording:  ./examples.sh mine my.wav          (Ch. 1)\n"
+    printf "  ${C}judge${X}     train and grade the digit recogniser (Mac)              (Ch. 4)\n"
+    printf "  ${C}mistake${X}   hear what the judge gets wrong (Mac)                    (Ch. 4)\n"
+    printf "  ${C}nonsense${X}  ask the judge about a vowel that is no digit (Mac)       (Ch. 4)\n\n"
 }
 
 cmd="${1:-menu}"
@@ -66,6 +69,16 @@ case "$cmd" in
         case "$file" in /*) ;; *) file="$ORIG/$file" ;; esac
         note "mine — your own recording" "Any WAV works. On a Mac, convert a voice memo with:  afconvert -f WAVE -d LEI16@8000 -c 1 in.m4a out.wav"
         $RUN spectrogram "$file" ;;
+    judge)
+        note "judge — the digit recogniser" "Trains in seconds. Read the confusion matrix: every number off the diagonal is a mistake."
+        $RUN judge ;;
+    mistake)
+        note "mistake — 6_jackson_1.wav" "Said six, heard seven. Listen with: afplay data/fsdd/recordings/6_jackson_1.wav"
+        $RUN listen data/fsdd/recordings/6_jackson_1.wav ;;
+    nonsense)
+        note "nonsense — a synthetic vowel" "A judge always answers. Low confidence is the only sign the question made no sense."
+        $RUN synth vowel >/dev/null
+        $RUN listen out/vowel.wav ;;
     menu|help|-h|--help)
         menu ;;
     *)

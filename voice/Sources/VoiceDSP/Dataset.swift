@@ -44,3 +44,27 @@ public func listDigitClips(in folder: URL) throws -> [DigitClip] {
     }
     return clips.sorted { ($0.digit, $0.speaker, $0.index) < ($1.digit, $1.speaker, $1.index) }
 }
+
+/// A recording fitted to `clipLength` samples (see Clip.swift), with its label.
+public struct LabelledClip {
+    public let digit: Int
+    public let speaker: String
+    public let index: Int
+    public let samples: [Float]
+}
+
+/// Read every recording in `folder`, fit it, and split it the FSDD way.
+/// Throws if a file is not at the 8 kHz the models expect.
+public func loadDigitDataset(in folder: URL) throws -> (train: [LabelledClip], test: [LabelledClip]) {
+    var train = [LabelledClip](), test = [LabelledClip]()
+    for clip in try listDigitClips(in: folder) {
+        let audio = try readWAV(clip.url)
+        guard audio.sampleRate == modelSampleRate else {
+            throw WAVError.unsupported("\(clip.url.lastPathComponent) is \(audio.sampleRate) Hz, expected \(modelSampleRate)")
+        }
+        let fitted = LabelledClip(digit: clip.digit, speaker: clip.speaker, index: clip.index,
+                                  samples: fitClip(audio.samples))
+        if clip.isTest { test.append(fitted) } else { train.append(fitted) }
+    }
+    return (train, test)
+}
