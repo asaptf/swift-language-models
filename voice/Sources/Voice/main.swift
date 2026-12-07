@@ -9,6 +9,8 @@
 //      Voice dataset                     look at the spoken-digit dataset
 //      Voice judge                       train / evaluate the digit recogniser
 //      Voice listen <file.wav>           ask the judge which digit it hears
+//      Voice codec                       train / evaluate the neural audio codec
+//      Voice roundtrip <file.wav>        sound → tokens → sound, with 1–4 books
 //
 //  Everything here is glue: argument parsing and printing. The ideas live in
 //  Sources/VoiceDSP (start with WAV.swift, then Spectrum.swift and Mel.swift)
@@ -33,7 +35,7 @@ do {
     var args = Array(CommandLine.arguments.dropFirst())
     while !args.isEmpty {
         let a = args.removeFirst()
-        if a == "--retrain" || a == "--gpu" {
+        if a == "--retrain" || a == "--gpu" || a == "--full" {
             options[String(a.dropFirst(2))] = "yes"          // flags without a value
         } else if a.hasPrefix("--") {
             options[String(a.dropFirst(2))] = args.isEmpty ? "" : args.removeFirst()
@@ -68,15 +70,19 @@ func printHelp() {
       selftest --gpu             also check the GPU features against the CPU ones   (Mac)
       judge                      train the digit recogniser, or load it, and grade it (Mac)
       listen <file.wav>          which digit does the judge hear in a recording?    (Mac)
+      codec                      train the audio codec, or load it, and measure it   (Mac)
+      roundtrip <file.wav>       a recording → tokens → sound again, with 1–4 books  (Mac)
 
     options:
       --out <dir>                where WAV, PNG and model files go (default: out)
       --data <dir>               the FSDD recordings folder (default: data/fsdd/recordings)
       --epochs <n>               judge training epochs (default: 25)
-      --retrain                  train the judge again even if out/judge.safetensors exists
+      --retrain                  train the judge / codec again even if its file exists
+      --steps <n>                codec training steps (default: 4000, about 13 minutes)
+      --full                     codec training with 8000 steps (about 26 minutes)
 
     Read docs/TEXTBOOK.md alongside — chapters 1–3 use the first four commands,
-    chapter 4 the judge.
+    chapter 4 the judge, chapters 5–7 the codec.
     """)
 }
 
@@ -226,6 +232,22 @@ case "listen":
     #if canImport(VoiceML)
     guard positional.count >= 2 else { fail("usage: listen <file.wav>") }
     runListen(URL(fileURLWithPath: positional[1]), out: outDir)
+    #else
+    fail(neuralUnavailable)
+    #endif
+
+case "codec":
+    #if canImport(VoiceML)
+    let steps = Int(options["steps"] ?? "") ?? (options["full"] != nil ? 8000 : 4000)
+    runCodec(data: dataDir, out: outDir, steps: steps, retrain: options["retrain"] != nil)
+    #else
+    fail(neuralUnavailable)
+    #endif
+
+case "roundtrip":
+    #if canImport(VoiceML)
+    guard positional.count >= 2 else { fail("usage: roundtrip <file.wav>") }
+    runRoundtrip(URL(fileURLWithPath: positional[1]), out: outDir)
     #else
     fail(neuralUnavailable)
     #endif
