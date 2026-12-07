@@ -7,13 +7,21 @@
 //      Voice synth <sound|all>           make a test sound + its spectrogram
 //      Voice spectrogram <file.wav>      draw any recording's spectrogram
 //      Voice dataset                     look at the spoken-digit dataset
+//      Voice judge                       train / evaluate the digit recogniser
+//      Voice listen <file.wav>           ask the judge which digit it hears
 //
 //  Everything here is glue: argument parsing and printing. The ideas live in
-//  Sources/VoiceDSP (start with WAV.swift, then Spectrum.swift and Mel.swift).
+//  Sources/VoiceDSP (start with WAV.swift, then Spectrum.swift and Mel.swift)
+//  and, for the neural chapters, Sources/VoiceML.
 // =============================================================================
 
 import Foundation
 import VoiceDSP
+#if canImport(VoiceML)
+import MLX
+import MLXRandom
+import VoiceML
+#endif
 
 // -----------------------------------------------------------------------------
 // Arguments: a command, positional words, and `--name value` options.
@@ -25,7 +33,9 @@ do {
     var args = Array(CommandLine.arguments.dropFirst())
     while !args.isEmpty {
         let a = args.removeFirst()
-        if a.hasPrefix("--") {
+        if a == "--retrain" || a == "--gpu" {
+            options[String(a.dropFirst(2))] = "yes"          // flags without a value
+        } else if a.hasPrefix("--") {
             options[String(a.dropFirst(2))] = args.isEmpty ? "" : args.removeFirst()
         } else {
             positional.append(a)
@@ -35,6 +45,9 @@ do {
 let command = positional.first ?? "help"
 let outDir = URL(fileURLWithPath: options["out"] ?? "out", isDirectory: true)
 let dataDir = URL(fileURLWithPath: options["data"] ?? "data/fsdd/recordings", isDirectory: true)
+
+/// What the neural commands say on a machine without MLX.
+let neuralUnavailable = "this command needs MLX, which needs an Apple-Silicon Mac. The DSP commands (selftest, synth, spectrogram, dataset) work here."
 
 func fail(_ message: String) -> Never {
     FileHandle.standardError.write(Data("error: \(message)\n".utf8))
@@ -52,12 +65,18 @@ func printHelp() {
                                  make a test sound, save it as WAV and draw its spectrogram
       spectrogram <file.wav>     draw the spectrogram of any WAV file (first 10 s)
       dataset                    statistics of the spoken-digit dataset
+      selftest --gpu             also check the GPU features against the CPU ones   (Mac)
+      judge                      train the digit recogniser, or load it, and grade it (Mac)
+      listen <file.wav>          which digit does the judge hear in a recording?    (Mac)
 
     options:
-      --out <dir>                where WAV and PNG files go (default: out)
+      --out <dir>                where WAV, PNG and model files go (default: out)
       --data <dir>               the FSDD recordings folder (default: data/fsdd/recordings)
+      --epochs <n>               judge training epochs (default: 25)
+      --retrain                  train the judge again even if out/judge.safetensors exists
 
-    Read docs/TEXTBOOK.md alongside — chapters 1–3 use these commands.
+    Read docs/TEXTBOOK.md alongside — chapters 1–3 use the first four commands,
+    chapter 4 the judge.
     """)
 }
 
@@ -111,7 +130,21 @@ case "selftest":
     for c in checks { print("\(c.passed ? "✓" : "✗") \(c.name) — \(c.detail)") }
     let failed = checks.filter { !$0.passed }.count
     if failed > 0 { fail("\(failed) of \(checks.count) checks failed") }
-    print("all \(checks.count) checks passed")
+    if options["gpu"] != nil {
+        #if canImport(VoiceML)
+        let onCPU = gpuFeatureMismatch(on: .cpu)
+        let onGPU = gpuFeatureMismatch(on: .gpu)
+        let okCPU = onCPU < 1e-5, okGPU = onGPU < 1e-2
+        print("\(okCPU ? "✓" : "✗") MLX log-mel on the CPU device matches VoiceDSP — largest power difference \(String(format: "%.1e", onCPU)) of the peak (limit 1e-5)")
+        print("\(okGPU ? "✓" : "✗") MLX log-mel on the GPU matches within its matmul precision — \(String(format: "%.1e", onGPU)) of the peak (limit 1e-2)")
+        if !(okCPU && okGPU) { fail("the MLX features disagree with VoiceDSP") }
+        print("all \(checks.count + 2) checks passed")
+        #else
+        fail(neuralUnavailable)
+        #endif
+    } else {
+        print("all \(checks.count) checks passed")
+    }
 
 case "synth":
     guard positional.count >= 2 else { fail("which sound? one of: \(TestSound.allCases.map(\.rawValue).joined(separator: ", ")), all") }
@@ -180,6 +213,22 @@ case "dataset":
                  percentile(peaks, 0.5), peaks.min()!, peaks.max()!))
     print()
     print("Try:  ./run.sh spectrogram \(clips.first { $0.digit == 7 && $0.isTest }?.url.path ?? clips[0].url.path)")
+
+case "judge":
+    #if canImport(VoiceML)
+    runJudge(data: dataDir, out: outDir, epochs: Int(options["epochs"] ?? "") ?? 25,
+             retrain: options["retrain"] != nil)
+    #else
+    fail(neuralUnavailable)
+    #endif
+
+case "listen":
+    #if canImport(VoiceML)
+    guard positional.count >= 2 else { fail("usage: listen <file.wav>") }
+    runListen(URL(fileURLWithPath: positional[1]), out: outDir)
+    #else
+    fail(neuralUnavailable)
+    #endif
 
 case "help", "-h", "--help":
     printHelp()
