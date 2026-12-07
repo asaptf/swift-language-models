@@ -91,14 +91,16 @@ public func readWAV(_ url: URL) throws -> Audio {
         let end = min(body + size, bytes.count)   // tolerate a truncated last chunk
         switch tag(pos) {
         case "fmt ":
-            guard size >= 16 else { throw WAVError.unsupported("fmt chunk of \(size) bytes") }
+            // Check the bytes actually present, not just the declared size:
+            // a truncated file can promise 16 bytes and hold fewer.
+            guard size >= 16, end - body >= 16 else { throw WAVError.unsupported("fmt chunk of \(end - body) bytes") }
             format = u16(body)
             channels = u16(body + 2)
             rate = u32(body + 4)
             bits = u16(body + 14)
             // "Extensible" WAVs keep the real format code in the first two
             // bytes of a sub-format GUID at offset 24.
-            if format == formatExtensible && size >= 26 { format = u16(body + 24) }
+            if format == formatExtensible && end - body >= 26 { format = u16(body + 24) }
         case "data":
             payload = body..<end
         default:
