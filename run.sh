@@ -45,7 +45,7 @@ Parts (pick by number or any name):
   2, neural, neural-char   Pure-Swift autograd char-LM  — neural-char/
   3, gpt, mini-gpt         MiniGPT Transformer (MLX)    — mini-gpt/
   4, rag, swift-rag        Retrieval-augmented gen.     — swift-rag/
-  5, voice                 Sound as tokens (in progress) — voice/
+  5, voice                 Sound as tokens              — voice/
 
 Anything after <part> is passed straight through to that part. Examples:
   ./run.sh ngram mytext.txt
