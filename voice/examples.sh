@@ -37,7 +37,9 @@ menu() {
     printf "  ${C}mistake${X}   hear what the judge gets wrong (Mac)                    (Ch. 4)\n"
     printf "  ${C}nonsense${X}  ask the judge about a vowel that is no digit (Mac)       (Ch. 4)\n"
     printf "  ${C}codec${X}     train the codec, measure each codebook (Mac, 21 min)    (Ch. 5–7)\n"
-    printf "  ${C}roundtrip${X} a \"seven\" → 384 tokens → sound, 1–4 books (Mac)         (Ch. 7)\n\n"
+    printf "  ${C}roundtrip${X} a \"seven\" → 384 tokens → sound, 1–4 books (Mac)         (Ch. 7)\n"
+    printf "  ${C}gpt${X}       train the GPT on codec tokens, grade it (Mac, 6 min)     (Ch. 8–9)\n"
+    printf "  ${C}speak${X}     the GPT says 0–9, twice each (Mac)                       (Ch. 9)\n\n"
 }
 
 cmd="${1:-menu}"
@@ -87,6 +89,12 @@ case "$cmd" in
     roundtrip)
         note "roundtrip — 7_george_0.wav" "The tokens of one recording, and the judge on its decoded versions. Listen: afplay out/7_george_0.codec1.wav"
         $RUN roundtrip data/fsdd/recordings/7_george_0.wav ;;
+    gpt)
+        note "gpt — a Transformer over codec tokens" "Trains until the validation loss stops improving, then speaks 100 clips. Listen in out/generated/."
+        $RUN gpt ;;
+    speak)
+        note "speak — every digit, twice" "Each run draws new clips. Try --temperature 0.6 and 1.2 too (Chapter 9.3)."
+        $RUN speak all --count 2 ;;
     menu|help|-h|--help)
         menu ;;
     *)

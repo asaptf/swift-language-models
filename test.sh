@@ -23,7 +23,7 @@
 #                   to one, and so on. No dataset needed. Where MLX's Metal
 #                   shaders have been prepared (voice/setup.sh on a Mac), it
 #                   also checks that the MLX features match the plain-Swift ones
-#                   and that the codec's plumbing fits (shapes, tokens).
+#                   and that the codec's and the GPT's plumbing fits (shapes, tokens).
 #
 #  Nothing here downloads large files or trains anything, so it is safe to run
 #  often. It keeps going after a failure and prints a summary at the end, so one
@@ -107,11 +107,11 @@ run_check "5. voice (build)" swift build --package-path "$ROOT/voice" -c release
 run_check "5. voice (DSP selftest)" \
     output_matches '^all [0-9]+ checks passed' "$ROOT/voice/.build/release/Voice" selftest
 if [ -f "$ROOT/voice/.build/release/mlx.metallib" ]; then
-    run_check "5. voice (MLX features + codec plumbing)" \
+    run_check "5. voice (MLX features + codec and GPT plumbing)" \
         output_matches '^all [0-9]+ checks passed' "$ROOT/voice/.build/release/Voice" selftest --gpu
 else
     echo "──────────────────────────────────────────────────────────────"
-    echo "▶ 5. voice (MLX features + codec plumbing)"
+    echo "▶ 5. voice (MLX features + codec and GPT plumbing)"
     echo "  ⊘ SKIP — no Metal shader library (run voice/setup.sh on an Apple-Silicon Mac)"
     SKIP+=("5. voice (MLX features) — Metal shaders not prepared")
 fi

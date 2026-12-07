@@ -271,7 +271,7 @@ swift-model/
 ├── neural-char/           ← Part 2: autograd engine + neural bigram + MLP
 ├── mini-gpt/              ← Part 3: a char-level GPT Transformer (MLX/Metal)
 ├── swift-rag/             ← Part 4: BM25 retrieval + local Llama-2 generation
-└── voice/                 ← Part 5 (in progress): sound as tokens — spectrograms, digit judge, codec
+└── voice/                 ← Part 5 (in progress): sound as tokens — spectrograms, digit judge, codec, GPT
 ```
 
 Parts 2–5 are each a standalone SwiftPM package with its own `Sources/`,

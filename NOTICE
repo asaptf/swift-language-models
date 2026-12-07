@@ -73,10 +73,11 @@ voice/setup.sh downloads, on first use, the Free Spoken Digit Dataset
 into voice/data/fsdd/. It is licensed CC BY-SA 4.0 and is NOT part of this
 repository.
 
-Exception to the Apache-2.0 licence above: the five images
-voice/docs/images/seven.png, seven.mel.png, seven.fitted.png, seven.codec1.png
-and seven.codec4.png are spectrograms of the FSDD recording 7_george_0.wav
-(the last two after a round trip through the codec). As adaptations of
+Exception to the Apache-2.0 licence above: the six images
+voice/docs/images/seven.png, seven.mel.png, seven.fitted.png, seven.codec1.png,
+seven.codec4.png and seven.generated.png are spectrograms of the FSDD recording
+7_george_0.wav (seven.codec1/4 after a round trip through the codec) or, for
+seven.generated.png, of a clip written by models trained on FSDD. As adaptations of
 CC BY-SA 4.0 material they are shared under CC BY-SA 4.0
 (https://creativecommons.org/licenses/by-sa/4.0/), credited to the FSDD
 contributors.

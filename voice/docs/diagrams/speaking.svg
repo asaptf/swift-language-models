@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 1014" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>How the GPT speaks</title>
+  <desc>A loop of seven steps followed by three steps outside it. In the loop: the sequence so far, which starts as just the label token for digit 7; TokenGPT, which gives 1034 scores at the last position; keeping only the 256 scores of the book whose turn it is; dividing by the temperature 0.8; keeping the 32 highest scores; softmax and one random draw; appending the drawn token and going back to the start, 384 times. After the loop each book's offset is subtracted to get codes of 96 frames by 4 books, the codec decoder turns them into 0.768 seconds of audio, and the judge checks whether it hears a seven. Side notes explain temperature and top-k.</desc>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="1014" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#0f172a">How the GPT speaks</text>
+  <text x="40" y="68" font-size="13" fill="#64748b">Give it one label token; it writes the 384 codec tokens of a spoken digit, one draw at a time.</text>
+
+  <!-- 1. Sequence so far -->
+  <rect x="90" y="86" width="500" height="80" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <circle cx="116" cy="111" r="11" fill="#3b82f6"/>
+  <text x="116" y="115.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="136" y="116" font-size="15" font-weight="700" fill="#1d4ed8">Sequence so far<tspan font-size="13" font-weight="400"></tspan></text>
+  <text x="108" y="140" font-size="12.5" fill="#1d4ed8">Starts as just the label &lt;7&gt;.</text>
+  <text x="108" y="158" font-size="12.5" fill="#1d4ed8">Shown here: 3 codes written.</text>
+  <rect x="340" y="112" width="50" height="30" rx="5" fill="#fff1f2" stroke="#f43f5e"/>
+  <text x="365.0" y="131.5" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">&lt;7&gt;</text>
+  <rect x="394" y="112" width="44" height="30" rx="5" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="416.0" y="131.5" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8" text-anchor="middle">149</text>
+  <rect x="442" y="112" width="44" height="30" rx="5" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="464.0" y="131.5" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#4338ca" text-anchor="middle">386</text>
+  <rect x="490" y="112" width="44" height="30" rx="5" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="512.0" y="131.5" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">722</text>
+  <rect x="538" y="112" width="44" height="30" rx="5" fill="#ffffff" stroke="#64748b" stroke-dasharray="4 3"/>
+  <text x="560" y="132" font-size="14" font-weight="700" fill="#64748b" text-anchor="middle">?</text>
+  <line x1="340" y1="166" x2="340" y2="186" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 2. TokenGPT -->
+  <rect x="90" y="188" width="500" height="80" rx="10" fill="#eef2ff" stroke="#6366f1"/>
+  <circle cx="116" cy="213" r="11" fill="#6366f1"/>
+  <text x="116" y="217.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="136" y="218" font-size="15" font-weight="700" fill="#4338ca">TokenGPT<tspan font-size="13" font-weight="400"> (the GPT of Part 3, new alphabet)</tspan></text>
+  <text x="108" y="242" font-size="12.5" fill="#4338ca">4 Transformer blocks read the whole sequence.</text>
+  <text x="108" y="260" font-size="12.5" fill="#4338ca">Take the scores at the last position only.</text>
+  <rect x="446" y="222" width="126" height="34" rx="6" fill="#ffffff" stroke="#6366f1"/>
+  <text x="509" y="244" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#4338ca" text-anchor="middle">1034 scores</text>
+  <line x1="340" y1="268" x2="340" y2="288" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 3. Whose turn -->
+  <rect x="90" y="290" width="500" height="110" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <circle cx="116" cy="315" r="11" fill="#22c55e"/>
+  <text x="116" y="319.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="136" y="320" font-size="15" font-weight="700" fill="#15803d">Whose turn?<tspan font-size="13" font-weight="400"> 3 codes written → 3 mod 4 = 3 → book 4</tspan></text>
+  <text x="108" y="344" font-size="12.5" fill="#15803d">Keep book 4’s 256 scores; ignore the other 778.</text>
+  <rect x="108" y="362" width="100" height="26" rx="0" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="208" y="362" width="100" height="26" rx="0" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="308" y="362" width="100" height="26" rx="0" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="408" y="362" width="100" height="26" rx="0" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <rect x="508" y="362" width="64" height="26" rx="0" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="158.0" y="379.5" font-size="12" fill="#94a3b8" text-anchor="middle">book 1</text>
+  <text x="258.0" y="379.5" font-size="12" fill="#94a3b8" text-anchor="middle">book 2</text>
+  <text x="358.0" y="379.5" font-size="12" fill="#94a3b8" text-anchor="middle">book 3</text>
+  <text x="458.0" y="379.5" font-size="12" font-weight="700" fill="#b45309" text-anchor="middle">book 4 · 256</text>
+  <text x="540.0" y="379.5" font-size="12" fill="#94a3b8" text-anchor="middle">labels</text>
+  <line x1="340" y1="400" x2="340" y2="420" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 4. Temperature -->
+  <rect x="90" y="422" width="500" height="96" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <circle cx="116" cy="447" r="11" fill="#22c55e"/>
+  <text x="116" y="451.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="136" y="452" font-size="15" font-weight="700" fill="#15803d">÷ temperature<tspan font-size="13" font-weight="400"> (0.8)</tspan></text>
+  <text x="108" y="476" font-size="12.5" fill="#15803d">Divide every score by 0.8:</text>
+  <text x="108" y="494" font-size="12.5" fill="#15803d">the gaps between scores grow 1.25×.</text>
+  <rect x="400" y="474" width="9" height="20" fill="#86efac"/>
+  <rect x="412" y="482" width="9" height="12" fill="#86efac"/>
+  <rect x="424" y="487" width="9" height="7" fill="#86efac"/>
+  <rect x="436" y="490" width="9" height="4" fill="#86efac"/>
+  <rect x="448" y="480" width="9" height="14" fill="#86efac"/>
+  <rect x="506" y="469.0" width="9" height="25.0" fill="#22c55e"/>
+  <rect x="518" y="479.0" width="9" height="15.0" fill="#22c55e"/>
+  <rect x="530" y="485.25" width="9" height="8.75" fill="#22c55e"/>
+  <rect x="542" y="489.0" width="9" height="5.0" fill="#22c55e"/>
+  <rect x="554" y="476.5" width="9" height="17.5" fill="#22c55e"/>
+  <line x1="396" y1="494.5" x2="462" y2="494.5" stroke="#15803d" stroke-width="1"/>
+  <line x1="502" y1="494.5" x2="568" y2="494.5" stroke="#15803d" stroke-width="1"/>
+  <line x1="470" y1="482" x2="494" y2="482" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="429" y="510" font-size="12" fill="#15803d" text-anchor="middle">scores</text>
+  <text x="535" y="510" font-size="12" fill="#15803d" text-anchor="middle">÷ 0.8</text>
+  <line x1="340" y1="518" x2="340" y2="538" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 5. Top-k -->
+  <rect x="90" y="540" width="500" height="96" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <circle cx="116" cy="565" r="11" fill="#22c55e"/>
+  <text x="116" y="569.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+  <text x="136" y="570" font-size="15" font-weight="700" fill="#15803d">Top-k<tspan font-size="13" font-weight="400"> (k = 32)</tspan></text>
+  <text x="108" y="594" font-size="12.5" fill="#15803d">Keep the 32 highest scores,</text>
+  <text x="108" y="612" font-size="12.5" fill="#15803d">drop the other 224.</text>
+  <rect x="400" y="582" width="6" height="30" fill="#22c55e"/>
+  <rect x="408" y="586" width="6" height="26" fill="#22c55e"/>
+  <rect x="416" y="589" width="6" height="23" fill="#22c55e"/>
+  <rect x="424" y="592" width="6" height="20" fill="#22c55e"/>
+  <rect x="432" y="594" width="6" height="18" fill="#22c55e"/>
+  <rect x="440" y="596" width="6" height="16" fill="#22c55e"/>
+  <rect x="448" y="598" width="6" height="14" fill="#cbd5e1"/>
+  <rect x="456" y="600" width="6" height="12" fill="#cbd5e1"/>
+  <rect x="464" y="601.5" width="6" height="10.5" fill="#cbd5e1"/>
+  <rect x="472" y="603" width="6" height="9" fill="#cbd5e1"/>
+  <rect x="480" y="604" width="6" height="8" fill="#cbd5e1"/>
+  <rect x="488" y="605" width="6" height="7" fill="#cbd5e1"/>
+  <rect x="496" y="606" width="6" height="6" fill="#cbd5e1"/>
+  <rect x="504" y="606.5" width="6" height="5.5" fill="#cbd5e1"/>
+  <rect x="512" y="607" width="6" height="5" fill="#cbd5e1"/>
+  <rect x="520" y="607.5" width="6" height="4.5" fill="#cbd5e1"/>
+  <rect x="528" y="608" width="6" height="4" fill="#cbd5e1"/>
+  <rect x="536" y="608.5" width="6" height="3.5" fill="#cbd5e1"/>
+  <rect x="544" y="609" width="6" height="3" fill="#cbd5e1"/>
+  <rect x="552" y="609" width="6" height="3" fill="#cbd5e1"/>
+  <rect x="560" y="609.5" width="6" height="2.5" fill="#cbd5e1"/>
+  <line x1="396" y1="612.5" x2="570" y2="612.5" stroke="#15803d" stroke-width="1"/>
+  <line x1="447" y1="578" x2="447" y2="630" stroke="#15803d" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="442" y="628" font-size="12" font-weight="700" fill="#15803d" text-anchor="end">kept</text>
+  <text x="453" y="628" font-size="12" fill="#94a3b8">dropped</text>
+  <line x1="340" y1="636" x2="340" y2="656" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 6. Softmax and draw -->
+  <rect x="90" y="658" width="500" height="96" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <circle cx="116" cy="683" r="11" fill="#22c55e"/>
+  <text x="116" y="687.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+  <text x="136" y="688" font-size="15" font-weight="700" fill="#15803d">Softmax → draw one<tspan font-size="13" font-weight="400"></tspan></text>
+  <text x="108" y="712" font-size="12.5" fill="#15803d">Scores become probabilities. Pick one at</text>
+  <text x="108" y="730" font-size="12.5" fill="#15803d">random: likelier tokens win more often.</text>
+  <rect x="400" y="700" width="10" height="30" fill="#86efac"/>
+  <rect x="413" y="708" width="10" height="22" fill="#86efac"/>
+  <rect x="426" y="714" width="10" height="16" fill="#f59e0b"/>
+  <rect x="439" y="719" width="10" height="11" fill="#86efac"/>
+  <rect x="452" y="722" width="10" height="8" fill="#86efac"/>
+  <rect x="465" y="725" width="10" height="5" fill="#86efac"/>
+  <line x1="396" y1="730.5" x2="480" y2="730.5" stroke="#15803d" stroke-width="1"/>
+  <line x1="486" y1="722" x2="512" y2="722" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="516" y="707" width="50" height="30" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="541.0" y="726.5" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#b45309" text-anchor="middle">900</text>
+  <text x="541" y="700" font-size="12" fill="#b45309" text-anchor="middle">drawn</text>
+  <line x1="340" y1="754" x2="340" y2="774" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 7. Append -->
+  <rect x="90" y="776" width="500" height="60" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <circle cx="116" cy="801" r="11" fill="#3b82f6"/>
+  <text x="116" y="805.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+  <text x="136" y="806" font-size="15" font-weight="700" fill="#1d4ed8">Append it<tspan font-size="13" font-weight="400"> and go back to step 1, one token longer</tspan></text>
+  <text x="108" y="827" font-size="12.5" fill="#1d4ed8">token 900 − 768 = code 132 of book 4: frame 0 is complete</text>
+  <rect x="522" y="791" width="50" height="30" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="547.0" y="810.5" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#b45309" text-anchor="middle">900</text>
+  <path d="M90,806 L64,806 L64,126 L88,126" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="50" y="466" font-size="12.5" font-weight="700" fill="#334155" text-anchor="middle" transform="rotate(-90 50 466)">repeat 384 times</text>
+
+  <!-- side notes -->
+  <rect x="610" y="188" width="210" height="110" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <line x1="590" y1="243.0" x2="610" y2="243.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="624" y="212" font-size="13" font-weight="700" fill="#0f172a">One lap = one token</text>
+  <text x="624" y="232" font-size="12" fill="#64748b">96 frames × 4 books</text>
+  <text x="624" y="249" font-size="12" fill="#64748b">= 384 laps for one clip.</text>
+  <text x="624" y="266" font-size="12" fill="#64748b">The model re-reads the</text>
+  <text x="624" y="283" font-size="12" fill="#64748b">whole sequence each lap.</text>
+  <rect x="610" y="422" width="210" height="96" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <line x1="590" y1="470.0" x2="610" y2="470.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="624" y="446" font-size="13" font-weight="700" fill="#0f172a">Temperature</text>
+  <text x="624" y="466" font-size="12" fill="#64748b">Below 1: favourites get</text>
+  <text x="624" y="483" font-size="12" fill="#64748b">bolder, yet not safer (§9.3).</text>
+  <text x="624" y="500" font-size="12" fill="#64748b">Above 1: flatter, wilder.</text>
+  <rect x="610" y="540" width="210" height="96" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <line x1="590" y1="588.0" x2="610" y2="588.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="624" y="564" font-size="13" font-weight="700" fill="#0f172a">Top-k</text>
+  <text x="624" y="584" font-size="12" fill="#64748b">Never pick from the long</text>
+  <text x="624" y="601" font-size="12" fill="#64748b">tail of unlikely tokens:</text>
+  <text x="624" y="618" font-size="12" fill="#64748b">only 32 of 256 stay in.</text>
+
+  <!-- after the loop -->
+  <line x1="160" y1="836" x2="160" y2="884" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="174" y="865" font-size="12.5" fill="#64748b">after 384 laps the sentence is complete: 384 tokens after the label</text>
+  <rect x="40" y="886" width="240" height="104" rx="10" fill="#fef3c7" stroke="#f59e0b"/>
+  <circle cx="66" cy="911" r="11" fill="#f59e0b"/>
+  <text x="66" y="915.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+  <text x="86" y="916" font-size="15" font-weight="700" fill="#b45309">Subtract book offsets</text>
+  <text x="58" y="940" font-size="12.5" fill="#b45309">token − 0, 256, 512 or 768</text>
+  <text x="58" y="958" font-size="12.5" fill="#b45309">gives back codes 0–255</text>
+  <text x="58" y="976" font-size="12.5" font-family="ui-monospace, Menlo, monospace" fill="#b45309">[96, 4]</text>
+  <line x1="280" y1="938" x2="308" y2="938" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="310" y="886" width="240" height="104" rx="10" fill="#fff1f2" stroke="#f43f5e"/>
+  <circle cx="336" cy="911" r="11" fill="#f43f5e"/>
+  <text x="336" y="915.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
+  <text x="356" y="916" font-size="15" font-weight="700" fill="#be123c">Codec decoder</text>
+  <text x="328" y="940" font-size="12.5" fill="#be123c">Chapter 5: codes → sound</text>
+  <text x="328" y="958" font-size="12.5" fill="#be123c">0.768 s of audio</text>
+  <text x="328" y="976" font-size="12.5" fill="#be123c">6144 samples at 8 kHz</text>
+  <line x1="550" y1="938" x2="578" y2="938" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <rect x="580" y="886" width="240" height="104" rx="10" fill="#f5f3ff" stroke="#8b5cf6"/>
+  <circle cx="606" cy="911" r="11" fill="#8b5cf6"/>
+  <text x="606" y="915.5" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">10</text>
+  <text x="626" y="916" font-size="15" font-weight="700" fill="#6d28d9">The judge</text>
+  <text x="598" y="940" font-size="12.5" fill="#6d28d9">Chapter 4’s digit recogniser</text>
+  <text x="598" y="958" font-size="12.5" fill="#6d28d9">listens to the clip:</text>
+  <text x="598" y="976" font-size="12.5" font-weight="700" fill="#6d28d9">“heard 7?”</text>
+</svg>

@@ -5,10 +5,11 @@ part teaches it to speak: we turn recordings of spoken digits into a short seque
 of tokens, train a GPT on those tokens, and decode what it writes back into sound.
 Everything is built from scratch in Swift, one chapter at a time.*
 
-> 🚧 **Work in progress.** This edition covers **Chapters 0–7**: how sound is stored,
-> how a spectrogram is computed, why the mel scale and the logarithm matter, a small
-> digit recogniser that grades everything we generate, and a neural audio codec that
-> turns sound into tokens and back. The token GPT follows in the next update; see
+> 🚧 **Work in progress.** This edition covers **Chapters 0–9**, the whole pipeline:
+> how sound is stored, how a spectrogram is computed, why the mel scale and the
+> logarithm matter, a digit recogniser that grades everything we generate, a neural
+> audio codec that turns sound into tokens and back, and a GPT that writes those tokens.
+> An appendix on real speech systems follows in the next update; see
 > [What comes next](#what-comes-next).
 
 ---
@@ -37,6 +38,8 @@ Wherever a concept appears, you will find:
 5. [The codec — sound in, tokens out](#chapter-5--the-codec--sound-in-tokens-out)
 6. [Teaching the codec to listen](#chapter-6--teaching-the-codec-to-listen)
 7. [What the tokens keep](#chapter-7--what-the-tokens-keep)
+8. [A GPT that writes sound](#chapter-8--a-gpt-that-writes-sound)
+9. [Listening to the GPT](#chapter-9--listening-to-the-gpt)
 - [What comes next](#what-comes-next)
 - [Glossary](#glossary)
 - [Appendix A — the VoiceDSP API](#appendix-a--the-voicedsp-api)
@@ -85,8 +88,8 @@ and listen side by side.
 
 The self-test is the quickest way to see that everything works. Each line is a fact
 from this textbook, checked against the code. `./run.sh selftest` runs the first
-eight anywhere; `--gpu` adds the last three on a Mac (the codec of Chapter 5 is the
-last one):
+eight anywhere; `--gpu` adds the last four on a Mac (the last two check the plumbing
+of the codec of Chapter 5 and the GPT of Chapter 8):
 
 ```
 $ ./run.sh selftest --gpu
@@ -101,10 +104,11 @@ $ ./run.sh selftest --gpu
 ✓ MLX log-mel on the CPU device matches VoiceDSP — largest power difference 9.0e-07 of the peak (limit 1e-5)
 ✓ MLX log-mel on the GPU matches within its matmul precision — 2.6e-03 of the peak (limit 1e-2)
 ✓ codec plumbing — 6144 samples → 96×4 tokens in 0…255 → 6144 samples; tokens and latents decode alike (largest difference 8.6e-07)
-all 11 checks passed
+✓ token GPT plumbing — codes → 385-token sequences → codes unchanged; an untrained GPT writes 96×4 codes, all in 0…255
+all 12 checks passed
 ```
 
-By the end of Chapter 5 you will be able to explain every number in that output.
+By the end of Chapter 9 you will be able to explain every number in that output.
 
 ### Where the code lives
 
@@ -122,8 +126,9 @@ By the end of Chapter 5 you will be able to explain every number in that output.
 | `Sources/VoiceML/Judge.swift` | the digit recogniser: network, training, saving | 4 |
 | `Sources/VoiceML/Codec.swift` | the codec: encoder, residual VQ, decoder | 5 |
 | `Sources/VoiceML/CodecTraining.swift` | the spectral loss, codec training, dead-code restarts | 6–7 |
+| `Sources/VoiceML/TokenGPT.swift` | the GPT over codec tokens: sequences, training, speaking, the copy check | 8–9 |
 | `Sources/Voice/main.swift` | the command-line program: argument parsing and printing | — |
-| `Sources/Voice/NeuralCommands.swift` | the `judge`, `listen`, `codec` and `roundtrip` commands | 4–7 |
+| `Sources/Voice/NeuralCommands.swift` | the `judge`, `listen`, `codec`, `roundtrip`, `gpt` and `speak` commands | 4–9 |
 
 ---
 
@@ -1476,16 +1481,362 @@ cares about that.)
 
 ---
 
+## Chapter 8 — A GPT that writes sound
+
+🎯 Part 3 built a GPT that reads characters and predicts the next one. Nothing inside
+a Transformer knows what its tokens *mean*: they are rows of an embedding table,
+nothing more. So the same machine can predict the next **codec token** instead. Write
+384 of them, decode them with the codec of Chapter 5, and you hear speech.
+
+This chapter turns the codec's output into sequences a GPT can learn and trains one.
+Chapter 9 lets it speak.
+
+### 8.1 A spoken digit as a sentence
+
+![A spoken digit as a sentence of tokens: the label, then 96 frames of four codebook tokens](diagrams/token-sequence.svg)
+
+The codec gives each clip a grid of codes, 96 frames × 4 books. A GPT reads a line, so
+we read the grid frame by frame, and inside each frame book by book, coarse to fine.
+In front of it all goes one **label token** that says which digit this is:
+
+```
+<digit 7>  f0·b1  f0·b2  f0·b3  f0·b4  f1·b1  f1·b2  …  f95·b4      1 + 96 × 4 = 385 tokens
+```
+
+The label is what lets us *ask* for a digit later: give the GPT `<digit 7>` and it
+continues with the tokens of a seven. It is always given and never predicted.
+
+**One vocabulary, five slices.** Code 17 of book 1 (a coarse sound shape) and code 17
+of book 3 (a fine correction) have nothing in common, so they must not share a token.
+Each book gets its own slice of one shared vocabulary of 1034 tokens:
+
+| Tokens | Meaning |
+|---|---|
+| 0 … 255 | book 1, code *c* → token *c* |
+| 256 … 511 | book 2, code *c* → token 256 + *c* |
+| 512 … 767 | book 3, code *c* → token 512 + *c* |
+| 768 … 1023 | book 4, code *c* → token 768 + *c* |
+| 1024 … 1033 | the labels: digit *d* → token 1024 + *d* |
+
+💻 In `VoiceML/TokenGPT.swift` the whole layout is three lines:
+
+```swift
+let offsets = MLXArray((0..<numBooks).map { Int32($0 * bookSize) })   // 0, 256, 512, 768
+let shifted = (codes.asType(.int32) + offsets).reshaped([n, codesPerClip])
+let labels = MLXArray(digits.map { Int32(labelBase + $0) }, [n, 1])
+return concatenated([labels, shifted], axis: 1)
+```
+
+Adding `offsets` (shape `[4]`) to codes of shape `[N, 96, 4]` shifts every book into
+its slice at once, by broadcasting; `reshaped` then reads the grid row by row, which is
+frame by frame.
+
+Compare with Part 3: there a training example was 64 characters cut from anywhere in a
+text; here it is one whole clip, always from its label to its last token. Every
+sequence has the same length, 385, so there is no cutting at all.
+
+### 8.2 The same Transformer
+
+The model is Part 3's MiniGPT, line for line: token and position embeddings, a stack of
+blocks (causal self-attention and an MLP, each behind a LayerNorm and a residual
+connection), a final LayerNorm and a linear head with one score per vocabulary entry.
+Only the sizes changed:
+
+| | MiniGPT (Part 3) | TokenGPT (here) |
+|---|---|---|
+| vocabulary | 60 characters | 1034 tokens |
+| context (`blockSize`) | 64 | 384 |
+| width (`nEmbd`) | 128 | 192 |
+| heads | 4 | 6 |
+| blocks | 4 | 4 |
+| parameters | 814 848 | 2 247 552 |
+
+The context has to hold a whole clip: to write the last token, the model may want to
+look back at the label, 384 positions earlier.
+
+Where the 2 247 552 parameters live:
+
+| Part | Formula | Parameters |
+|---|---|---|
+| token embedding | 1034 × 192 | 198 528 |
+| position embedding | 384 × 192 | 73 728 |
+| 4 blocks | 4 × (attention 4 × 192² + MLP 2 × 192 × 768 + 768 + 192 + 2 LayerNorms 4 × 192) | 1 776 384 |
+| final LayerNorm | 2 × 192 | 384 |
+| head | 192 × 1034 | 198 528 |
+| | | **2 247 552** |
+
+### 8.3 Training, and when to stop
+
+Training is next-token prediction, exactly as in Part 3. The input is the sequence
+without its last token, the target the sequence without its first, so position *i*
+learns to predict token *i* + 1, and the loss is the cross-entropy averaged over all
+384 predictions:
+
+```swift
+func sequenceLoss(_ model: TokenGPT, _ input: MLXArray, _ target: MLXArray) -> MLXArray {
+    crossEntropy(logits: model(input).reshaped([-1, model.config.vocab]),
+                 targets: target.reshaped([-1]), reduction: .mean)
+}
+```
+
+AdamW, learning rate 3 × 10⁻⁴ with a 200-step warm-up and a cosine, weight decay 0.1,
+batches of 32 clips.
+
+**Three sets, not two.** 2700 training clips sound like a lot, but they are 2700
+*examples* for a model with 2.2 million parameters, and a GPT that sees the same clips
+again and again starts to memorise them. To see when that happens we need clips the
+GPT never trains on. So the training recordings are split once more:
+
+| Set | Recordings | Used for |
+|---|---|---|
+| training | 2400 (indices 10–49 of every speaker and digit) | learning |
+| validation | 300 (indices 5–9) | deciding when to stop |
+| test | 300 (indices 0–4) | the final grade, once |
+
+Why not use the test set to decide when to stop? Because then the test set would have
+helped choose the model, and its score would no longer be an honest grade on unseen
+data. The validation set takes that role, and the test set is touched once, at the end.
+
+`./run.sh gpt` trains it (the codec must exist), checking the validation loss every
+100 steps:
+
+```
+training the GPT: 2247552 parameters, up to 3000 steps of 32 clips
+  step  100   train 4.304   validation 3.137   (12 s)  ← best so far
+  step  200   train 2.836   validation 2.688   (24 s)  ← best so far
+  step  300   train 2.624   validation 2.575   (36 s)  ← best so far
+  step  500   train 2.445   validation 2.461   (60 s)  ← best so far
+  step  700   train 2.334   validation 2.424   (83 s)  ← best so far
+  step  800   train 2.290   validation 2.418   (94 s)  ← best so far
+  step  900   train 2.273   validation 2.416   (105 s)  ← best so far
+  step 1000   train 2.250   validation 2.423   (116 s)
+  step 1100   train 2.188   validation 2.423   (127 s)
+  step 1200   train 2.177   validation 2.436   (138 s)
+  step 1300   train 2.113   validation 2.447   (149 s)
+  step 1400   train 2.059   validation 2.458   (160 s)
+  no improvement for 500 steps: stopping
+kept the weights from step 900 (validation loss 2.416), stopped at step 1400
+```
+
+(Steps 400 and 600 are left out.) Up to step 900 both losses fall together. After that
+the training loss keeps falling, 2.27 → 2.06, while the validation loss turns and rises:
+the GPT is getting better at the clips it trains on and *worse* at clips it has not seen.
+That is **overfitting**, the same divergence Part 3 showed for text in its Chapter 10,
+and here it comes after about 12 passes over the data (900 steps × 32 clips ÷ 2400).
+Part 3 left it to you to find the sweet spot (`--steps 300`); here the program finds it
+itself, with two simple tools:
+
+- **best checkpoint**: whenever the validation loss reaches a new low, remember the
+  weights; at the end, put those back;
+- **early stopping**: if the validation loss has not improved for 500 steps, stop. More
+  training would only memorise more.
+
+```swift
+if validationLoss < best.loss {
+    best = (step, validationLoss, model.parameters())
+}
+…
+if step - best.step >= patience * every { break }
+…
+model.update(parameters: best.weights)
+```
+
+`model.parameters()` returns the arrays the model holds right now. MLX never changes an
+array in place (the optimiser puts *new* arrays into the model), so keeping these
+references keeps the checkpoint, with no copying.
+
+The prototype behind this chapter trained for a fixed 4000 steps and ended with a
+held-out loss of 2.92, far past its best of 2.43 at step 1000. The early-stopped model is
+not only better but also about three times quicker to train: under three minutes.
+
+**What a loss of 2.4 means.** On the 300 test clips the kept model scores 2.438. The
+loss is −log of the probability given to the right token, so e^2.438 ≈ 11: on average
+the GPT is as unsure as if it were choosing fairly among 11 tokens, out of the 256 its
+book allows. That is far from certain, and it should be: many different next tokens
+sound fine, and which one a speaker produces is partly chance.
+
+✅ *Check:* why does the training loss keep falling after step 900 while the validation
+loss rises, and why does the program keep the step-900 weights rather than the last
+ones? (After step 900 the model improves mainly by memorising details of its 2400
+training clips, which does not carry over to new clips. We want the model that is best on
+clips it has not seen, which is exactly what the validation loss measures.)
+
+---
+
+## Chapter 9 — Listening to the GPT
+
+🎯 A trained GPT is a machine for scoring next tokens. To make it speak we ask it for a
+digit and let it write, one token at a time. Then we ask the judge which digit it hears,
+and check that the GPT is not simply replaying clips it memorised.
+
+### 9.1 Writing 384 tokens
+
+![How the GPT speaks: score, keep the book whose turn it is, temperature, top-k, draw, append; 384 times](diagrams/speaking.svg)
+
+We start each sequence with nothing but its label, then repeat 384 times:
+
+1. run the model on the sequence so far and take the scores at the **last** position:
+   they predict the next token;
+2. keep only the 256 scores of the book whose turn it is (book 1, 2, 3, 4, 1, 2, …). The
+   GPT has learnt this pattern and almost never puts weight on the wrong slice, but
+   "almost" is not good enough: a book-3 token in a book-1 place would decode to garbage;
+3. divide by the **temperature**: below 1 the favourites pull further ahead, above 1 the
+   scores flatten out;
+4. **top-k**: keep the 32 highest scores and rule out the rest, so we never draw from
+   the long tail of unlikely tokens;
+5. turn the scores into probabilities with softmax, draw one token, append it.
+
+```swift
+for i in 0..<codesPerClip {
+    let book = i % numBooks
+    let slice = (book * bookSize)..<((book + 1) * bookSize)
+    let scores = model(seq)[0..., -1, slice] / temperature
+    let kth = sorted(scores, axis: -1)[0..., (bookSize - topK) ..< (bookSize - topK + 1)]
+    let allowed = which(scores .< kth, MLXArray(Float(-1e9)), scores)
+    let next = MLXRandom.categorical(allowed).asType(.int32) + Int32(book * bookSize)
+    seq = concatenated([seq, next.reshaped([n, 1])], axis: 1)
+}
+```
+
+Temperature and top-k are the same tools as in Part 3. After the loop, subtracting the
+book offsets gives back a `[N, 96, 4]` grid of codes, and `codec.decodeCodes` turns it
+into sound.
+
+`./run.sh speak 7` writes one "seven" in about a second; `./run.sh speak 2024` writes
+four digits, and `--count 5` five versions of each. Every clip is new: the draws are
+random.
+
+> 💡 The loop runs the whole model on the whole sequence every time, 384 times, although
+> only the last position is new. Real systems keep the attention keys and values of
+> earlier positions (a **KV cache**) and compute just one new position per step. It makes
+> generation many times faster and changes nothing in the result. We leave it out to
+> keep the model exactly Part 3's; 100 clips at once take about 50 seconds.
+
+### 9.2 Did it say the digit?
+
+After training, `./run.sh gpt` asks for 10 clips of every digit at three temperatures
+and lets the judge listen. As a yardstick, the first row is the 300 real test
+recordings after a round trip through the codec, the best the GPT could hope for, since
+it can only write codec tokens:
+
+```
+                         judge hears the digit asked for   same tokens as the nearest training clip
+  real test clips         95.7%                            mean 0.47   most 0.78
+  temperature 0.6         51.0%                            mean 0.56   most 0.74
+  temperature 0.8         73.0%                            mean 0.51   most 0.71
+  temperature 1.0         69.0%                            mean 0.43   most 0.70
+```
+
+At temperature 0.8 the judge hears the digit we asked for in **73 of 100** clips; chance
+would be 10. A model with 2.2 million parameters, trained for under three minutes on 2400
+recordings, has learnt to say ten words from nothing but token statistics. (The prototype behind this chapter got 79%. With 100 clips, one run to
+another can easily differ by five points either way.)
+
+Digit by digit, at temperature 0.8:
+
+```
+  0   3 of 10   also heard: 3 3 3 5 3 3 2
+  1   10 of 10
+  2   7 of 10   also heard: 3 3 7
+  3   8 of 10   also heard: 4 5
+  4   9 of 10   also heard: 0
+  5   6 of 10   also heard: 9 0 9 0
+  6   7 of 10   also heard: 8 8 8
+  7   7 of 10   also heard: 6 8 6
+  8   7 of 10   also heard: 3 6 6
+  9   9 of 10   also heard: 7
+```
+
+"One" comes out every time. "Zero" is the weak spot: seven times out of ten the judge
+hears something else, mostly "three" (both have a long *ee* sound). Listen for yourself in
+`out/generated/`, where each file is named after the digit asked for and the one heard,
+such as `0_2_heard3.wav`.
+
+Here is one of the sevens, next to the codec's reconstruction of a real one:
+
+![Spectrogram of a "seven" written by the GPT](images/seven.generated.png)
+
+![Spectrogram of a real "seven" after the codec, for comparison](images/seven.codec4.png)
+
+The GPT's seven has the right shape: a broadband hiss for the *s* (energy all the way up),
+a short gap, then a voiced "-even". It is rougher than the real one, with no clear
+harmonic stripes at all. The GPT makes the codec's blurriness worse: every one of its 384
+draws is a little off, and the errors pile up.
+
+### 9.3 The temperature surprise
+
+You might expect a lower temperature to be safer: the GPT sticks to its favourites, so
+surely it says the right digit more often? The table says the opposite. At 0.6 the judge
+hears the asked-for digit in only half the clips.
+
+Listening to the 0.6 clips shows why. They are not quieter or emptier than the others.
+They are *generic*: asked for a zero, the GPT says something the judge hears as "two";
+asked for a five, a seven or a nine, sometimes "one". The likely reason: at every step the most
+likely next token is the one that fits *most* clips, and with a low temperature those
+common choices win almost every draw. Step after step, the clip drifts towards the average of all digits,
+and the label at the start loses its grip.
+
+At 1.0 the opposite happens: the draws are bolder, and sometimes one bad token sends a
+clip somewhere strange. Between the two, 0.8 is the best of the three, so it is the
+default for `speak`. Try `./run.sh speak 0 --count 5 --temperature 0.6` and `… 1.2` to
+hear both ends.
+
+### 9.4 Is it just replaying the training set?
+
+A GPT with 2.2 million parameters could, in principle, memorise many of its 2400
+training clips, and then "speaking" would be playback. So for every generated clip we
+find the training clip it agrees with most, position by position: the share of the 384
+positions where the two have exactly the same token.
+
+```swift
+// [10, 1, 384] == [1, 2400, 384] → [10, 2400, 384] → share per pair → best per clip
+let same = (expandedDimensions(part, axis: 1) .== expandedDimensions(reference, axis: 0))
+result += same.asType(.float32).mean(axis: 2).max(axis: 1).asArray(Float.self)
+```
+
+What is a high score? Even unrelated recordings share a lot: silence is always the
+same few tokens, and two "sevens" by the same speaker sound alike. So we measure real
+recordings the GPT never saw, the 300 test clips, the same way. They agree with their
+nearest training clip on **47%** of positions on average, and at most 78%.
+
+The generated clips agree on 51% on average at temperature 0.8, and at most 71%: well
+inside the range of real, new recordings, and below their maximum. A copied clip would
+score close to 100%. The GPT recombines what it learnt rather than replaying it.
+
+As you would expect, the score moves with the temperature: at 0.6 the GPT stays closer
+to well-worn paths (56% on average), at 1.0 it wanders further (43%).
+
+### 9.5 What we built
+
+Starting from a list of 8000 numbers a second, Part 5 has built:
+
+- the **features** (Chapters 1–3): spectrograms and log-mel, the way a recogniser hears;
+- the **judge** (Chapter 4): a recogniser that grades everything else, 99.0% on real
+  recordings;
+- the **codec** (Chapters 5–7): 4000 bits a second of tokens that keep 95.7% of digits
+  recognisable;
+- the **GPT** (Chapters 8–9): Part 3's Transformer, unchanged but for its sizes, that
+  writes those tokens and says the digit you ask for nearly three times out of four.
+
+Real speaking systems are this pipeline, scaled up by many orders of magnitude and with
+better parts: codecs with discriminators and semantic first books, GPTs with billions of
+parameters, and labels that are whole sentences of text instead of one digit. The
+appendix of this part (in the next update) sketches how they get there.
+
+✅ *Check:* why do we compare the generated clips' token overlap with that of real test
+recordings, rather than judging the number on its own? (Overlap with the training set is
+never zero, even for brand-new recordings: silence, common sounds and familiar voices
+repeat. Only next to the overlap of genuinely new recordings does a number like 0.51 say
+"new" rather than "copied".)
+
+---
+
 ## What comes next
 
-The next update of this part puts a language model on top of the codec:
-
-| Chapter | What we build | What it shows |
-|---|---|---|
-| 8–9 | a **GPT over codec tokens** | the Transformer from Part 3, now writing speech one token at a time |
-
-Each digit is now 384 tokens from a vocabulary of 256. In the prototype behind this
-part, a GPT trained on those tokens said the digit it was asked for 79% of the time.
+The next update closes this part with an appendix on real systems: how EnCodec,
+SoundStream and Mimi build their codecs, what discriminators and semantic tokens add,
+and how text-to-speech models put a language model on top, as Chapters 8–9 did with one
+digit for a label.
 
 ---
 
@@ -1496,6 +1847,7 @@ part, a GPT trained on those tokens said the digit it was asked for 79% of the t
 | **aliasing** | a frequency above `sr / 2` showing up disguised as a lower one |
 | **augmentation** | random, harmless changes to training examples (here gain and faint noise) |
 | **batch** | a stack of same-shaped examples processed together |
+| **best checkpoint** | the weights from the moment the validation loss was lowest, kept and restored at the end |
 | **bin** | one output of the DFT; bin *k* measures *k* · `sr` / *n* Hz |
 | **bitrate** | bits per second; 4 books × 8 bits × 125 frames = 4000 for our codec |
 | **codebook** | a learned table of vectors (here 256 of 64 numbers); a latent is replaced by its nearest entry |
@@ -1509,6 +1861,7 @@ part, a GPT trained on those tokens said the digit it was asked for 79% of the t
 | **DFT** | Discrete Fourier Transform: correlating a frame with cosines and sines |
 | **dilation** | gaps between a convolution's taps, so it sees further for the same cost |
 | **discriminator** | in a GAN, a network trained to tell real recordings from generated ones |
+| **early stopping** | ending training once the validation loss has not improved for a while |
 | **ELU** | exponential linear unit: *x* for *x* > 0, a smooth curve towards −1 below |
 | **entropy** | the average number of bits a choice really carries; 8.0 for 256 equally likely codes |
 | **epoch** | one pass over all training examples |
@@ -1519,6 +1872,8 @@ part, a GPT trained on those tokens said the digit it was asked for 79% of the t
 | **harmonic** | a multiple of the pitch *f₀*; voiced sounds contain all of them |
 | **hop** | how far the next frame starts after the previous one (here 64) |
 | **judge** | our digit recogniser, used as an objective measure of intelligibility |
+| **KV cache** | keeping earlier positions' attention keys and values so generation computes one new position per step |
+| **label token** | the first token of a sequence, saying which digit to speak; given, never predicted |
 | **latent** | the encoder's summary of a stretch of sound, here 64 numbers per 8 ms |
 | **leakage** | energy smeared across bins by the hard edges of a frame |
 | **log floor** | the constant added before the logarithm; it defines silence |
@@ -1528,6 +1883,7 @@ part, a GPT trained on those tokens said the digit it was asked for 79% of the t
 | **multi-resolution spectral loss** | comparing spectrograms at several frame sizes, so both timing and pitch count |
 | **NaN** | "not a number", the result of 0/0 or ∞ − ∞; it spreads to everything it touches |
 | **Nyquist limit** | the highest frequency a sample rate can describe, `sr / 2` |
+| **overfitting** | getting better on the training examples while getting worse on new ones: memorising |
 | **phase** | where in its cycle a wave starts; discarded by `re² + im²` |
 | **quantization** | rounding each measurement to one of a fixed set of levels |
 | **residual unit** | *x* + (a small network applied to *x*): it learns a correction, and gradients pass straight through |
@@ -1539,8 +1895,11 @@ part, a GPT trained on those tokens said the digit it was asked for 79% of the t
 | **STFT** | short-time Fourier transform: the DFT of many overlapping frames |
 | **straight-through estimator** | using the quantized value forward but passing gradients as if quantization were not there |
 | **stride** | how many positions a convolution moves between outputs; 2 halves the length |
+| **temperature** | dividing the scores before softmax: below 1 favourites win more often, above 1 draws get bolder |
 | **token** | a small integer from a fixed vocabulary; here one codebook index, 0…255 |
+| **top-k** | drawing only from the *k* highest-scoring tokens |
 | **transposed convolution** | a convolution run backwards: each input writes a kernel-shaped stroke of outputs; stride grows time |
+| **validation set** | examples held back from training to decide when to stop; the test set stays untouched |
 | **vector quantization** | replacing a vector by the nearest entry of a codebook and keeping only its index |
 | **warm-up** | starting training with a small learning rate that grows over the first steps |
 | **window** | a smooth bump (here Hann) that fades a frame in and out |
@@ -1593,3 +1952,10 @@ Everything in `Sources/VoiceDSP` is plain Swift with no dependencies.
 | `reconstruct(codec, audio, books: 4)` | `[N, L]` | encode → quantize → decode, 100 clips at a time |
 | `encodeCodes(codec, audio)` | `[N, 96, 4]` | the tokens of many clips |
 | `codecPlumbingCheck()` | `(passed, detail)` | the codec line of `selftest --gpu`: shapes, token range, tokens decode like latents |
+| `TokenGPT()` | callable: tokens `[B, T]` → scores `[B, T, 1034]` | Part 3's GPT: 4 blocks, 6 heads, width 192; 2 247 552 parameters |
+| `makeSequences(codes, digits:)` / `sequencesToCodes(tokens)` | `[N, 385]` / `[N, 96, 4]` | label + codes, each book in its own vocabulary slice, and back |
+| `trainTokenGPT(train:, validation:, maxSteps: 3000)` | `GPTTrainingResult` | `.model` (best checkpoint), `.bestStep`, `.bestLoss`, `.stoppedAt` |
+| `averageLoss(gpt, seqs)` | `Float` | next-token cross-entropy, 100 sequences at a time |
+| `generateCodes(gpt, digits:, temperature: 0.8, topK: 32)` | codes `[N, 96, 4]` | one book's slice at a time; decode with `codec.decodeCodes` |
+| `nearestOverlap(tokens, reference:)` | `[Float]` | per clip, the largest share of positions equal to one reference clip |
+| `gptPlumbingCheck()` | `(passed, detail)` | the GPT line of `selftest --gpu`: sequences round-trip, generated codes in range |
