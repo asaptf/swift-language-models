@@ -1858,30 +1858,40 @@ here:
 
 | Term | Meaning |
 |---|---|
+| **acoustic token** | a token that describes how something sounds: voice, room, detail; all of ours are acoustic |
+| **AdamW** | the optimiser used throughout: a step size per weight from running averages of its gradients, plus weight decay |
 | **aliasing** | a frequency above `sr / 2` showing up disguised as a lower one |
 | **augmentation** | random, harmless changes to training examples (here gain and faint noise) |
+| **autoregressive** | writing a sequence one token at a time, each conditioned on everything written so far |
 | **batch** | a stack of same-shaped examples processed together |
 | **best checkpoint** | the weights from the moment the validation loss was lowest, kept and restored at the end |
 | **bin** | one output of the DFT; bin *k* measures *k* · `sr` / *n* Hz |
 | **bitrate** | bits per second; 4 books × 8 bits × 125 frames = 4000 for our codec |
+| **causal** | looking only at the past: a GPT's attention, and a streaming codec's convolutions |
+| **channel** | one of the parallel streams of numbers a convolution reads or writes at every position |
 | **codebook** | a learned table of vectors (here 256 of 64 numbers); a latent is replaced by its nearest entry |
 | **codebook loss** | pulls each chosen codebook entry towards the latent it was chosen for |
 | **codec** | an encoder and a decoder with a compact representation in between; ours is neural |
 | **commitment loss** | pulls the encoder's output towards its chosen codebook entry (× 0.25) |
 | **confusion matrix** | counts of (said, heard) pairs; everything off the diagonal is a mistake |
 | **convolution (1-D)** | the same small filter applied at every position along time |
+| **cosine schedule** | a learning rate that falls from its peak along half a cosine curve towards a small final value |
 | **cross-entropy** | −log of the probability a model gave the right answer |
 | **dead code** | a codebook entry that is (almost) never chosen, so it never learns; restarted from real latents |
+| **delay pattern** | codebooks laid out shifted by one step each, so one model writes all books of a frame in parallel |
 | **DFT** | Discrete Fourier Transform: correlating a frame with cosines and sines |
 | **dilation** | gaps between a convolution's taps, so it sees further for the same cost |
 | **discriminator** | in a GAN, a network trained to tell real recordings from generated ones |
 | **early stopping** | ending training once the validation loss has not improved for a while |
 | **ELU** | exponential linear unit: *x* for *x* > 0, a smooth curve towards −1 below |
+| **embedding** | a learned vector per token (or per position), looked up from a table |
 | **entropy** | the average number of bits a choice really carries; 8.0 for 256 equally likely codes |
 | **epoch** | one pass over all training examples |
 | **FFT** | a fast algorithm for the DFT, same result, O(*n* log *n*) |
 | **formant** | a frequency region boosted by the shape of the throat and mouth |
 | **frame** | a short slice of samples (here 256) analysed as one unit |
+| **GAN** | generative adversarial network: a generator trained to fool a discriminator |
+| **GPT** | a Transformer that only looks back, trained to predict the next token |
 | **gradient clipping** | shrinking the gradient vector to a maximum length before each update |
 | **harmonic** | a multiple of the pitch *f₀*; voiced sounds contain all of them |
 | **hop** | how far the next frame starts after the previous one (here 64) |
@@ -1889,33 +1899,46 @@ here:
 | **KV cache** | keeping earlier positions' attention keys and values so generation computes one new position per step |
 | **label token** | the first token of a sequence, saying which digit to speak; given, never predicted |
 | **latent** | the encoder's summary of a stretch of sound, here 64 numbers per 8 ms |
+| **LayerNorm** | rescaling each position's vector to mean 0 and variance 1, then a learned scale and shift |
 | **leakage** | energy smeared across bins by the hard edges of a frame |
+| **learning rate** | how far each update moves the weights along the gradient |
 | **log floor** | the constant added before the logarithm; it defines silence |
+| **log-mel distance** | the mean absolute difference between two log-mel spectrograms |
 | **logit** | a raw score per class; softmax turns the scores into probabilities |
 | **mel** | a pitch scale on which equal steps sound equally far apart |
 | **mel filterbank** | triangular filters, evenly spaced in mel, that pool DFT bins into bands |
 | **multi-resolution spectral loss** | comparing spectrograms at several frame sizes, so both timing and pitch count |
 | **NaN** | "not a number", the result of 0/0 or ∞ − ∞; it spreads to everything it touches |
+| **non-autoregressive** | writing many tokens at once, in parallel, rather than one after another |
 | **Nyquist limit** | the highest frequency a sample rate can describe, `sr / 2` |
 | **overfitting** | getting better on the training examples while getting worse on new ones: memorising |
 | **phase** | where in its cycle a wave starts; discarded by `re² + im²` |
 | **quantization** | rounding each measurement to one of a fixed set of levels |
+| **quantizer dropout** | training a codec with a random number of books per batch, so one model works at many bitrates |
+| **ReLU** | rectified linear unit: max(0, *x*) |
 | **residual unit** | *x* + (a small network applied to *x*): it learns a correction, and gradients pass straight through |
 | **RVQ** | residual vector quantization: each codebook quantizes what the previous ones missed |
 | **sample rate** | how many measurements are taken per second |
+| **self-attention** | each position mixing in information from other positions, weighted by how well their keys match its query |
+| **semantic token** | a token that follows what is said (the sounds of speech) more than the voice saying it |
 | **softmax** | e^score for each class, divided by the sum, so the results add up to 1 |
+| **source-filter model** | speech as a source (the buzz of the vocal cords, or breath noise) shaped by a filter (the throat and mouth) |
 | **spectral convergence** | ‖ \|*Y*\| − \|*X*\| ‖ / ‖ \|*X*\| ‖: are the loud parts of the spectrum right? |
 | **spectrogram** | power spectra of consecutive frames, side by side |
 | **STFT** | short-time Fourier transform: the DFT of many overlapping frames |
 | **straight-through estimator** | using the quantized value forward but passing gradients as if quantization were not there |
+| **streaming** | processing sound as it arrives, with only a short delay; needs causal layers |
 | **stride** | how many positions a convolution moves between outputs; 2 halves the length |
 | **temperature** | dividing the scores before softmax: below 1 favourites win more often, above 1 draws get bolder |
 | **token** | a small integer from a fixed vocabulary; here one codebook index, 0…255 |
 | **top-k** | drawing only from the *k* highest-scoring tokens |
+| **Transformer** | a stack of blocks, each self-attention then an MLP, with LayerNorms and residual connections |
 | **transposed convolution** | a convolution run backwards: each input writes a kernel-shaped stroke of outputs; stride grows time |
 | **validation set** | examples held back from training to decide when to stop; the test set stays untouched |
 | **vector quantization** | replacing a vector by the nearest entry of a codebook and keeping only its index |
 | **warm-up** | starting training with a small learning rate that grows over the first steps |
+| **waveform** | the sound itself: the list of samples over time |
+| **weight decay** | shrinking every weight slightly at each step, so large weights must earn their size |
 | **window** | a smooth bump (here Hann) that fades a frame in and out |
 
 ---
