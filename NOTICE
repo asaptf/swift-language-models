@@ -12,8 +12,8 @@ repository root, or at:
 Every source file additionally carries an `SPDX-License-Identifier: Apache-2.0`
 tag in its header.
 
-This repository collects four small, independent, educational character-level
-language-model projects written in Swift:
+This repository collects five small, independent, educational projects about
+language models, written in Swift:
 
   * mini-gpt/     — a miniature GPT (decoder-only Transformer) character LM,
                     built on Apple's MLX array framework.
@@ -23,6 +23,8 @@ language-model projects written in Swift:
   * swift-rag/    — an educational Retrieval-Augmented Generation demo: BM25
                     retrieval plus a vendored, I/O-free Llama-2 inference engine.
   * ngram.swift   — a standalone character-level n-gram language model.
+  * voice/        — sound as tokens: pure-Swift WAV, spectrogram and mel
+                    feature code (in progress); no external dependencies yet.
 
 
 THIRD-PARTY / VENDORED CODE
@@ -48,8 +50,8 @@ which are downloaded at build time and remain under their own licenses:
                       the Swift runtime library exception); pulled transitively
                       by mlx-swift.
 
-The neural-char/, swift-rag/, and ngram.swift projects have no external package
-dependencies.
+The neural-char/, swift-rag/, voice/ and ngram.swift projects have no external
+package dependencies.
 
 
 MODELS AND DATA (downloaded at runtime; NOT redistributed in this repo)
@@ -65,3 +67,15 @@ repository:
 
 These belong to their respective authors and are consumed only as a local
 inference target for demonstration. See swift-rag/NOTICE for details.
+
+voice/setup.sh downloads, on first use, the Free Spoken Digit Dataset
+(https://github.com/Jakobovski/free-spoken-digit-dataset, pinned to one commit)
+into voice/data/fsdd/. It is licensed CC BY-SA 4.0 and is NOT part of this
+repository.
+
+Exception to the Apache-2.0 licence above: the two images
+voice/docs/images/seven.png and voice/docs/images/seven.mel.png are
+spectrograms of the FSDD recording 7_george_0.wav. As adaptations of
+CC BY-SA 4.0 material they are shared under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/), credited to the FSDD
+contributors.
