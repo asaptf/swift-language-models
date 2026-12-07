@@ -5,13 +5,6 @@ part teaches it to speak: we turn recordings of spoken digits into a short seque
 of tokens, train a GPT on those tokens, and decode what it writes back into sound.
 Everything is built from scratch in Swift, one chapter at a time.*
 
-> 🚧 **Work in progress.** This edition covers **Chapters 0–9**, the whole pipeline:
-> how sound is stored, how a spectrogram is computed, why the mel scale and the
-> logarithm matter, a digit recogniser that grades everything we generate, a neural
-> audio codec that turns sound into tokens and back, and a GPT that writes those tokens.
-> An appendix on real speech systems follows in the next update; see
-> [What comes next](#what-comes-next).
-
 ---
 
 ## How to read this guide
