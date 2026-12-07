@@ -35,7 +35,9 @@ menu() {
     printf "  ${C}mine${X}      your own recording:  ./examples.sh mine my.wav          (Ch. 1)\n"
     printf "  ${C}judge${X}     train and grade the digit recogniser (Mac)              (Ch. 4)\n"
     printf "  ${C}mistake${X}   hear what the judge gets wrong (Mac)                    (Ch. 4)\n"
-    printf "  ${C}nonsense${X}  ask the judge about a vowel that is no digit (Mac)       (Ch. 4)\n\n"
+    printf "  ${C}nonsense${X}  ask the judge about a vowel that is no digit (Mac)       (Ch. 4)\n"
+    printf "  ${C}codec${X}     train the codec, measure each codebook (Mac, 21 min)    (Ch. 5–7)\n"
+    printf "  ${C}roundtrip${X} a \"seven\" → 384 tokens → sound, 1–4 books (Mac)         (Ch. 7)\n\n"
 }
 
 cmd="${1:-menu}"
@@ -79,6 +81,12 @@ case "$cmd" in
         note "nonsense — a synthetic vowel" "A judge always answers. Low confidence is the only sign the question made no sense."
         $RUN synth vowel >/dev/null
         $RUN listen out/vowel.wav ;;
+    codec)
+        note "codec — sound → tokens → sound" "Trains for about 21 minutes the first time. Then listen to out/codec/*.books1.wav … books4.wav in order."
+        $RUN codec ;;
+    roundtrip)
+        note "roundtrip — 7_george_0.wav" "The tokens of one recording, and the judge on its decoded versions. Listen: afplay out/7_george_0.codec1.wav"
+        $RUN roundtrip data/fsdd/recordings/7_george_0.wav ;;
     menu|help|-h|--help)
         menu ;;
     *)

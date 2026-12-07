@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 1054" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>How the codec learns</title>
+  <desc>Part a: the forward path x, encoder, z, quantizer, quantized latent, decoder, y, and the backward path of the gradient, which goes through the decoder, jumps over the quantizer by the straight-through estimator and continues through the encoder. Two extra pulls, the codebook loss and the commitment loss, keep z and its chosen entry together. Part b: the loss compares y with x in spectrograms at frame sizes 128, 256 and 512, adds a log-mel distance, a small waveform term and the VQ loss. Part c: four measures that keep training stable.</desc>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="gr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d97706"/>
+    </marker>
+    <marker id="gn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="1054" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#0f172a">How the codec learns</text>
+  <text x="40" y="68" font-size="13" fill="#64748b">Squeeze a clip into tokens, rebuild it, measure what went wrong, nudge every weight. Repeat.</text>
+
+  <!-- (a) forward and backward -->
+  <circle cx="52" cy="99" r="12" fill="#0f172a"/>
+  <text x="52" y="104" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">a</text>
+  <text x="74" y="104" font-size="16" font-weight="700" fill="#0f172a">One step: forward for the sound, backward for the blame</text>
+  <line x1="566" y1="99" x2="596" y2="99" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="602" y="103.5" font-size="12" fill="#64748b">forward</text>
+  <line x1="668" y1="99" x2="698" y2="99" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#gr)"/>
+  <text x="704" y="103.5" font-size="12" fill="#be123c">gradient (backward)</text>
+  <text x="430" y="138" font-size="12" fill="#b45309" text-anchor="middle">choosing the nearest entry is a jump: no useful gradient</text>
+  <rect x="40" y="148" width="56" height="58" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="68" y="174" font-size="17" font-weight="700" fill="#1d4ed8" text-anchor="middle">x</text>
+  <text x="68" y="192" font-size="12" fill="#1d4ed8" text-anchor="middle">clip</text>
+  <rect x="134" y="148" width="110" height="58" rx="10" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="189" y="182.5" font-size="15" font-weight="700" fill="#4338ca" text-anchor="middle">Encoder</text>
+  <rect x="282" y="148" width="50" height="58" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="307" y="174" font-size="17" font-weight="700" fill="#15803d" text-anchor="middle">z</text>
+  <text x="307" y="192" font-size="12" fill="#15803d" text-anchor="middle">latent</text>
+  <rect x="370" y="148" width="120" height="58" rx="10" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="430" y="174" font-size="15" font-weight="700" fill="#b45309" text-anchor="middle">Quantizer</text>
+  <text x="430" y="192" font-size="12" fill="#b45309" text-anchor="middle">4 books</text>
+  <rect x="528" y="148" width="50" height="58" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="553" y="174" font-size="17" font-weight="700" fill="#15803d" text-anchor="middle">ẑ</text>
+  <text x="553" y="192" font-size="12" fill="#15803d" text-anchor="middle">sum</text>
+  <rect x="616" y="148" width="110" height="58" rx="10" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="671" y="182.5" font-size="15" font-weight="700" fill="#4338ca" text-anchor="middle">Decoder</text>
+  <rect x="764" y="148" width="56" height="58" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="792" y="174" font-size="17" font-weight="700" fill="#1d4ed8" text-anchor="middle">y</text>
+  <text x="792" y="192" font-size="12" fill="#1d4ed8" text-anchor="middle">clip′</text>
+  <line x1="97" y1="177" x2="132" y2="177" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="245" y1="167" x2="280" y2="167" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="281" y1="189" x2="246" y2="189" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#gr)"/>
+  <line x1="333" y1="177" x2="368" y2="177" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="491" y1="177" x2="526" y2="177" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="579" y1="167" x2="614" y2="167" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="615" y1="189" x2="580" y2="189" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#gr)"/>
+  <line x1="727" y1="167" x2="762" y2="167" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="763" y1="189" x2="728" y2="189" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#gr)"/>
+  <path d="M553,207 C553,258 307,258 307,209" fill="none" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#gr)"/>
+  <text x="430" y="268" font-size="12.5" font-weight="700" fill="#be123c" text-anchor="middle">straight-through: the gradient is copied from ẑ to z, unchanged</text>
+  <rect x="726" y="228" width="94" height="30" rx="15" fill="#fff1f2" stroke="#f43f5e"/>
+  <text x="773" y="247.5" font-size="12.5" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">loss(y, x)</text>
+  <line x1="780" y1="207" x2="780" y2="226" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="804" y1="227" x2="804" y2="208" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#gr)"/>
+
+  <!-- straight-through box -->
+  <rect x="40" y="288" width="380" height="170" rx="10" fill="#fff1f2" stroke="#f43f5e"/>
+  <text x="58" y="316" font-size="15" font-weight="700" fill="#be123c">The straight-through trick</text>
+  <rect x="58" y="328" width="344" height="32" rx="6" fill="#ffffff" stroke="#f43f5e"/>
+  <text x="230" y="349" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">decoder input = z + stopGradient(ẑ − z)</text>
+  <text x="58" y="382" font-size="12.5" fill="#334155">Forward: its value is z + (ẑ − z) = ẑ, so the decoder</text>
+  <text x="58" y="400" font-size="12.5" fill="#334155">hears exactly what the tokens say.</text>
+  <text x="58" y="422" font-size="12.5" fill="#334155">Backward: stopGradient(…) counts as a constant, so the</text>
+  <text x="58" y="440" font-size="12.5" fill="#334155">gradient lands on z as if quantizing did nothing.</text>
+
+  <!-- two pulls box -->
+  <rect x="440" y="288" width="380" height="170" rx="10" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="458" y="316" font-size="15" font-weight="700" fill="#b45309">Two pulls keep z and its entry together</text>
+  <text x="506" y="348" font-size="12" font-weight="700" fill="#15803d">commitment loss × 0.25</text>
+  <text x="774" y="348" font-size="12" font-weight="700" fill="#b45309" text-anchor="end">codebook loss</text>
+  <line x1="508" y1="364" x2="566" y2="364" stroke="#16a34a" stroke-width="2" marker-end="url(#gn)"/>
+  <line x1="760" y1="364" x2="636" y2="364" stroke="#d97706" stroke-width="2" marker-end="url(#am)"/>
+  <circle cx="496" cy="364" r="7" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+  <circle cx="772" cy="364" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+  <text x="496" y="388" font-size="14" font-weight="700" fill="#15803d" text-anchor="middle">z</text>
+  <text x="790" y="388" font-size="12.5" font-weight="700" fill="#b45309" text-anchor="end">chosen entry</text>
+  <text x="458" y="410" font-size="12.5" fill="#334155">Codebook loss moves the chosen entry toward z.</text>
+  <text x="458" y="428" font-size="12.5" fill="#334155">Commitment loss moves the encoder output toward it.</text>
+  <text x="458" y="446" font-size="12.5" fill="#64748b">For books 2–4, “z” is the residual left by earlier books.</text>
+
+  <!-- (b) the loss -->
+  <circle cx="52" cy="497" r="12" fill="#0f172a"/>
+  <text x="52" y="502" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">b</text>
+  <text x="74" y="502" font-size="16" font-weight="700" fill="#0f172a">The loss: does y sound like x?</text>
+  <text x="820" y="502" font-size="12.5" fill="#64748b" text-anchor="end">spectrograms of y and x at three frame sizes</text>
+  <line x1="48" y1="534" x2="560" y2="534" stroke="#64748b" stroke-width="1.2" marker-end="url(#ar)"/>
+  <line x1="560" y1="534" x2="48" y2="534" stroke="#64748b" stroke-width="1.2" marker-end="url(#ar)"/>
+  <rect x="204" y="524" width="200" height="20" fill="#ffffff"/>
+  <text x="304" y="538.5" font-size="12" fill="#64748b" text-anchor="middle">short frames ↔ long frames</text>
+  <rect x="40" y="552" width="168" height="118" rx="10" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="54" y="576" font-size="14" font-weight="700" fill="#4338ca">128 samples</text>
+  <text x="54" y="594" font-size="12" fill="#4338ca">16 ms · hop 32</text>
+  <line x1="54" y1="604" x2="54" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="65.7" y1="604" x2="65.7" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="77.3" y1="604" x2="77.3" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="89" y1="604" x2="89" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="100.7" y1="604" x2="100.7" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="112.3" y1="604" x2="112.3" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="124" y1="604" x2="124" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="135.7" y1="604" x2="135.7" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="147.3" y1="604" x2="147.3" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="159" y1="604" x2="159" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="170.7" y1="604" x2="170.7" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="182.3" y1="604" x2="182.3" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="194" y1="604" x2="194" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="54" y1="604" x2="194" y2="604" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="54" y1="616" x2="194" y2="616" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="54" y1="628" x2="194" y2="628" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="54" y1="640" x2="194" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <rect x="54" y="604" width="140" height="36" fill="none" stroke="#6366f1" stroke-width="1.2"/>
+  <text x="124" y="659" font-size="12.5" font-weight="700" fill="#4338ca" text-anchor="middle">sharp timing</text>
+  <rect x="220" y="552" width="168" height="118" rx="10" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="234" y="576" font-size="14" font-weight="700" fill="#4338ca">256 samples</text>
+  <text x="234" y="594" font-size="12" fill="#4338ca">32 ms · hop 64</text>
+  <line x1="234" y1="604" x2="234" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="257.3" y1="604" x2="257.3" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="280.7" y1="604" x2="280.7" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="304" y1="604" x2="304" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="327.3" y1="604" x2="327.3" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="350.7" y1="604" x2="350.7" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="374" y1="604" x2="374" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="234" y1="604" x2="374" y2="604" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="234" y1="610" x2="374" y2="610" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="234" y1="616" x2="374" y2="616" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="234" y1="622" x2="374" y2="622" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="234" y1="628" x2="374" y2="628" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="234" y1="634" x2="374" y2="634" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="234" y1="640" x2="374" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <rect x="234" y="604" width="140" height="36" fill="none" stroke="#6366f1" stroke-width="1.2"/>
+  <text x="304" y="659" font-size="12.5" font-weight="700" fill="#4338ca" text-anchor="middle">a bit of both</text>
+  <rect x="400" y="552" width="168" height="118" rx="10" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="414" y="576" font-size="14" font-weight="700" fill="#4338ca">512 samples</text>
+  <text x="414" y="594" font-size="12" fill="#4338ca">64 ms · hop 128</text>
+  <line x1="414" y1="604" x2="414" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="460.7" y1="604" x2="460.7" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="507.3" y1="604" x2="507.3" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="554" y1="604" x2="554" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="414" y1="604" x2="554" y2="604" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="414" y1="607" x2="554" y2="607" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="414" y1="610" x2="554" y2="610" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="414" y1="613" x2="554" y2="613" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="414" y1="616" x2="554" y2="616" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="414" y1="619" x2="554" y2="619" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="414" y1="622" x2="554" y2="622" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="414" y1="625" x2="554" y2="625" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="414" y1="628" x2="554" y2="628" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="414" y1="631" x2="554" y2="631" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="414" y1="634" x2="554" y2="634" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="414" y1="637" x2="554" y2="637" stroke="#a5b4fc" stroke-width="1"/>
+  <line x1="414" y1="640" x2="554" y2="640" stroke="#a5b4fc" stroke-width="1"/>
+  <rect x="414" y="604" width="140" height="36" fill="none" stroke="#6366f1" stroke-width="1.2"/>
+  <text x="484" y="659" font-size="12.5" font-weight="700" fill="#4338ca" text-anchor="middle">sharp pitch</text>
+  <rect x="588" y="552" width="232" height="68" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="602" y="576" font-size="14" font-weight="700" fill="#15803d">+ log-mel distance</text>
+  <text x="602" y="594" font-size="12" fill="#15803d">the judge’s view: 40 mel bands,</text>
+  <text x="602" y="610" font-size="12" fill="#15803d">n = 256, floor 0.01</text>
+  <rect x="588" y="630" width="232" height="52" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="602" y="653" font-size="14" font-weight="700" fill="#1d4ed8">+ 0.1 × mean |y − x|</text>
+  <text x="602" y="671" font-size="12" fill="#1d4ed8">on the raw waveform</text>
+  <line x1="124" y1="670" x2="124" y2="682" stroke="#6366f1" stroke-width="1.2"/>
+  <line x1="304" y1="670" x2="304" y2="682" stroke="#6366f1" stroke-width="1.2"/>
+  <line x1="484" y1="670" x2="484" y2="682" stroke="#6366f1" stroke-width="1.2"/>
+  <line x1="124" y1="682" x2="484" y2="682" stroke="#6366f1" stroke-width="1.2"/>
+  <line x1="304" y1="682" x2="304" y2="692" stroke="#6366f1" stroke-width="1.2"/>
+  <rect x="40" y="692" width="528" height="84" rx="10" fill="#ffffff" stroke="#6366f1"/>
+  <text x="56" y="714" font-size="12" fill="#64748b">at each size, two numbers (|X| = magnitude of x’s spectrogram):</text>
+  <text x="56" y="738" font-size="12.5" font-weight="700" fill="#4338ca">spectral convergence</text>
+  <text x="216" y="738" font-size="12.5" font-family="ui-monospace, Menlo, monospace" fill="#334155">‖|Y| − |X|‖ / ‖|X|‖</text>
+  <text x="552" y="738" font-size="12.5" font-style="italic" fill="#64748b" text-anchor="end">loud parts right?</text>
+  <text x="56" y="762" font-size="12.5" font-weight="700" fill="#4338ca">+ log magnitude</text>
+  <text x="216" y="762" font-size="12.5" font-family="ui-monospace, Menlo, monospace" fill="#334155">½ · mean|log|Y|² − log|X|²|</text>
+  <text x="552" y="762" font-size="12.5" font-style="italic" fill="#64748b" text-anchor="end">quiet parts too?</text>
+  <rect x="588" y="712" width="232" height="64" rx="10" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="602" y="736" font-size="14" font-weight="700" fill="#b45309">+ VQ loss</text>
+  <text x="602" y="754" font-size="12" fill="#b45309">codebook + 0.25 × commitment,</text>
+  <text x="602" y="770" font-size="12" fill="#b45309">summed over the 4 books</text>
+  <rect x="40" y="790" width="780" height="38" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="430" y="814" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#0f172a" text-anchor="middle">loss = Σ sizes (convergence + log magnitude) + log-mel + 0.1 · |y − x| + VQ</text>
+
+  <!-- (c) keeping it stable -->
+  <circle cx="52" cy="867" r="12" fill="#0f172a"/>
+  <text x="52" y="872" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">c</text>
+  <text x="74" y="872" font-size="16" font-weight="700" fill="#0f172a">Keeping it stable</text>
+  <text x="820" y="872" font-size="12.5" fill="#64748b" text-anchor="end">AdamW · batch of 32 clips</text>
+  <rect x="40" y="888" width="780" height="112" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="58" y="916" font-size="14" font-weight="700" fill="#0f172a">Power floor</text>
+  <text x="58" y="938" font-size="12" fill="#334155">+1e−4 on the power before</text>
+  <text x="58" y="955" font-size="12" fill="#334155">√ and log, so silence</text>
+  <text x="58" y="972" font-size="12" fill="#334155">cannot blow up the gradient</text>
+  <line x1="236" y1="902" x2="236" y2="986" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="250" y="916" font-size="14" font-weight="700" fill="#0f172a">Gradient clipping</text>
+  <text x="250" y="938" font-size="12" fill="#334155">gradient norm capped at</text>
+  <text x="250" y="955" font-size="12" fill="#334155">1.0: one bad batch cannot</text>
+  <text x="250" y="972" font-size="12" fill="#334155">wreck the weights</text>
+  <line x1="428" y1="902" x2="428" y2="986" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="442" y="916" font-size="14" font-weight="700" fill="#0f172a">Learning rate</text>
+  <text x="442" y="938" font-size="12" fill="#334155">peak 5e−4: 300-step</text>
+  <text x="442" y="955" font-size="12" fill="#334155">warm-up, then cosine decay</text>
+  <line x1="620" y1="902" x2="620" y2="986" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="634" y="916" font-size="14" font-weight="700" fill="#0f172a">Dead-code restart</text>
+  <text x="634" y="938" font-size="12" fill="#334155">every 100 steps (first ¾):</text>
+  <text x="634" y="955" font-size="12" fill="#334155">entries used &lt; 2 times jump</text>
+  <text x="634" y="972" font-size="12" fill="#334155">to a recent latent + noise</text>
+  <path d="M442,988 L454,972 L458,972 L462,972.1 L466,972.3 L470,972.5 L474,972.7 L478,973 L482,973.4 L486,973.8 L490,974.2 L494,974.7 L498,975.2 L502,975.8 L506,976.4 L510,977 L514,977.6 L518,978.3 L522,978.9 L526,979.6 L530,980.3 L534,980.9 L538,981.6 L542,982.2 L546,982.8 L550,983.4 L554,984 L558,984.5 L562,985 L566,985.4 L570,985.8 L574,986.2 L578,986.5 L582,986.7 L586,986.9 L590,987.1 L594,987.2 L598,987.2" fill="none" stroke="#6366f1" stroke-width="1.8" stroke-linejoin="round"/>
+  <line x1="442" y1="989" x2="602" y2="989" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="40" y="1030" font-size="12.5" fill="#64748b">Every 1000 steps the judge listens to reconstructed test clips: if it still hears the right digit, the codec kept what matters.</text>
+</svg>

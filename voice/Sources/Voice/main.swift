@@ -9,6 +9,8 @@
 //      Voice dataset                     look at the spoken-digit dataset
 //      Voice judge                       train / evaluate the digit recogniser
 //      Voice listen <file.wav>           ask the judge which digit it hears
+//      Voice codec                       train / evaluate the neural audio codec
+//      Voice roundtrip <file.wav>        sound → tokens → sound, with 1–4 books
 //
 //  Everything here is glue: argument parsing and printing. The ideas live in
 //  Sources/VoiceDSP (start with WAV.swift, then Spectrum.swift and Mel.swift)
@@ -68,15 +70,18 @@ func printHelp() {
       selftest --gpu             also check the GPU features against the CPU ones   (Mac)
       judge                      train the digit recogniser, or load it, and grade it (Mac)
       listen <file.wav>          which digit does the judge hear in a recording?    (Mac)
+      codec                      train the audio codec, or load it, and measure it   (Mac)
+      roundtrip <file.wav>       a recording → tokens → sound again, with 1–4 books  (Mac)
 
     options:
       --out <dir>                where WAV, PNG and model files go (default: out)
       --data <dir>               the FSDD recordings folder (default: data/fsdd/recordings)
       --epochs <n>               judge training epochs (default: 25)
-      --retrain                  train the judge again even if out/judge.safetensors exists
+      --retrain                  train the judge / codec again even if its file exists
+      --steps <n>                codec training steps (default: 8000, about 21 minutes)
 
     Read docs/TEXTBOOK.md alongside — chapters 1–3 use the first four commands,
-    chapter 4 the judge.
+    chapter 4 the judge, chapters 5–7 the codec.
     """)
 }
 
@@ -138,7 +143,10 @@ case "selftest":
         print("\(okCPU ? "✓" : "✗") MLX log-mel on the CPU device matches VoiceDSP — largest power difference \(String(format: "%.1e", onCPU)) of the peak (limit 1e-5)")
         print("\(okGPU ? "✓" : "✗") MLX log-mel on the GPU matches within its matmul precision — \(String(format: "%.1e", onGPU)) of the peak (limit 1e-2)")
         if !(okCPU && okGPU) { fail("the MLX features disagree with VoiceDSP") }
-        print("all \(checks.count + 2) checks passed")
+        let codec = codecPlumbingCheck()
+        print("\(codec.passed ? "✓" : "✗") codec plumbing — \(codec.detail)")
+        if !codec.passed { fail("the codec plumbing check failed") }
+        print("all \(checks.count + 3) checks passed")
         #else
         fail(neuralUnavailable)
         #endif
@@ -226,6 +234,22 @@ case "listen":
     #if canImport(VoiceML)
     guard positional.count >= 2 else { fail("usage: listen <file.wav>") }
     runListen(URL(fileURLWithPath: positional[1]), out: outDir)
+    #else
+    fail(neuralUnavailable)
+    #endif
+
+case "codec":
+    #if canImport(VoiceML)
+    let steps = Int(options["steps"] ?? "") ?? 8000
+    runCodec(data: dataDir, out: outDir, steps: steps, retrain: options["retrain"] != nil)
+    #else
+    fail(neuralUnavailable)
+    #endif
+
+case "roundtrip":
+    #if canImport(VoiceML)
+    guard positional.count >= 2 else { fail("usage: roundtrip <file.wav>") }
+    runRoundtrip(URL(fileURLWithPath: positional[1]), out: outDir)
     #else
     fail(neuralUnavailable)
     #endif
