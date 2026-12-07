@@ -1244,8 +1244,8 @@ together they have not failed since.
 ### 6.5 Running it
 
 `./run.sh codec` trains the codec (it first trains the judge if there is none), saves it
-to `out/codec.safetensors` and reuses it next time; `--retrain` forces a new run. Each
-step is a batch of 32 random training clips, each at a random gain between 0.6 and 1.
+to `out/codec.safetensors` and reuses it next time; `--retrain` forces a new run, and
+deletes any GPT of Chapter 8, which learned the old codec's tokens. Each step is a batch of 32 random training clips, each at a random gain between 0.6 and 1.
 8000 steps take about 21 minutes:
 
 ```
