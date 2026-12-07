@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 770" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Sound is a list of numbers</title>
+  <desc>A smooth pressure wave is sampled 8000 times a second, each sample is rounded to one of 65 536 levels, and the numbers are stored in a .wav file as a RIFF header, a fmt chunk and a data chunk.</desc>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="snap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f43f5e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="770" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#0f172a">Sound is a list of numbers</text>
+  <text x="40" y="68" font-size="13" fill="#64748b">A microphone measures air pressure; a sound card writes it down 8000 times a second.</text>
+
+  <!-- (a) sampling -->
+  <rect x="40" y="86" width="780" height="236" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <circle cx="69" cy="112" r="11" fill="#0f172a"/>
+  <text x="69" y="117" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">a</text>
+  <text x="88" y="117" font-size="15" font-weight="700" fill="#0f172a">Sampling</text>
+  <text x="560" y="117" font-size="12" fill="#64748b" text-anchor="end">a 1000 Hz tone: 8 samples per cycle</text>
+  <line x1="66" y1="212" x2="576" y2="212" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar)"/>
+  <text x="574" y="230" font-size="12" fill="#64748b" text-anchor="end">time</text>
+  <text x="66" y="140" font-size="12" fill="#64748b">air pressure</text>
+  <g stroke="#93c5fd" stroke-width="1.2"><line x1="104" y1="212" x2="104" y2="169.6"/><line x1="128" y1="212" x2="128" y2="152"/><line x1="152" y1="212" x2="152" y2="169.6"/><line x1="200" y1="212" x2="200" y2="254.4"/><line x1="224" y1="212" x2="224" y2="272"/><line x1="248" y1="212" x2="248" y2="254.4"/><line x1="296" y1="212" x2="296" y2="169.6"/><line x1="320" y1="212" x2="320" y2="152"/><line x1="344" y1="212" x2="344" y2="169.6"/><line x1="392" y1="212" x2="392" y2="254.4"/><line x1="416" y1="212" x2="416" y2="272"/><line x1="440" y1="212" x2="440" y2="254.4"/><line x1="488" y1="212" x2="488" y2="169.6"/><line x1="512" y1="212" x2="512" y2="152"/><line x1="536" y1="212" x2="536" y2="169.6"/></g>
+  <path d="M80,212 L83,206.1 L86,200.3 L89,194.6 L92,189 L95,183.7 L98,178.7 L101,173.9 L104,169.6 L107,165.6 L110,162.1 L113,159.1 L116,156.6 L119,154.6 L122,153.2 L125,152.3 L128,152 L131,152.3 L134,153.2 L137,154.6 L140,156.6 L143,159.1 L146,162.1 L149,165.6 L152,169.6 L155,173.9 L158,178.7 L161,183.7 L164,189 L167,194.6 L170,200.3 L173,206.1 L176,212 L179,217.9 L182,223.7 L185,229.4 L188,235 L191,240.3 L194,245.3 L197,250.1 L200,254.4 L203,258.4 L206,261.9 L209,264.9 L212,267.4 L215,269.4 L218,270.8 L221,271.7 L224,272 L227,271.7 L230,270.8 L233,269.4 L236,267.4 L239,264.9 L242,261.9 L245,258.4 L248,254.4 L251,250.1 L254,245.3 L257,240.3 L260,235 L263,229.4 L266,223.7 L269,217.9 L272,212 L275,206.1 L278,200.3 L281,194.6 L284,189 L287,183.7 L290,178.7 L293,173.9 L296,169.6 L299,165.6 L302,162.1 L305,159.1 L308,156.6 L311,154.6 L314,153.2 L317,152.3 L320,152 L323,152.3 L326,153.2 L329,154.6 L332,156.6 L335,159.1 L338,162.1 L341,165.6 L344,169.6 L347,173.9 L350,178.7 L353,183.7 L356,189 L359,194.6 L362,200.3 L365,206.1 L368,212 L371,217.9 L374,223.7 L377,229.4 L380,235 L383,240.3 L386,245.3 L389,250.1 L392,254.4 L395,258.4 L398,261.9 L401,264.9 L404,267.4 L407,269.4 L410,270.8 L413,271.7 L416,272 L419,271.7 L422,270.8 L425,269.4 L428,267.4 L431,264.9 L434,261.9 L437,258.4 L440,254.4 L443,250.1 L446,245.3 L449,240.3 L452,235 L455,229.4 L458,223.7 L461,217.9 L464,212 L467,206.1 L470,200.3 L473,194.6 L476,189 L479,183.7 L482,178.7 L485,173.9 L488,169.6 L491,165.6 L494,162.1 L497,159.1 L500,156.6 L503,154.6 L506,153.2 L509,152.3 L512,152 L515,152.3 L518,153.2 L521,154.6 L524,156.6 L527,159.1 L530,162.1 L533,165.6 L536,169.6 L539,173.9 L542,178.7 L545,183.7 L548,189 L551,194.6 L554,200.3 L557,206.1 L560,212" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linejoin="round"/>
+  <g fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"><circle cx="80" cy="212" r="4"/><circle cx="104" cy="169.6" r="4"/><circle cx="128" cy="152" r="4"/><circle cx="152" cy="169.6" r="4"/><circle cx="176" cy="212" r="4"/><circle cx="200" cy="254.4" r="4"/><circle cx="224" cy="272" r="4"/><circle cx="248" cy="254.4" r="4"/><circle cx="272" cy="212" r="4"/><circle cx="296" cy="169.6" r="4"/><circle cx="320" cy="152" r="4"/><circle cx="344" cy="169.6" r="4"/><circle cx="368" cy="212" r="4"/><circle cx="392" cy="254.4" r="4"/><circle cx="416" cy="272" r="4"/><circle cx="440" cy="254.4" r="4"/><circle cx="464" cy="212" r="4"/><circle cx="488" cy="169.6" r="4"/><circle cx="512" cy="152" r="4"/><circle cx="536" cy="169.6" r="4"/><circle cx="560" cy="212" r="4"/></g>
+  <g stroke="#f43f5e" stroke-width="1.2"><line x1="104" y1="218" x2="104" y2="296" stroke-dasharray="3 3"/><line x1="128" y1="218" x2="128" y2="296" stroke-dasharray="3 3"/><line x1="104" y1="290" x2="128" y2="290" stroke-width="2"/></g>
+  <text x="138" y="294" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#be123c">1/8000 s = 0.125 ms</text>
+  <text x="138" y="311" font-size="12" fill="#64748b">between two neighbouring samples</text>
+  <rect x="596" y="148" width="206" height="112" rx="10" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="612" y="174" font-size="14" font-weight="700" fill="#b45309">Nyquist:</text>
+  <text x="612" y="195" font-size="13" font-weight="400" fill="#b45309">8000 samples/s can only</text>
+  <text x="612" y="216" font-size="13" font-weight="400" fill="#b45309">describe frequencies</text>
+  <text x="612" y="237" font-size="13" font-weight="400" fill="#b45309">below 4000 Hz.</text>
+  <circle cx="606" cy="287" r="4" fill="#1d4ed8"/>
+  <text x="618" y="291" font-size="12" fill="#64748b">one sample = one number</text>
+
+  <!-- (b) quantization -->
+  <rect x="40" y="338" width="780" height="234" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <circle cx="69" cy="364" r="11" fill="#0f172a"/>
+  <text x="69" y="369" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">b</text>
+  <text x="88" y="369" font-size="15" font-weight="700" fill="#0f172a">Quantization</text>
+  <text x="560" y="369" font-size="12" fill="#64748b" text-anchor="end">zoom on a quarter cycle, drawn with only 5 levels</text>
+  <line x1="150" y1="506" x2="540" y2="506" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="140" y="510" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">0.00</text>
+  <line x1="150" y1="478" x2="540" y2="478" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="140" y="482" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">0.25</text>
+  <line x1="150" y1="450" x2="540" y2="450" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="140" y="454" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">0.50</text>
+  <line x1="150" y1="422" x2="540" y2="422" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="140" y="426" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">0.75</text>
+  <line x1="150" y1="394" x2="540" y2="394" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="140" y="398" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#64748b" text-anchor="end">1.00</text>
+  <path d="M190,506 L195.3,503.1 L200.7,500.1 L206,497.2 L211.3,494.3 L216.7,491.4 L222,488.5 L227.3,485.6 L232.7,482.7 L238,479.9 L243.3,477 L248.7,474.2 L254,471.4 L259.3,468.6 L264.7,465.9 L270,463.1 L275.3,460.4 L280.7,457.8 L286,455.2 L291.3,452.6 L296.7,450 L302,447.5 L307.3,445 L312.7,442.6 L318,440.2 L323.3,437.8 L328.7,435.5 L334,433.3 L339.3,431.1 L344.7,428.9 L350,426.8 L355.3,424.8 L360.7,422.8 L366,420.8 L371.3,419 L376.7,417.1 L382,415.4 L387.3,413.7 L392.7,412.1 L398,410.5 L403.3,409 L408.7,407.6 L414,406.2 L419.3,404.9 L424.7,403.7 L430,402.5 L435.3,401.4 L440.7,400.4 L446,399.5 L451.3,398.6 L456.7,397.8 L462,397.1 L467.3,396.4 L472.7,395.9 L478,395.4 L483.3,395 L488.7,394.6 L494,394.3 L499.3,394.2 L504.7,394 L510,394" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="190" cy="506" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="190" y="532" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8" text-anchor="middle">0.00</text>
+  <text x="190" y="552" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">0.00</text>
+  <line x1="270" y1="463.1" x2="270" y2="456" stroke="#f43f5e" stroke-width="1.6" marker-end="url(#snap)"/>
+  <circle cx="270" cy="463.1" r="4" fill="#ffffff" stroke="#3b82f6" stroke-width="1.6"/>
+  <circle cx="270" cy="450" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="270" y="532" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8" text-anchor="middle">0.38</text>
+  <text x="270" y="552" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">0.50</text>
+  <line x1="350" y1="426.8" x2="350" y2="428" stroke="#f43f5e" stroke-width="1.6"/>
+  <circle cx="350" cy="426.8" r="4" fill="#ffffff" stroke="#3b82f6" stroke-width="1.6"/>
+  <circle cx="350" cy="422" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="350" y="532" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8" text-anchor="middle">0.71</text>
+  <text x="350" y="552" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">0.75</text>
+  <line x1="430" y1="402.5" x2="430" y2="400" stroke="#f43f5e" stroke-width="1.6"/>
+  <circle cx="430" cy="402.5" r="4" fill="#ffffff" stroke="#3b82f6" stroke-width="1.6"/>
+  <circle cx="430" cy="394" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="430" y="532" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8" text-anchor="middle">0.92</text>
+  <text x="430" y="552" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">1.00</text>
+  <circle cx="510" cy="394" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="510" y="532" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8" text-anchor="middle">1.00</text>
+  <text x="510" y="552" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#be123c" text-anchor="middle">1.00</text>
+  <text x="140" y="532" font-size="12" fill="#1d4ed8" text-anchor="end">measured</text>
+  <text x="140" y="552" font-size="12" font-weight="700" fill="#be123c" text-anchor="end">stored</text>
+  <rect x="596" y="388" width="206" height="76" rx="10" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="612" y="414" font-size="14" font-weight="700" fill="#b45309">16 bits → 65 536 levels</text>
+  <text x="612" y="434" font-size="12" fill="#b45309">so fine that the rounding</text>
+  <text x="612" y="450" font-size="12" fill="#b45309">error is inaudible</text>
+  <rect x="596" y="476" width="206" height="76" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="612" y="502" font-size="14" font-weight="700" fill="#1d4ed8">in Swift: Float in [−1, 1]</text>
+  <text x="612" y="524" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#1d4ed8">Float(int16) / 32768</text>
+  <text x="612" y="541" font-size="12" fill="#1d4ed8">one division per sample</text>
+
+  <!-- (c) the .wav file -->
+  <rect x="40" y="588" width="780" height="162" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <circle cx="69" cy="614" r="11" fill="#0f172a"/>
+  <text x="69" y="619" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">c</text>
+  <text x="88" y="619" font-size="15" font-weight="700" fill="#0f172a">The .wav file</text>
+  <text x="802" y="619" font-size="12" fill="#64748b" text-anchor="end">bytes on disk, first byte on the left</text>
+  <rect x="58" y="634" width="134" height="62" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="72" y="660" font-size="14" font-weight="700" fill="#334155">RIFF header</text>
+  <text x="72" y="680" font-size="12" fill="#334155">12 bytes</text>
+  <rect x="198" y="634" width="170" height="62" rx="8" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="212" y="654" font-size="14" font-weight="700" fill="#4338ca">fmt  chunk</text>
+  <text x="212" y="672" font-size="12" fill="#4338ca">format, channels,</text>
+  <text x="212" y="688" font-size="12" fill="#4338ca">sample rate, bits</text>
+  <rect x="374" y="634" width="428" height="62" rx="8" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="388" y="654" font-size="14" font-weight="700" fill="#15803d">data chunk</text>
+  <text x="388" y="672" font-size="12" fill="#15803d">the samples, 2 bytes each,</text>
+  <text x="388" y="688" font-size="12" fill="#15803d">little-endian</text>
+  <rect x="578" y="647" width="48" height="24" rx="4" fill="#ffffff" stroke="#22c55e"/><line x1="602" y1="647" x2="602" y2="671" stroke="#bbf7d0"/>
+  <text x="590" y="664" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">00</text><text x="614" y="664" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">00</text>
+  <rect x="632" y="647" width="48" height="24" rx="4" fill="#ffffff" stroke="#22c55e"/><line x1="656" y1="647" x2="656" y2="671" stroke="#bbf7d0"/>
+  <text x="644" y="664" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">FB</text><text x="668" y="664" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">30</text>
+  <rect x="686" y="647" width="48" height="24" rx="4" fill="#ffffff" stroke="#22c55e"/><line x1="710" y1="647" x2="710" y2="671" stroke="#bbf7d0"/>
+  <text x="698" y="664" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">82</text><text x="722" y="664" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">5A</text>
+  <rect x="740" y="647" width="48" height="24" rx="4" fill="#ffffff" stroke="#22c55e"/><line x1="764" y1="647" x2="764" y2="671" stroke="#bbf7d0"/>
+  <text x="752" y="664" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">41</text><text x="776" y="664" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="middle">76</text>
+  <text x="683" y="688" font-size="12" fill="#15803d" text-anchor="middle">each pair = one sample</text>
+  <rect x="58" y="708" width="744" height="30" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="430" y="728" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="middle">readWAV(url) → Audio(samples: [Float], sampleRate: 8000)</text>
+</svg>

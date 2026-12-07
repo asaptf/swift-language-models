@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 850" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>From a waveform to a log-mel spectrogram</title>
+  <desc>A six-stage pipeline: the waveform is cut into overlapping frames, each frame is multiplied by a Hann window, turned into a power spectrum by a DFT, pooled by 40 mel triangles and passed through a logarithm.</desc>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="snap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f43f5e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="850" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#0f172a">From a waveform to a log-mel spectrogram</text>
+  <text x="40" y="68" font-size="13" fill="#64748b">Every arrow is a few lines of Swift in Spectrum.swift and Mel.swift.</text>
+  <text x="820" y="68" font-size="12" font-weight="700" fill="#64748b" text-anchor="end">SHAPE</text>
+
+  <!-- 1. Waveform -->
+  <rect x="40" y="86" width="600" height="84" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <circle cx="66" cy="111" r="11" fill="#3b82f6"/>
+  <text x="66" y="115.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="86" y="116" font-size="15" font-weight="700" fill="#1d4ed8">Waveform</text>
+  <text x="58" y="138" font-size="12.5" fill="#1d4ed8">6144 samples, 0.77 s</text>
+  <text x="820" y="123" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[L]</text>
+  <text x="820" y="141" font-size="12" fill="#64748b" text-anchor="end">L = 6144</text>
+  <line x1="400" y1="128" x2="620" y2="128" stroke="#93c5fd"/>
+  <path d="M400,127.2 L401,126.5 L402,127.2 L403,127.4 L404,126.3 L405,126.1 L406,128 L407,130.6 L408,130.8 L409,129.1 L410,128.3 L411,129.2 L412,128.9 L413,126 L414,123.3 L415,124.3 L416,127.8 L417,129.4 L418,128.4 L419,128.9 L420,132.4 L421,134.5 L422,130.9 L423,124.8 L424,122.9 L425,125.3 L426,125.8 L427,122.4 L428,122 L429,129.1 L430,137.3 L431,137.4 L432,131.4 L433,128.9 L434,131.7 L435,130.2 L436,120.2 L437,112.2 L438,116.9 L439,128.6 L440,133 L441,129.6 L442,131.3 L443,141.7 L444,146.2 L445,134.3 L446,117.7 L447,114.1 L448,121.3 L449,122.1 L450,114.1 L451,114.8 L452,132.7 L453,150.2 L454,148.1 L455,134.1 L456,129.5 L457,134.9 L458,130.7 L459,111.6 L460,99.1 L461,110.3 L462,130.8 L463,136.8 L464,130.9 L465,134.2 L466,149.2 L467,153.1 L468,134.3 L469,112.3 L470,109.9 L471,119.9 L472,120.6 L473,111.8 L474,114.7 L475,135.5 L476,152.4 L477,147.7 L478,132.9 L479,129 L480,133.9 L481,129 L482,112.4 L483,104.2 L484,115.4 L485,131.5 L486,135 L487,130.3 L488,133.1 L489,142.8 L490,143.6 L491,130.3 L492,117.4 L493,117.3 L494,123.6 L495,123.8 L496,119.4 L497,122 L498,133 L499,140.5 L500,137 L501,129.8 L502,128.3 L503,130.4 L504,127.8 L505,120.7 L506,118 L507,123.4 L508,130 L509,131 L510,129.1 L511,130.4 L512,134.3 L513,134.1 L514,128.3 L515,123 L516,123.3 L517,126.1 L518,125.9 L519,123.8 L520,125.3 L521,131.4 L522,135.6 L523,133.4 L524,128.8 L525,128.1 L526,129.7 L527,127.3 L528,120.8 L529,118.2 L530,123.8 L531,131 L532,132 L533,129.6 L534,131.9 L535,138.1 L536,137.6 L537,127.3 L538,117.9 L539,118.8 L540,124.3 L541,123.5 L542,118.9 L543,123.2 L544,137.3 L545,145.9 L546,139.7 L547,129.1 L548,127.9 L549,131.3 L550,125.1 L551,111.1 L552,107.5 L553,120.9 L554,135.2 L555,136 L556,131.2 L557,135.9 L558,145.7 L559,142.7 L560,124.9 L561,111.6 L562,114.8 L563,123.2 L564,122 L565,117 L566,123.7 L567,140.1 L568,147.7 L569,139.1 L570,128.2 L571,127.6 L572,130.5 L573,124.5 L574,113.7 L575,112.8 L576,124 L577,133.8 L578,133.4 L579,130.2 L580,133.1 L581,138.1 L582,135.2 L583,125.4 L584,119.5 L585,122 L586,126 L587,125.4 L588,123.7 L589,126.9 L590,133.1 L591,135.1 L592,131.5 L593,127.8 L594,127.8 L595,128.6 L596,126.6 L597,123.6 L598,123.8 L599,127.2 L600,129.8 L601,129.5 L602,128.6 L603,129.4 L604,130.6 L605,129.6 L606,127.1 L607,125.7 L608,126.5 L609,127.5 L610,127.3 L611,126.9 L612,127.9 L613,129.6 L614,130.1 L615,128.9 L616,127.9 L617,127.9 L618,128.1 L619,127.4 L620,126.3" fill="none" stroke="#1d4ed8" stroke-width="1.3" stroke-linejoin="round"/>
+  <line x1="340" y1="170" x2="340" y2="192" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 2. Overlapping frames -->
+  <rect x="40" y="194" width="600" height="104" rx="10" fill="#eef2ff" stroke="#6366f1"/>
+  <circle cx="66" cy="219" r="11" fill="#6366f1"/>
+  <text x="66" y="223.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="86" y="224" font-size="15" font-weight="700" fill="#4338ca">Overlapping frames</text>
+  <text x="58" y="246" font-size="12.5" fill="#4338ca">n = 256 samples (32 ms),</text>
+  <text x="58" y="264" font-size="12.5" fill="#4338ca">a new frame every hop = 64 (8 ms)</text>
+  <text x="820" y="241" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[F, 256]</text>
+  <text x="820" y="259" font-size="12" fill="#64748b" text-anchor="end">F = 93 for 6144 samples</text>
+  <path d="M400,271.5 L401,271 L402,271.5 L403,271.6 L404,270.9 L405,270.8 L406,272 L407,273.6 L408,273.8 L409,272.7 L410,272.2 L411,272.7 L412,272.6 L413,270.7 L414,268.9 L415,269.6 L416,271.9 L417,272.9 L418,272.3 L419,272.6 L420,274.8 L421,276.2 L422,273.8 L423,269.9 L424,268.7 L425,270.3 L426,270.6 L427,268.4 L428,268.1 L429,272.7 L430,278 L431,278.1 L432,274.2 L433,272.6 L434,274.4 L435,273.4 L436,267 L437,261.8 L438,264.9 L439,272.4 L440,275.2 L441,273 L442,274.1 L443,280.8 L444,283.7 L445,276.1 L446,265.4 L447,263.1 L448,267.7 L449,268.2 L450,263 L451,263.5 L452,275 L453,286.3 L454,284.9 L455,275.9 L456,273 L457,276.5 L458,273.8 L459,261.4 L460,253.4 L461,260.6 L462,273.8 L463,277.7 L464,273.8 L465,276 L466,285.6 L467,288.2 L468,276 L469,261.9 L470,260.3 L471,266.8 L472,267.2 L473,261.6 L474,263.5 L475,276.8 L476,287.7 L477,284.6 L478,275.1 L479,272.7 L480,275.8 L481,272.6 L482,262 L483,256.7 L484,263.9 L485,274.3 L486,276.5 L487,273.5 L488,275.3 L489,281.5 L490,282 L491,273.5 L492,265.2 L493,265.1 L494,269.2 L495,269.3 L496,266.5 L497,268.1 L498,275.2 L499,280 L500,277.8 L501,273.1 L502,272.2 L503,273.5 L504,271.9 L505,267.3 L506,265.6 L507,269 L508,273.3 L509,273.9 L510,272.7 L511,273.5 L512,276 L513,275.9 L514,272.2 L515,268.8 L516,269 L517,270.8 L518,270.7 L519,269.3 L520,270.3 L521,274.2 L522,276.9 L523,275.5 L524,272.5 L525,272.1 L526,273.1 L527,271.5 L528,267.4 L529,265.7 L530,269.3 L531,273.9 L532,274.6 L533,273 L534,274.5 L535,278.5 L536,278.2 L537,271.6 L538,265.5 L539,266.1 L540,269.6 L541,269.1 L542,266.2 L543,268.9 L544,277.9 L545,283.5 L546,279.5 L547,272.7 L548,271.9 L549,274.1 L550,270.1 L551,261.2 L552,258.8 L553,267.4 L554,276.6 L555,277.2 L556,274.1 L557,277.1 L558,283.4 L559,281.5 L560,270 L561,261.4 L562,263.5 L563,268.9 L564,268.1 L565,264.9 L566,269.2 L567,279.8 L568,284.7 L569,279.2 L570,272.2 L571,271.8 L572,273.6 L573,269.7 L574,262.8 L575,262.2 L576,269.4 L577,275.7 L578,275.5 L579,273.4 L580,275.3 L581,278.5 L582,276.6 L583,270.3 L584,266.5 L585,268.1 L586,270.7 L587,270.3 L588,269.2 L589,271.3 L590,275.3 L591,276.6 L592,274.3 L593,271.9 L594,271.9 L595,272.4 L596,271.1 L597,269.2 L598,269.3 L599,271.5 L600,273.1 L601,272.9 L602,272.4 L603,272.9 L604,273.7 L605,273 L606,271.4 L607,270.5 L608,271 L609,271.7 L610,271.6 L611,271.3 L612,271.9 L613,273 L614,273.3 L615,272.6 L616,271.9 L617,271.9 L618,272.1 L619,271.6 L620,270.9" fill="none" stroke="#818cf8" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M408,216 L408,210 L520,210 L520,216" fill="none" stroke="#4338ca" stroke-width="2.2"/>
+  <path d="M436,225 L436,219 L548,219 L548,225" fill="none" stroke="#6366f1" stroke-width="1.6"/>
+  <path d="M464,234 L464,228 L576,228 L576,234" fill="none" stroke="#6366f1" stroke-width="1.6"/>
+  <path d="M492,243 L492,237 L604,237 L604,243" fill="none" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="408" y="210" width="112" height="76" fill="#6366f1" opacity="0.10"/>
+  <line x1="340" y1="298" x2="340" y2="320" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 3. × Hann window -->
+  <rect x="40" y="322" width="600" height="90" rx="10" fill="#eef2ff" stroke="#6366f1"/>
+  <circle cx="66" cy="347" r="11" fill="#6366f1"/>
+  <text x="66" y="351.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="86" y="352" font-size="15" font-weight="700" fill="#4338ca">× Hann window</text>
+  <text x="58" y="374" font-size="12.5" fill="#4338ca">smooth edges, less leakage</text>
+  <text x="820" y="371" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[F, 256]</text>
+  <path d="M430,396 L432,395.9 L434,395.7 L436,395.2 L438,394.6 L440,393.9 L442,392.9 L444,391.9 L446,390.7 L448,389.3 L450,387.8 L452,386.2 L454,384.5 L456,382.6 L458,380.7 L460,378.7 L462,376.7 L464,374.5 L466,372.4 L468,370.2 L470,368 L472,365.8 L474,363.6 L476,361.5 L478,359.3 L480,357.3 L482,355.3 L484,353.4 L486,351.5 L488,349.8 L490,348.2 L492,346.7 L494,345.3 L496,344.1 L498,343.1 L500,342.1 L502,341.4 L504,340.8 L506,340.3 L508,340.1 L510,340 L512,340.1 L514,340.3 L516,340.8 L518,341.4 L520,342.1 L522,343.1 L524,344.1 L526,345.3 L528,346.7 L530,348.2 L532,349.8 L534,351.5 L536,353.4 L538,355.3 L540,357.3 L542,359.3 L544,361.5 L546,363.6 L548,365.8 L550,368 L552,370.2 L554,372.4 L556,374.5 L558,376.7 L560,378.7 L562,380.7 L564,382.6 L566,384.5 L568,386.2 L570,387.8 L572,389.3 L574,390.7 L576,391.9 L578,392.9 L580,393.9 L582,394.6 L584,395.2 L586,395.7 L588,395.9 L590,396 L590,396 L430,396 Z" fill="#c7d2fe" stroke="none"/>
+  <path d="M430,368 L431,368 L432,368 L433,367.9 L434,367.8 L435,367.8 L436,367.8 L437,367.9 L438,368.1 L439,368.5 L440,368.8 L441,369.1 L442,369.3 L443,369.2 L444,368.7 L445,368 L446,367 L447,366 L448,365.1 L449,364.7 L450,364.9 L451,365.7 L452,367.2 L453,369.1 L454,371.1 L455,372.9 L456,374 L457,374 L458,372.9 L459,370.7 L460,367.7 L461,364.4 L462,361.4 L463,359.2 L464,358.5 L465,359.5 L466,362.2 L467,366.2 L468,370.9 L469,375.5 L470,379.1 L471,381 L472,380.6 L473,377.9 L474,373.2 L475,367.2 L476,361 L477,355.6 L478,352.2 L479,351.4 L480,353.5 L481,358.4 L482,365.3 L483,372.9 L484,380.1 L485,385.4 L486,387.8 L487,386.8 L488,382.4 L489,375.2 L490,366.6 L491,357.8 L492,350.7 L493,346.3 L494,345.7 L495,349.1 L496,355.8 L497,364.9 L498,374.7 L499,383.5 L500,389.7 L501,392.2 L502,390.5 L503,384.8 L504,376.1 L505,365.9 L506,356 L507,348.1 L508,343.7 L509,343.5 L510,347.6 L511,355.2 L512,365.1 L513,375.4 L514,384.4 L515,390.5 L516,392.7 L517,390.5 L518,384.4 L519,375.6 L520,365.6 L521,356.1 L522,348.9 L523,345.1 L524,345.4 L525,349.5 L526,356.8 L527,365.8 L528,374.9 L529,382.6 L530,387.6 L531,389 L532,386.8 L533,381.4 L534,373.9 L535,365.7 L536,358.3 L537,352.8 L538,350.2 L539,350.7 L540,354.2 L541,359.9 L542,366.6 L543,373.2 L544,378.6 L545,381.8 L546,382.5 L547,380.6 L548,376.7 L549,371.7 L550,366.3 L551,361.7 L552,358.5 L553,357.1 L554,357.8 L555,360.1 L556,363.5 L557,367.4 L558,371 L559,373.7 L560,375.2 L561,375.3 L562,374.1 L563,372.1 L564,369.6 L565,367.2 L566,365.2 L567,364 L568,363.7 L569,364.1 L570,365.2 L571,366.5 L572,367.8 L573,369 L574,369.7 L575,370 L576,369.8 L577,369.4 L578,368.8 L579,368.3 L580,367.8 L581,367.6 L582,367.5 L583,367.5 L584,367.7 L585,367.8 L586,367.9 L587,368 L588,368 L589,368 L590,368" fill="none" stroke="#4338ca" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M430,396 L432,395.9 L434,395.7 L436,395.2 L438,394.6 L440,393.9 L442,392.9 L444,391.9 L446,390.7 L448,389.3 L450,387.8 L452,386.2 L454,384.5 L456,382.6 L458,380.7 L460,378.7 L462,376.7 L464,374.5 L466,372.4 L468,370.2 L470,368 L472,365.8 L474,363.6 L476,361.5 L478,359.3 L480,357.3 L482,355.3 L484,353.4 L486,351.5 L488,349.8 L490,348.2 L492,346.7 L494,345.3 L496,344.1 L498,343.1 L500,342.1 L502,341.4 L504,340.8 L506,340.3 L508,340.1 L510,340 L512,340.1 L514,340.3 L516,340.8 L518,341.4 L520,342.1 L522,343.1 L524,344.1 L526,345.3 L528,346.7 L530,348.2 L532,349.8 L534,351.5 L536,353.4 L538,355.3 L540,357.3 L542,359.3 L544,361.5 L546,363.6 L548,365.8 L550,368 L552,370.2 L554,372.4 L556,374.5 L558,376.7 L560,378.7 L562,380.7 L564,382.6 L566,384.5 L568,386.2 L570,387.8 L572,389.3 L574,390.7 L576,391.9 L578,392.9 L580,393.9 L582,394.6 L584,395.2 L586,395.7 L588,395.9 L590,396" fill="none" stroke="#6366f1" stroke-width="2"/>
+  <line x1="410" y1="396" x2="610" y2="396" stroke="#6366f1" stroke-width="1"/>
+  <line x1="340" y1="412" x2="340" y2="434" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 4. DFT = two matrix products -->
+  <rect x="40" y="436" width="600" height="100" rx="10" fill="#fef3c7" stroke="#f59e0b"/>
+  <circle cx="66" cy="461" r="11" fill="#f59e0b"/>
+  <text x="66" y="465.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="86" y="466" font-size="15" font-weight="700" fill="#b45309">DFT = two matrix products</text>
+  <text x="58" y="488" font-size="12.5" font-family="ui-monospace, Menlo, monospace" fill="#b45309" xml:space="preserve">re = x·C   im = x·S   power = re² + im²</text>
+  <text x="58" y="508" font-size="12.5" fill="#b45309">bin k = k × 31.25 Hz</text>
+  <text x="820" y="481" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[F, 129]</text>
+  <text x="820" y="499" font-size="12" fill="#64748b" text-anchor="end">129 = 256/2 + 1</text>
+  <rect x="432.0" y="515" width="5" height="3" fill="#f59e0b"/>
+  <rect x="439.5" y="512" width="5" height="6" fill="#f59e0b"/>
+  <rect x="447.0" y="504" width="5" height="14" fill="#f59e0b"/>
+  <rect x="454.5" y="478" width="5" height="40" fill="#f59e0b"/>
+  <rect x="462.0" y="460" width="5" height="58" fill="#f59e0b"/>
+  <rect x="469.5" y="488" width="5" height="30" fill="#f59e0b"/>
+  <rect x="477.0" y="508" width="5" height="10" fill="#f59e0b"/>
+  <rect x="484.5" y="512" width="5" height="6" fill="#f59e0b"/>
+  <rect x="492.0" y="509" width="5" height="9" fill="#f59e0b"/>
+  <rect x="499.5" y="496" width="5" height="22" fill="#f59e0b"/>
+  <rect x="507.0" y="484" width="5" height="34" fill="#f59e0b"/>
+  <rect x="514.5" y="502" width="5" height="16" fill="#f59e0b"/>
+  <rect x="522.0" y="511" width="5" height="7" fill="#f59e0b"/>
+  <rect x="529.5" y="514" width="5" height="4" fill="#f59e0b"/>
+  <rect x="537.0" y="513" width="5" height="5" fill="#f59e0b"/>
+  <rect x="544.5" y="508" width="5" height="10" fill="#f59e0b"/>
+  <rect x="552.0" y="504" width="5" height="14" fill="#f59e0b"/>
+  <rect x="559.5" y="511" width="5" height="7" fill="#f59e0b"/>
+  <rect x="567.0" y="514" width="5" height="4" fill="#f59e0b"/>
+  <rect x="574.5" y="515" width="5" height="3" fill="#f59e0b"/>
+  <rect x="582.0" y="516" width="5" height="2" fill="#f59e0b"/>
+  <rect x="589.5" y="515" width="5" height="3" fill="#f59e0b"/>
+  <rect x="597.0" y="516" width="5" height="2" fill="#f59e0b"/>
+  <rect x="604.5" y="516" width="5" height="2" fill="#f59e0b"/>
+  <line x1="426" y1="518" x2="616.0" y2="518" stroke="#b45309" stroke-width="1"/>
+  <line x1="340" y1="536" x2="340" y2="558" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 5. Mel filterbank -->
+  <rect x="40" y="560" width="600" height="112" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <circle cx="66" cy="585" r="11" fill="#22c55e"/>
+  <text x="66" y="589.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+  <text x="86" y="590" font-size="15" font-weight="700" fill="#15803d">Mel filterbank</text>
+  <text x="58" y="612" font-size="12.5" fill="#15803d">40 triangles, evenly spaced in mel</text>
+  <text x="58" y="630" font-size="12.5" fill="#15803d">(9 drawn here)</text>
+  <text x="820" y="620" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[F, 40]</text>
+  <path d="M408,638 L415.5,588 L424.5,638 Z" fill="#22c55e" fill-opacity="0.18" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M415.5,638 L424.5,588 L435.5,638 Z" fill="#22c55e" fill-opacity="0.18" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M424.5,638 L435.5,588 L448.8,638 Z" fill="#22c55e" fill-opacity="0.18" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M435.5,638 L448.8,588 L464.8,638 Z" fill="#22c55e" fill-opacity="0.18" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M448.8,638 L464.8,588 L484.2,638 Z" fill="#22c55e" fill-opacity="0.18" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M464.8,638 L484.2,588 L507.7,638 Z" fill="#22c55e" fill-opacity="0.18" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M484.2,638 L507.7,588 L536.1,638 Z" fill="#22c55e" fill-opacity="0.18" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M507.7,638 L536.1,588 L570.4,638 Z" fill="#22c55e" fill-opacity="0.18" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M536.1,638 L570.4,588 L612,638 Z" fill="#22c55e" fill-opacity="0.18" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round"/>
+  <line x1="402" y1="638" x2="618" y2="638" stroke="#15803d" stroke-width="1"/>
+  <text x="402" y="656" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#15803d">0 Hz</text>
+  <text x="618" y="656" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#15803d" text-anchor="end">4000 Hz</text>
+  <line x1="340" y1="672" x2="340" y2="694" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 6. log(power + 0.01) -->
+  <rect x="40" y="696" width="600" height="124" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <circle cx="66" cy="721" r="11" fill="#22c55e"/>
+  <text x="66" y="725.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+  <text x="86" y="726" font-size="15" font-weight="700" fill="#15803d">log(power + 0.01)</text>
+  <text x="58" y="748" font-size="12.5" fill="#15803d">silence → log 0.01 = −4.6</text>
+  <text x="58" y="766" font-size="12.5" fill="#15803d">loud and quiet now fit one scale</text>
+  <text x="820" y="753" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#334155" text-anchor="end">[F, 40]</text>
+  <text x="820" y="771" font-size="12" fill="#64748b" text-anchor="end">frames × mel bands</text>
+  <rect x="426" y="710" width="16" height="12" fill="#000004"/>
+  <rect x="442" y="710" width="16" height="12" fill="#000004"/>
+  <rect x="458" y="710" width="16" height="12" fill="#000004"/>
+  <rect x="474" y="710" width="16" height="12" fill="#51127c"/>
+  <rect x="490" y="710" width="16" height="12" fill="#51127c"/>
+  <rect x="506" y="710" width="16" height="12" fill="#b73779"/>
+  <rect x="522" y="710" width="16" height="12" fill="#b73779"/>
+  <rect x="538" y="710" width="16" height="12" fill="#51127c"/>
+  <rect x="554" y="710" width="16" height="12" fill="#000004"/>
+  <rect x="570" y="710" width="16" height="12" fill="#000004"/>
+  <rect x="586" y="710" width="16" height="12" fill="#000004"/>
+  <rect x="602" y="710" width="16" height="12" fill="#000004"/>
+  <rect x="426" y="722" width="16" height="12" fill="#000004"/>
+  <rect x="442" y="722" width="16" height="12" fill="#000004"/>
+  <rect x="458" y="722" width="16" height="12" fill="#51127c"/>
+  <rect x="474" y="722" width="16" height="12" fill="#b73779"/>
+  <rect x="490" y="722" width="16" height="12" fill="#fc8961"/>
+  <rect x="506" y="722" width="16" height="12" fill="#fc8961"/>
+  <rect x="522" y="722" width="16" height="12" fill="#fc8961"/>
+  <rect x="538" y="722" width="16" height="12" fill="#b73779"/>
+  <rect x="554" y="722" width="16" height="12" fill="#51127c"/>
+  <rect x="570" y="722" width="16" height="12" fill="#51127c"/>
+  <rect x="586" y="722" width="16" height="12" fill="#000004"/>
+  <rect x="602" y="722" width="16" height="12" fill="#000004"/>
+  <rect x="426" y="734" width="16" height="12" fill="#000004"/>
+  <rect x="442" y="734" width="16" height="12" fill="#51127c"/>
+  <rect x="458" y="734" width="16" height="12" fill="#b73779"/>
+  <rect x="474" y="734" width="16" height="12" fill="#fc8961"/>
+  <rect x="490" y="734" width="16" height="12" fill="#fcfdbf"/>
+  <rect x="506" y="734" width="16" height="12" fill="#fcfdbf"/>
+  <rect x="522" y="734" width="16" height="12" fill="#fcfdbf"/>
+  <rect x="538" y="734" width="16" height="12" fill="#fc8961"/>
+  <rect x="554" y="734" width="16" height="12" fill="#b73779"/>
+  <rect x="570" y="734" width="16" height="12" fill="#51127c"/>
+  <rect x="586" y="734" width="16" height="12" fill="#51127c"/>
+  <rect x="602" y="734" width="16" height="12" fill="#000004"/>
+  <rect x="426" y="746" width="16" height="12" fill="#000004"/>
+  <rect x="442" y="746" width="16" height="12" fill="#51127c"/>
+  <rect x="458" y="746" width="16" height="12" fill="#fc8961"/>
+  <rect x="474" y="746" width="16" height="12" fill="#fcfdbf"/>
+  <rect x="490" y="746" width="16" height="12" fill="#fcfdbf"/>
+  <rect x="506" y="746" width="16" height="12" fill="#fc8961"/>
+  <rect x="522" y="746" width="16" height="12" fill="#fc8961"/>
+  <rect x="538" y="746" width="16" height="12" fill="#fcfdbf"/>
+  <rect x="554" y="746" width="16" height="12" fill="#fcfdbf"/>
+  <rect x="570" y="746" width="16" height="12" fill="#b73779"/>
+  <rect x="586" y="746" width="16" height="12" fill="#51127c"/>
+  <rect x="602" y="746" width="16" height="12" fill="#000004"/>
+  <rect x="426" y="758" width="16" height="12" fill="#000004"/>
+  <rect x="442" y="758" width="16" height="12" fill="#000004"/>
+  <rect x="458" y="758" width="16" height="12" fill="#b73779"/>
+  <rect x="474" y="758" width="16" height="12" fill="#fc8961"/>
+  <rect x="490" y="758" width="16" height="12" fill="#fcfdbf"/>
+  <rect x="506" y="758" width="16" height="12" fill="#fcfdbf"/>
+  <rect x="522" y="758" width="16" height="12" fill="#fcfdbf"/>
+  <rect x="538" y="758" width="16" height="12" fill="#fcfdbf"/>
+  <rect x="554" y="758" width="16" height="12" fill="#fc8961"/>
+  <rect x="570" y="758" width="16" height="12" fill="#51127c"/>
+  <rect x="586" y="758" width="16" height="12" fill="#000004"/>
+  <rect x="602" y="758" width="16" height="12" fill="#000004"/>
+  <rect x="426" y="770" width="16" height="12" fill="#000004"/>
+  <rect x="442" y="770" width="16" height="12" fill="#000004"/>
+  <rect x="458" y="770" width="16" height="12" fill="#51127c"/>
+  <rect x="474" y="770" width="16" height="12" fill="#b73779"/>
+  <rect x="490" y="770" width="16" height="12" fill="#fc8961"/>
+  <rect x="506" y="770" width="16" height="12" fill="#fc8961"/>
+  <rect x="522" y="770" width="16" height="12" fill="#b73779"/>
+  <rect x="538" y="770" width="16" height="12" fill="#b73779"/>
+  <rect x="554" y="770" width="16" height="12" fill="#51127c"/>
+  <rect x="570" y="770" width="16" height="12" fill="#000004"/>
+  <rect x="586" y="770" width="16" height="12" fill="#000004"/>
+  <rect x="602" y="770" width="16" height="12" fill="#000004"/>
+  <rect x="426" y="710" width="192" height="72" fill="none" stroke="#0f172a" stroke-width="1"/>
+  <text x="522" y="800" font-size="12" fill="#15803d" text-anchor="middle">time →</text>
+  <text x="416" y="746" font-size="12" fill="#15803d" text-anchor="middle" transform="rotate(-90 416 746)">mel →</text>
+</svg>

@@ -7,7 +7,7 @@
 #
 #     1. verify you have a Swift toolchain (and tell you how to get one if not),
 #     2. report each part's platform readiness (Part 3 needs Apple Silicon),
-#     3. pre-build the pure-Swift parts (2 and 4) in release mode so your first
+#     3. pre-build the pure-Swift parts (2, 4 and 5) in release mode so your first
 #        `./run.sh` is instant, and
 #     4. only if you pass --gpt (Apple-Silicon Mac), hand off to
 #        mini-gpt/setup.sh, which installs MLX and compiles the Metal shaders
@@ -16,10 +16,11 @@
 #
 #  What it deliberately does NOT do: download swift-rag's language model. That
 #  is a 58–418 MB download triggered the first time you actually run Part 4
-#  (`./run.sh rag`), so a plain setup stays fast and offline-friendly.
+#  (`./run.sh rag`), so a plain setup stays fast and offline-friendly. The same
+#  goes for Part 5's spoken-digit dataset (~25 MB), fetched by voice/setup.sh.
 #
 #  Usage:
-#     ./setup.sh          # toolchain check + pre-build Parts 1, 2, 4 (fast)
+#     ./setup.sh          # toolchain check + pre-build Parts 1, 2, 4, 5 (fast)
 #     ./setup.sh --gpt    # also run the (slower) Part 3 MLX/Metal setup
 # =============================================================================
 set -uo pipefail   # no -e: we want to attempt every part and summarize at the end.
@@ -102,6 +103,12 @@ build_part "2 · neural-char" "neural-char"
 #    now; the model download happens later, on first `./run.sh rag`.
 # ---------------------------------------------------------------------------
 build_part "4 · swift-rag" "swift-rag"
+
+# ---------------------------------------------------------------------------
+# 4b. Part 5 — voice. Its signal-processing chapters are pure Swift. Pre-build
+#     it; the dataset download happens on first `./run.sh voice`.
+# ---------------------------------------------------------------------------
+build_part "5 · voice" "voice"
 
 # ---------------------------------------------------------------------------
 # 5. Part 3 — mini-gpt. Needs Apple Silicon + MLX + the Metal toolchain. Its own

@@ -3,7 +3,7 @@
 #  run.sh — one entry point for the whole "Swift language models from scratch"
 #           textbook.
 #
-#  This repository is a four-part course. Each part is a self-contained project
+#  This repository is a five-part course. Each part is a self-contained project
 #  that teaches the next step up the ladder of language modelling, from counting
 #  letters by hand to retrieval-augmented generation:
 #
@@ -11,9 +11,10 @@
 #     2. neural    — pure-Swift autograd + neural char-LM   (no dependencies)
 #     3. gpt        — a tiny GPT Transformer on MLX/Metal    (Apple Silicon)
 #     4. rag        — retrieval-augmented generation over a corpus
+#     5. voice      — sound as tokens: spectrograms, then a codec and a GPT
 #
 #  Each part already has its own way to run (see its README), but remembering
-#  four different commands is a chore. This dispatcher gives you ONE command:
+#  five different commands is a chore. This dispatcher gives you ONE command:
 #
 #       ./run.sh <part> [arguments...]
 #
@@ -26,7 +27,7 @@
 #       ./run.sh gpt --steps 1500            # train MiniGPT for 1500 steps
 #       ./run.sh rag ask "what is lava?"     # one-shot RAG question
 #
-#  Parts are addressable by number (1-4) or by any of their names, so
+#  Parts are addressable by number (1-5) or by any of their names, so
 #  `./run.sh 1` and `./run.sh ngram` are the same thing.
 # =============================================================================
 set -euo pipefail
@@ -44,12 +45,14 @@ Parts (pick by number or any name):
   2, neural, neural-char   Pure-Swift autograd char-LM  — neural-char/
   3, gpt, mini-gpt         MiniGPT Transformer (MLX)    — mini-gpt/
   4, rag, swift-rag        Retrieval-augmented gen.     — swift-rag/
+  5, voice                 Sound as tokens (DSP so far) — voice/
 
 Anything after <part> is passed straight through to that part. Examples:
   ./run.sh ngram mytext.txt
   ./run.sh neural mytext.txt
   ./run.sh gpt --temperature 0.7 --prompt "MENENIUS:"
   ./run.sh rag search "honey bees"
+  ./run.sh voice synth chirp
 
 Run a part with --help (where supported) to see its own flags.
 EOF
@@ -95,6 +98,11 @@ case "$part" in
         # Part 4 has its own run.sh that downloads the model + builds the index.
         cd "$ROOT/swift-rag"
         exec ./run.sh "$@"
+        ;;
+    5|voice)
+        # Part 5 has its own run.sh that builds and downloads the dataset.
+        cd "$ROOT/voice"
+        exec ./run.sh ${ARGS[@]+"${ARGS[@]}"}
         ;;
     ""|-h|--help|help)
         usage

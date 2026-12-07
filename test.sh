@@ -3,7 +3,7 @@
 #  test.sh — a quick "does every part of the textbook still work?" smoke test.
 #
 #  This is NOT a unit-test suite. It is a fast confidence check that each of the
-#  four parts still COMPILES (and, for the cheap ones, RUNS) after you have been
+#  five parts still COMPILES (and, for the cheap ones, RUNS) after you have been
 #  editing the code. It is the thing to run before you commit, or after pulling.
 #
 #  What it checks, part by part:
@@ -18,6 +18,9 @@
 #                   question must rank a bee chunk first, and a query with no
 #                   known words must return nothing. Retrieval needs no model,
 #                   so nothing is downloaded.
+#     5. voice    — compiles in release mode, then runs its selftest: WAV round
+#                   trip, a sine in the right DFT bin, mel filters that add up
+#                   to one, and so on. No dataset needed.
 #
 #  Nothing here downloads large files or trains anything, so it is safe to run
 #  often. It keeps going after a failure and prints a summary at the end, so one
@@ -95,6 +98,11 @@ run_check "4. rag (a bee question ranks a bee chunk first)" \
     output_matches '^  1\. honey_bees\.txt' rag_search "What do honey bees collect?"
 run_check "4. rag (unknown words retrieve nothing)" \
     output_matches 'no chunk shared any term' rag_search "xylophone quasar"
+
+# --- Part 5: voice — release build + DSP selftest (no dataset). ------------
+run_check "5. voice (build)" swift build --package-path "$ROOT/voice" -c release
+run_check "5. voice (DSP selftest)" \
+    output_matches '^all [0-9]+ checks passed' "$ROOT/voice/.build/release/Voice" selftest
 
 # --- Summary. ----------------------------------------------------------------
 echo

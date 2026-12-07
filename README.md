@@ -128,6 +128,7 @@ that part needs the first time:
 ./run.sh neural                        # Part 2 — train the autograd bigram + MLP
 ./run.sh gpt --steps 1500              # Part 3 — train MiniGPT (Apple Silicon)
 ./run.sh rag ask "what is lava?"       # Part 4 — retrieve + answer from the corpus
+./run.sh voice synth chirp             # Part 5 (in progress) — sound as numbers
 ```
 
 Anything after the part name is **passed straight through** to that part, so:
@@ -269,10 +270,11 @@ swift-model/
 ├── ngram.swift            ← Part 1: one self-contained, commented script
 ├── neural-char/           ← Part 2: autograd engine + neural bigram + MLP
 ├── mini-gpt/              ← Part 3: a char-level GPT Transformer (MLX/Metal)
-└── swift-rag/             ← Part 4: BM25 retrieval + local Llama-2 generation
+├── swift-rag/             ← Part 4: BM25 retrieval + local Llama-2 generation
+└── voice/                 ← Part 5 (in progress): sound as tokens — spectrograms so far
 ```
 
-Parts 2–4 are each a standalone SwiftPM package with its own `Sources/`,
+Parts 2–5 are each a standalone SwiftPM package with its own `Sources/`,
 `README.md`, and `docs/`. There is **no shared build state** — building or
 deleting one never touches another.
 

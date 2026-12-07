@@ -45,3 +45,8 @@ swift-rag/index.json
 *.safetensors
 *.ckpt
 *.pt
+
+# voice: the downloaded spoken-digit dataset (CC BY-SA 4.0, fetched by
+# voice/setup.sh) and everything the program writes (WAV, PNG, weights).
+voice/data/
+voice/out/

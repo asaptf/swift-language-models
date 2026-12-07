@@ -1,0 +1,190 @@
+// SPDX-License-Identifier: Apache-2.0
+//
+// =============================================================================
+//  main.swift — the `Voice` command-line program for Part 5.
+//
+//      Voice selftest                    check the DSP toolkit against maths
+//      Voice synth <sound|all>           make a test sound + its spectrogram
+//      Voice spectrogram <file.wav>      draw any recording's spectrogram
+//      Voice dataset                     look at the spoken-digit dataset
+//
+//  Everything here is glue: argument parsing and printing. The ideas live in
+//  Sources/VoiceDSP (start with WAV.swift, then Spectrum.swift and Mel.swift).
+// =============================================================================
+
+import Foundation
+import VoiceDSP
+
+// -----------------------------------------------------------------------------
+// Arguments: a command, positional words, and `--name value` options.
+// -----------------------------------------------------------------------------
+
+var positional = [String]()
+var options = [String: String]()
+do {
+    var args = Array(CommandLine.arguments.dropFirst())
+    while !args.isEmpty {
+        let a = args.removeFirst()
+        if a.hasPrefix("--") {
+            options[String(a.dropFirst(2))] = args.isEmpty ? "" : args.removeFirst()
+        } else {
+            positional.append(a)
+        }
+    }
+}
+let command = positional.first ?? "help"
+let outDir = URL(fileURLWithPath: options["out"] ?? "out", isDirectory: true)
+let dataDir = URL(fileURLWithPath: options["data"] ?? "data/fsdd/recordings", isDirectory: true)
+
+func fail(_ message: String) -> Never {
+    FileHandle.standardError.write(Data("error: \(message)\n".utf8))
+    exit(1)
+}
+
+func printHelp() {
+    print("""
+    Voice — Part 5: sound as tokens
+
+    usage: ./run.sh <command> [options]
+
+      selftest                   check the DSP toolkit against answers worked out on paper
+      synth <\(TestSound.allCases.map(\.rawValue).joined(separator: "|"))|all>
+                                 make a test sound, save it as WAV and draw its spectrogram
+      spectrogram <file.wav>     draw the spectrogram of any WAV file (first 10 s)
+      dataset                    statistics of the spoken-digit dataset
+
+    options:
+      --out <dir>                where WAV and PNG files go (default: out)
+      --data <dir>               the FSDD recordings folder (default: data/fsdd/recordings)
+
+    Read docs/TEXTBOOK.md alongside — chapters 1–3 use these commands.
+    """)
+}
+
+// -----------------------------------------------------------------------------
+// Drawing: two PNGs (linear and mel) plus a text preview in the terminal.
+// -----------------------------------------------------------------------------
+
+/// 60 dB of dynamic range, in natural-log units: 60 / 10 · ln 10 ≈ 13.8.
+let displayRange: Float = 13.8
+
+func show(_ audio: Audio, name: String) {
+    var audio = audio
+    if audio.duration > 10 {
+        print("(showing the first 10 s of \(String(format: "%.1f", audio.duration)) s)")
+        audio.samples = Array(audio.samples.prefix(audio.sampleRate * 10))
+    }
+    let (n, hop) = analysisSize(sampleRate: audio.sampleRate)
+    let linear = powerSpectrogram(audio, n: n, hop: hop).map { log($0 + logFloor) }
+    let mel = logMelSpectrogram(audio)
+
+    print("\(name): " + String(format: "%.2f s at %d Hz, peak %.2f", audio.duration, audio.sampleRate, audio.peak))
+    print("  frames of \(n) samples (\(1000 * n / audio.sampleRate) ms) every \(hop) samples → \(linear.frames) frames")
+    print("  linear spectrum: \(linear.bands) bins of \(String(format: "%.1f", Double(audio.sampleRate) / Double(n))) Hz;  mel: \(mel.bands) bands")
+    print()
+    print(spectrogramText(mel, range: displayRange))
+    print()
+
+    do {
+        try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
+        let cellWidth = max(1, 720 / linear.frames)
+        for (spec, suffix) in [(linear, ""), (mel, ".mel")] {
+            let image = spectrogramImage(spec, range: displayRange,
+                                         cellWidth: cellWidth, cellHeight: max(1, 280 / spec.bands))
+            let url = outDir.appendingPathComponent("\(name)\(suffix).png")
+            try image.pngData().write(to: url)
+            print("  wrote \(url.path)  (\(image.width)×\(image.height))")
+        }
+    } catch {
+        fail("could not write the pictures: \(error)")
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Commands.
+// -----------------------------------------------------------------------------
+
+switch command {
+
+case "selftest":
+    let checks = runSelfTest()
+    for c in checks { print("\(c.passed ? "✓" : "✗") \(c.name) — \(c.detail)") }
+    let failed = checks.filter { !$0.passed }.count
+    if failed > 0 { fail("\(failed) of \(checks.count) checks failed") }
+    print("all \(checks.count) checks passed")
+
+case "synth":
+    guard positional.count >= 2 else { fail("which sound? one of: \(TestSound.allCases.map(\.rawValue).joined(separator: ", ")), all") }
+    let kinds: [TestSound]
+    if positional[1] == "all" { kinds = TestSound.allCases }
+    else if let k = TestSound(rawValue: positional[1]) { kinds = [k] }
+    else { fail("unknown sound '\(positional[1])'") }
+    for kind in kinds {
+        let audio = synthesize(kind)
+        do {
+            try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
+            let url = outDir.appendingPathComponent("\(kind.rawValue).wav")
+            try writeWAV(audio, to: url)
+            print("── \(kind.rawValue): \(kind.summary)")
+            print("  wrote \(url.path)")
+        } catch {
+            fail("could not write the WAV: \(error)")
+        }
+        show(audio, name: kind.rawValue)
+        print()
+    }
+
+case "spectrogram":
+    guard positional.count >= 2 else { fail("usage: spectrogram <file.wav>") }
+    let url = URL(fileURLWithPath: positional[1])
+    do {
+        let audio = try readWAV(url)
+        show(audio, name: url.deletingPathExtension().lastPathComponent)
+    } catch {
+        fail("\(url.path): \(error)")
+    }
+
+case "dataset":
+    guard FileManager.default.fileExists(atPath: dataDir.path) else {
+        fail("no recordings at \(dataDir.path). Run ./setup.sh to download the dataset.")
+    }
+    let clips: [DigitClip]
+    do { clips = try listDigitClips(in: dataDir) } catch { fail("\(error)") }
+    guard !clips.isEmpty else { fail("no <digit>_<speaker>_<index>.wav files in \(dataDir.path)") }
+
+    var durations = [Double](), peaks = [Float](), rates = Set<Int>()
+    for clip in clips {
+        guard let audio = try? readWAV(clip.url) else { fail("cannot read \(clip.url.lastPathComponent)") }
+        durations.append(audio.duration)
+        peaks.append(audio.peak)
+        rates.insert(audio.sampleRate)
+    }
+    func percentile<T: Comparable>(_ xs: [T], _ p: Double) -> T {
+        let s = xs.sorted()
+        return s[min(s.count - 1, Int(p * Double(s.count)))]
+    }
+
+    let speakers = Dictionary(grouping: clips, by: \.speaker)
+    print("Free Spoken Digit Dataset — \(dataDir.path)")
+    print("  clips:       \(clips.count)  (train \(clips.filter { !$0.isTest }.count), test \(clips.filter(\.isTest).count) — indices 0–4 are test)")
+    print("  sample rate: \(rates.sorted().map { "\($0) Hz" }.joined(separator: ", "))")
+    print("  speakers:    " + speakers.keys.sorted().map { "\($0) (\(speakers[$0]!.count))" }.joined(separator: ", "))
+    print("  per digit:   " + (0...9).map { d in "\(d):\(clips.filter { $0.digit == d }.count)" }.joined(separator: " "))
+    print(String(format: "  duration:    shortest %.2f s, median %.2f s, 95%% under %.2f s, longest %.2f s",
+                 durations.min()!, percentile(durations, 0.5), percentile(durations, 0.95), durations.max()!))
+    let window = 6144.0 / 8000
+    let fits = durations.filter { $0 <= window }.count
+    print(String(format: "  fit in %.3f s (6144 samples, the clip length used from Chapter 4 on): %d of %d (%.0f%%)",
+                 window, fits, clips.count, 100 * Double(fits) / Double(clips.count)))
+    print(String(format: "  peak level:  median %.2f, quietest clip %.2f, loudest %.2f",
+                 percentile(peaks, 0.5), peaks.min()!, peaks.max()!))
+    print()
+    print("Try:  ./run.sh spectrogram \(clips.first { $0.digit == 7 && $0.isTest }?.url.path ?? clips[0].url.path)")
+
+case "help", "-h", "--help":
+    printHelp()
+
+default:
+    printHelp()
+    fail("unknown command '\(command)'")
+}
