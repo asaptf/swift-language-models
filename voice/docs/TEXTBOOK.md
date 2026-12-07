@@ -1415,6 +1415,12 @@ same four (149 130 210 132), and from frame 8 on, where the *s* of "seven" begin
 tokens start to change every frame. A clear "seven" like this one survives even a single
 book; the clips that need all four are the mumbled and the quiet ones.
 
+> 💡 Try `roundtrip` on `6_jackson_1.wav`, one of the judge's three mistakes from
+> Chapter 4. The judge hears the fitted original as 7 (90%), but every decoded version,
+> even the 1-book one, as 6 (98–100%). Whatever detail misled the judge, the codec did
+> not keep it. A reminder that the judge's number measures the judge as well as the
+> codec: a few of the 287 might be lucky, and a few of the 13 unlucky.
+
 The spectrograms show what the judge's single number hides. The fitted original:
 
 ![Spectrogram of "seven" by george, fitted to 0.768 s](images/seven.fitted.png)
