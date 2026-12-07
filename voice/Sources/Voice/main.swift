@@ -11,6 +11,8 @@
 //      Voice listen <file.wav>           ask the judge which digit it hears
 //      Voice codec                       train / evaluate the neural audio codec
 //      Voice roundtrip <file.wav>        sound → tokens → sound, with 1–4 books
+//      Voice gpt                         train / evaluate the GPT over codec tokens
+//      Voice speak <digits|all>          let the GPT say some digits
 //
 //  Everything here is glue: argument parsing and printing. The ideas live in
 //  Sources/VoiceDSP (start with WAV.swift, then Spectrum.swift and Mel.swift)
@@ -72,16 +74,20 @@ func printHelp() {
       listen <file.wav>          which digit does the judge hear in a recording?    (Mac)
       codec                      train the audio codec, or load it, and measure it   (Mac)
       roundtrip <file.wav>       a recording → tokens → sound again, with 1–4 books  (Mac)
+      gpt                        train the GPT over codec tokens, or load it, and grade it (Mac)
+      speak <digits|all>         the GPT says digits, e.g. speak 7 or speak 2024    (Mac)
 
     options:
       --out <dir>                where WAV, PNG and model files go (default: out)
       --data <dir>               the FSDD recordings folder (default: data/fsdd/recordings)
       --epochs <n>               judge training epochs (default: 25)
       --retrain                  train the judge / codec again even if its file exists
-      --steps <n>                codec training steps (default: 8000, about 21 minutes)
+      --steps <n>                codec: training steps (default 8000, ~21 min); gpt: at most (default 3000)
+      --count <n>                speak: clips per digit (default 1)
+      --temperature <t>          speak: below 1 bolder favourites, above 1 flatter (default 0.8)
 
     Read docs/TEXTBOOK.md alongside — chapters 1–3 use the first four commands,
-    chapter 4 the judge, chapters 5–7 the codec.
+    chapter 4 the judge, chapters 5–7 the codec, chapters 8–9 the GPT.
     """)
 }
 
@@ -146,7 +152,10 @@ case "selftest":
         let codec = codecPlumbingCheck()
         print("\(codec.passed ? "✓" : "✗") codec plumbing — \(codec.detail)")
         if !codec.passed { fail("the codec plumbing check failed") }
-        print("all \(checks.count + 3) checks passed")
+        let gpt = gptPlumbingCheck()
+        print("\(gpt.passed ? "✓" : "✗") token GPT plumbing — \(gpt.detail)")
+        if !gpt.passed { fail("the token GPT plumbing check failed") }
+        print("all \(checks.count + 4) checks passed")
         #else
         fail(neuralUnavailable)
         #endif
@@ -250,6 +259,23 @@ case "roundtrip":
     #if canImport(VoiceML)
     guard positional.count >= 2 else { fail("usage: roundtrip <file.wav>") }
     runRoundtrip(URL(fileURLWithPath: positional[1]), out: outDir)
+    #else
+    fail(neuralUnavailable)
+    #endif
+
+case "gpt":
+    #if canImport(VoiceML)
+    runGPT(data: dataDir, out: outDir, maxSteps: Int(options["steps"] ?? "") ?? 3000,
+           retrain: options["retrain"] != nil)
+    #else
+    fail(neuralUnavailable)
+    #endif
+
+case "speak":
+    #if canImport(VoiceML)
+    guard positional.count >= 2 else { fail("usage: speak <digits|all>, e.g. speak 7 or speak 2024") }
+    runSpeak(positional[1], out: outDir, count: Int(options["count"] ?? "") ?? 1,
+             temperature: Float(options["temperature"] ?? "") ?? 0.8)
     #else
     fail(neuralUnavailable)
     #endif

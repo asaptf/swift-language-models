@@ -2,7 +2,8 @@
 //
 // =============================================================================
 //  NeuralCommands.swift — the neural commands: `judge` and `listen`
-//  (Chapter 4), `codec` and `roundtrip` (Chapters 5–7).
+//  (Chapter 4), `codec` and `roundtrip` (Chapters 5–7), `gpt` and `speak`
+//  (Chapters 8–9).
 //
 //  Compiled only where VoiceML exists, i.e. on macOS with MLX. Like main.swift
 //  it is glue: load data, call VoiceML, print results.
@@ -267,6 +268,139 @@ func runRoundtrip(_ url: URL, out: URL) {
     }
     print()
     print("Compare the pictures:  ./run.sh spectrogram \(out.appendingPathComponent("\(stem).codec1.wav").path)")
+}
+
+// MARK: - The token GPT (Chapters 8–9)
+
+/// Train the GPT on codec tokens (or load it), then let it speak and grade it.
+func runGPT(data: URL, out: URL, maxSteps: Int, retrain: Bool) {
+    let (train, test) = loadDataset(data)
+    let judge = obtainJudge(train: train, test: test, out: out)
+    let codec = trained(Codec(), "codec.safetensors", out: out, makeWith: "codec")
+
+    // Three sets. The GPT trains on 2400 clips; 300 more (recordings 5–9 of
+    // every speaker and digit) are its validation set, used to decide when to
+    // stop; the 300 test recordings stay untouched until the very end.
+    let validation = train.filter { $0.index < 10 }
+    let gptTrain = train.filter { $0.index >= 10 }
+    func sequences(_ clips: [LabelledClip]) -> MLXArray {
+        makeSequences(encodeCodes(codec, stackClips(clips)), digits: clips.map(\.digit))
+    }
+    let start = Date()
+    let trainSeqs = sequences(gptTrain), validationSeqs = sequences(validation), testSeqs = sequences(test)
+    eval(trainSeqs, validationSeqs, testSeqs)
+    print(String(format: "encoded %d training, %d validation and %d test clips into sequences of %d tokens (%.1f s)",
+                 gptTrain.count, validation.count, test.count, trainSeqs.dim(1), Date().timeIntervalSince(start)))
+
+    let weights = out.appendingPathComponent("gpt.safetensors")
+    let gpt: TokenGPT
+    if !retrain, FileManager.default.fileExists(atPath: weights.path),
+       let loaded = try? loadModel(TokenGPT(), from: weights) {
+        gpt = loaded
+        print("loaded the GPT from \(weights.path)  (gpt --retrain to train it again)")
+    } else {
+        MLXRandom.seed(7)
+        print("training the GPT: \(TokenGPT().parameterCount) parameters, up to \(maxSteps) steps of 32 clips")
+        let result = trainTokenGPT(train: trainSeqs, validation: validationSeqs, maxSteps: maxSteps)
+        gpt = result.model
+        print(String(format: "kept the weights from step %d (validation loss %.3f), stopped at step %d",
+                     result.bestStep, result.bestLoss, result.stoppedAt))
+        save(gpt, to: weights, what: "the GPT")
+    }
+
+    let testLoss = averageLoss(gpt, testSeqs)
+    print()
+    print(String(format: "loss on the 300 test clips: %.3f — on average as unsure as a fair choice among %.0f tokens",
+                 testLoss, exp(testLoss)))
+
+    // Let it speak: 10 clips of every digit at three temperatures. For each,
+    // does the judge hear the digit we asked for, and how close is each clip
+    // to its nearest training clip? Real recordings it never saw set the scale.
+    let reference = trainSeqs[0..., 1...]
+    let realOverlap = nearestOverlap(testSeqs[0..., 1...], reference: reference)
+    let realHeard = judgeAccuracy(judge, codec.decodeCodes(sequencesToCodes(testSeqs[0..., 1...])),
+                                  labels: test.map(\.digit))
+    let asked = (0...9).flatMap { Array(repeating: $0, count: 10) }
+    print()
+    print("speaking: 10 clips of every digit (top-k 32)")
+    print()
+    print("                         judge hears the digit asked for   same tokens as the nearest training clip")
+    print(String(format: "  real test clips        %5.1f%%                            mean %.2f   most %.2f",
+                 100 * realHeard, mean(realOverlap), realOverlap.max()!))
+    var spoken = [Float: MLXArray]()
+    for temperature: Float in [0.6, 0.8, 1.0] {
+        MLXRandom.seed(42)
+        let codes = generateCodes(gpt, digits: asked, temperature: temperature)
+        let audio = codec.decodeCodes(codes)
+        eval(audio)
+        spoken[temperature] = audio
+        let heard = judgeAccuracy(judge, audio, labels: asked)
+        let overlap = nearestOverlap(makeSequences(codes, digits: asked)[0..., 1...], reference: reference)
+        print(String(format: "  temperature %.1f        %5.1f%%                            mean %.2f   most %.2f",
+                     temperature, 100 * heard, mean(overlap), overlap.max()!))
+    }
+
+    // Digit by digit at temperature 0.8, and the clips to listen to.
+    let audio = spoken[0.8]!
+    let heard = judgeDigits(judge, audio)
+    print()
+    print("temperature 0.8, digit by digit (10 clips each):")
+    for d in 0...9 {
+        let mine = (d * 10)..<(d * 10 + 10)
+        let right = mine.filter { heard[$0] == d }.count
+        let others = mine.filter { heard[$0] != d }.map { String(heard[$0]) }
+        print("  \(d)   \(right) of 10" + (others.isEmpty ? "" : "   also heard: " + others.joined(separator: " ")))
+    }
+    let folder = out.appendingPathComponent("generated")
+    do {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for i in 0..<asked.count {
+            let file = folder.appendingPathComponent("\(asked[i])_\(i % 10)_heard\(heard[i]).wav")
+            try writeWAV(Audio(samples: audio[i].asArray(Float.self), sampleRate: modelSampleRate), to: file)
+        }
+    } catch {
+        fail("could not write the WAV files: \(error)")
+    }
+    print()
+    print("wrote the 100 clips to \(folder.path)  (<asked>_<n>_heard<digit>.wav)")
+}
+
+private func mean(_ xs: [Float]) -> Float { xs.reduce(0, +) / Float(xs.count) }
+
+/// Ask the trained GPT for some digits, write them as WAV files, and say
+/// what the judge hears in each.
+func runSpeak(_ what: String, out: URL, count: Int, temperature: Float) {
+    let digits = what == "all" ? Array(0...9) : what.compactMap { $0.wholeNumberValue }
+    guard !digits.isEmpty, count > 0 else { fail("usage: speak <digits|all> [--count n] [--temperature t], e.g. speak 7 or speak 2024") }
+    let gpt = trained(TokenGPT(), "gpt.safetensors", out: out, makeWith: "gpt")
+    let codec = trained(Codec(), "codec.safetensors", out: out, makeWith: "codec")
+    let judge = trained(Judge(), "judge.safetensors", out: out, makeWith: "judge")
+
+    let asked = digits.flatMap { Array(repeating: $0, count: count) }
+    let start = Date()
+    let codes = generateCodes(gpt, digits: asked, temperature: temperature)
+    let audio = codec.decodeCodes(codes)
+    eval(audio)
+    print(String(format: "wrote %d × %d tokens at temperature %.1f in %.1f s", asked.count, codesPerClip,
+                 temperature, Date().timeIntervalSince(start)))
+    let folder = out.appendingPathComponent("speak")
+    do {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var seen = [Int: Int]()   // how many clips of each digit so far: 2024 has two 2s
+        for i in asked.indices {
+            seen[asked[i], default: 0] += 1
+            let file = folder.appendingPathComponent("\(asked[i])_\(seen[asked[i]]!).wav")
+            let clip = audio[i..<(i + 1)]
+            try writeWAV(Audio(samples: clip[0].asArray(Float.self), sampleRate: modelSampleRate), to: file)
+            print("  asked for \(asked[i]) → \(file.path)   judge: \(topGuess(judge, clip))")
+        }
+    } catch {
+        fail("could not write the WAV files: \(error)")
+    }
+    if asked.count > 1 {
+        print()
+        print("Listen to them all:  for f in \(folder.path)/*.wav; do afplay $f; done")
+    }
 }
 
 /// "7 (93%)": the judge's favourite digit for a single clip.
