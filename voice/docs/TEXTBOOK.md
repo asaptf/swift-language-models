@@ -44,6 +44,7 @@ Wherever a concept appears, you will find:
 - [Glossary](#glossary)
 - [Appendix A — the VoiceDSP API](#appendix-a--the-voicedsp-api)
 - [Appendix B — the VoiceML API](#appendix-b--the-voiceml-api)
+- [Appendix C — from toy to real systems](#appendix-c--from-toy-to-real-systems)
 
 ### Notation used throughout
 
@@ -1469,7 +1470,7 @@ mainly in scale and in one ingredient:
   model on top needs ten times fewer steps per second of speech, and it trains its first
   book to carry the *meaning* of speech rather than just its sound.
 
-The appendix at the end of this part comes back to those systems. For us, the codec
+[Appendix C](#appendix-c--from-toy-to-real-systems) comes back to those systems. For us, the codec
 has done its job: a spoken digit is now 384 tokens from a vocabulary of 256, and those
 tokens still say the digit.
 
@@ -1820,8 +1821,8 @@ Starting from a list of 8000 numbers a second, Part 5 has built:
 
 Real speaking systems are this pipeline, scaled up by many orders of magnitude and with
 better parts: codecs with discriminators and semantic first books, GPTs with billions of
-parameters, and labels that are whole sentences of text instead of one digit. The
-appendix of this part (in the next update) sketches how they get there.
+parameters, and labels that are whole sentences of text instead of one digit.
+[Appendix C](#appendix-c--from-toy-to-real-systems) sketches how they get there.
 
 ✅ *Check:* why do we compare the generated clips' token overlap with that of real test
 recordings, rather than judging the number on its own? (Overlap with the training set is
@@ -1833,10 +1834,23 @@ repeat. Only next to the overlap of genuinely new recordings does a number like 
 
 ## What comes next
 
-The next update closes this part with an appendix on real systems: how EnCodec,
-SoundStream and Mimi build their codecs, what discriminators and semantic tokens add,
-and how text-to-speech models put a language model on top, as Chapters 8–9 did with one
-digit for a label.
+This is the end of Part 5 and of the course.
+[Appendix C](#appendix-c--from-toy-to-real-systems) maps what we built onto real speech
+systems: EnCodec, SoundStream and Mimi, discriminators, semantic tokens, and
+text-to-speech models.
+
+If you want to keep going with this code, each of these is a small step from what is
+here:
+
+- **Quantizer dropout** (Appendix C.3): train the codec with a random number of books
+  per batch, then compare the 1-book row of Chapter 7's table.
+- **The delay pattern** (Appendix C.5): lay the books out shifted, give the GPT four
+  output heads, and write a clip in 99 steps instead of 384.
+- **A KV cache** (Chapter 9.1): generation recomputes every earlier position at each
+  step; keep their keys and values instead and time the difference.
+- **Your own voice** (Chapter 1.5): record a digit, convert it, then try
+  `./run.sh listen me.wav` and `./run.sh roundtrip me.wav`. Does the judge still hear
+  you after the codec?
 
 ---
 
@@ -1959,3 +1973,156 @@ Everything in `Sources/VoiceDSP` is plain Swift with no dependencies.
 | `generateCodes(gpt, digits:, temperature: 0.8, topK: 32)` | codes `[N, 96, 4]` | one book's slice at a time; decode with `codec.decodeCodes` |
 | `nearestOverlap(tokens, reference:)` | `[Float]` | per clip, the largest share of positions equal to one reference clip |
 | `gptPlumbingCheck()` | `(passed, detail)` | the GPT line of `selftest --gpu`: sequences round-trip, generated codes in range |
+
+---
+
+## Appendix C — from toy to real systems
+
+Everything Part 5 built has a full-size counterpart. This appendix follows the same
+pipeline (codec, tokens, a language model on top) and names what changes at scale.
+The numbers come from the papers listed at the end. Use them to get your bearings, not
+as a benchmark: each system comes in several sizes and settings.
+
+### C.1 The size of the gap
+
+| | Part 5 | SoundStream (2021) | EnCodec (2022) | Mimi (2024) |
+|---|---|---|---|---|
+| sample rate | 8 kHz | 24 kHz | 24 kHz | 24 kHz |
+| frames per second | 125 | 75 | 75 | 12.5 |
+| books × entries | 4 × 256 | a variable number × 1024 | up to 32 × 1024 | 8 × 2048 |
+| bits per second | 4000 | 3000 – 18 000 | 1500 – 24 000 | 1100 |
+| trained with | spectral and waveform losses | + discriminators | + discriminators | + discriminators, + a semantic first book |
+| streaming | no | yes | yes | yes |
+
+The bitrates follow from Chapter 5's formula, frames × books × bits per token. EnCodec
+at 6 kbit/s uses 8 books: 75 × 8 × 10 = 6000, since 1024 entries take 10 bits. Mimi's
+1.1 kbit/s is 12.5 × 8 × 11, since 2048 entries take 11 bits.
+
+"Streaming" means the codec can encode and decode as the sound arrives. Our
+convolutions look a few samples into the future on both sides, which is fine for
+clips that already exist but would add delay in a live conversation. Real codecs use
+*causal* convolutions, which only look back, like a GPT's attention.
+
+### C.2 The discriminator
+
+Chapter 7 heard what spectral losses leave behind: digits survive, but the sound is
+muffled and smeared. A spectral loss compares averages, and an average of several
+plausible sounds is itself not a plausible sound.
+
+Real codecs add a second network, the **discriminator**, trained at the same time as the
+codec to tell real recordings from decoded ones. The codec gets an extra loss whenever
+it is caught, so it learns to produce sound that *passes for* real, not merely sound
+that is close on average. This is a GAN (generative adversarial network), the same
+trick that HiFi-GAN used to make neural vocoders sound natural. Two details recur:
+
+- **several discriminators, several resolutions.** SoundStream uses discriminators that
+  look at the waveform and one that looks at the STFT. EnCodec uses a multi-scale STFT
+  discriminator: the same network idea at several frame sizes, just like our
+  multi-resolution spectral loss in Chapter 6.
+- **feature matching.** Besides "real or not", the codec is pulled towards making the
+  discriminator's *internal* features for decoded audio match those for the real
+  recording. That is a learned spectral loss: the discriminator decides which
+  differences matter.
+
+EnCodec also adds a **loss balancer**. Instead of hand-tuning a weight for every loss,
+as we did with 0.1 × waveform L1, it rescales each loss's gradient so that its weight
+says what *share* of the update it gets, whatever its raw size.
+
+✅ *Check:* what would our training loop need for a discriminator? (A second network,
+its own optimiser, and alternating steps: one to teach the discriminator on real and
+decoded clips, one to update the codec with the discriminator frozen.)
+
+### C.3 One codec, many bitrates
+
+Our codec was always trained with all 4 books. Chapter 7 decoded with fewer books, but
+the decoder met that case only at test time. SoundStream introduced **quantizer
+dropout**: during training, each batch uses a random number of books, so the decoder
+learns to work with any prefix of them. One model then serves every bitrate from 3 to
+18 kbit/s, with little loss against models trained for a single bitrate. EnCodec trains
+the same way.
+
+EnCodec goes one step further: a small Transformer reads the tokens and predicts the
+next one, and an arithmetic coder spends fewer bits on tokens it predicted well. That
+is Chapter 7's entropy turned into savings, and it is our GPT's job seen from another
+side: a model that predicts tokens well is also a compressor.
+
+### C.4 Semantic and acoustic tokens
+
+Our tokens are **acoustic**: they describe the sound, and the judge needed two books to
+recover most digits. A language model on acoustic tokens spends much of its effort on
+the voice and the room rather than on what is said.
+
+**AudioLM** (2022) splits the job between two kinds of tokens. *Semantic* tokens come
+from w2v-BERT, a speech model trained without labels, clustered into a vocabulary; they
+follow the sounds of the language more than the voice. *Acoustic* tokens come
+from SoundStream. Generation runs in three stages: semantic tokens first (what is said),
+then the first SoundStream books conditioned on them (the voice), then the remaining
+books (the fine detail).
+
+**Mimi** (2024), the codec behind the Moshi dialogue model, folds both into one codec.
+Its first book is trained to match WavLM, another self-supervised speech model, so book
+1 carries the content and books 2–8 carry the acoustic detail. "Semantic" here means
+close to the sounds of speech, not to meaning in the dictionary sense. Mimi also runs
+at 12.5 frames a second: a second of speech is 12.5 × 8 = 100 tokens, against our
+125 × 4 = 500.
+
+✅ *Check:* how many Mimi tokens would one of our 0.768-second clips take? (0.768 × 12.5
+≈ 9.6 frames, so about 10 frames × 8 books = 80 tokens, against our 384.)
+
+### C.5 Writing many books at once
+
+Our GPT writes the books one after another, frame by frame: 4 tokens per frame, 384
+steps for 96 frames. That **flattening** is exact but expensive: EnCodec's 32 books at 75
+frames a second would be 2400 steps for every second of sound. Real systems use one of
+three shortcuts.
+
+- **First book, then the rest** (VALL-E, 2023). An autoregressive Transformer writes book
+  1 token by token. A second, *non-autoregressive* model then fills in books 2–8 one
+  whole book at a time, every frame at once, each conditioned on the books below it.
+- **The delay pattern** (MusicGen, 2023). One Transformer predicts all 4 books at every
+  step, but book *k* is shifted *k* − 1 steps later, so the token for book *k* of frame *t*
+  is written one step after book *k* − 1 of the same frame. The number of steps is the
+  number of frames plus 3.
+- **A small model inside the big one** (Moshi, 2024). A large Transformer steps once
+  per frame, 12.5 times a second, and a small one writes that frame's 8 books one by one.
+
+✅ *Check:* how many steps would our 96 frames take with the delay pattern? (96 + 3 = 99
+steps instead of 384; each step predicts up to 4 tokens with 4 output heads.)
+
+### C.6 From a digit to a sentence
+
+Our label token is a one-token prompt: "say a 7". A text-to-speech model replaces it
+with the text itself, usually as phonemes. **VALL-E** adds a second prompt: the codec
+tokens of a 3-second recording of some speaker. It then continues those tokens in the
+same voice and room, for a speaker it never trained on. This is "zero-shot" voice
+cloning, learned from 60 000 hours of speech, and it is also why such models raise
+real concerns about impersonation.
+
+**Moshi** goes from speaking to conversing. It models two streams of Mimi tokens at once,
+its own voice and the user's, so it can listen while it talks, plus a stream of text
+tokens for what it says. A longer tour of these systems, from cascades of separate
+recognition, language and speech models to end-to-end speech-to-speech models, is in
+[How Modern Voice-to-Voice AI Models Work](https://hackernoon.com/how-modern-voice-to-voice-ai-models-work).
+
+The ladder from Part 5 to those systems has no hidden rung. A codec turns sound into
+tokens, a Transformer that does not care what its tokens mean learns to continue them,
+and a prompt says what to continue. The rest is scale, better losses and smarter ways
+to lay the books out.
+
+### C.7 Further reading
+
+- A. van den Oord, O. Vinyals, K. Kavukcuoglu. *Neural Discrete Representation
+  Learning* (VQ-VAE), 2017. [arXiv:1711.00937](https://arxiv.org/abs/1711.00937)
+- J. Kong, J. Kim, J. Bae. *HiFi-GAN*, 2020. [arXiv:2010.05646](https://arxiv.org/abs/2010.05646)
+- N. Zeghidour et al. *SoundStream: An End-to-End Neural Audio Codec*, 2021.
+  [arXiv:2107.03312](https://arxiv.org/abs/2107.03312)
+- A. Défossez et al. *High Fidelity Neural Audio Compression* (EnCodec), 2022.
+  [arXiv:2210.13438](https://arxiv.org/abs/2210.13438)
+- Z. Borsos et al. *AudioLM: a Language Modeling Approach to Audio Generation*, 2022.
+  [arXiv:2209.03143](https://arxiv.org/abs/2209.03143)
+- C. Wang et al. *Neural Codec Language Models are Zero-Shot Text to Speech
+  Synthesizers* (VALL-E), 2023. [arXiv:2301.02111](https://arxiv.org/abs/2301.02111)
+- J. Copet et al. *Simple and Controllable Music Generation* (MusicGen), 2023.
+  [arXiv:2306.05284](https://arxiv.org/abs/2306.05284)
+- A. Défossez et al. *Moshi: a speech-text foundation model for real-time dialogue*
+  (Moshi and Mimi), 2024. [arXiv:2410.00037](https://arxiv.org/abs/2410.00037)
