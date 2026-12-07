@@ -5,9 +5,14 @@
 #  Safe to run again and again: each step checks first and skips work that is
 #  already done. It will:
 #     1. check for a Swift toolchain,
-#     2. build the Voice program in release mode,
-#     3. download the Free Spoken Digit Dataset (~25 MB, 3000 WAV files) into
+#     2. on an Apple-Silicon Mac, make sure a Metal shader compiler is
+#        available (the neural chapters run on MLX, like Part 3),
+#     3. build the Voice program in release mode,
+#     4. on a Mac, compile MLX's Metal shaders next to the program,
+#     5. download the Free Spoken Digit Dataset (~25 MB, 3000 WAV files) into
 #        data/fsdd/recordings — unless it is already there.
+#
+#  On Linux steps 2 and 4 are skipped: the DSP chapters are pure Swift.
 #
 #  The dataset is not stored in this repository. It is pinned to one commit of
 #  https://github.com/Jakobovski/free-spoken-digit-dataset so everyone trains on
@@ -52,13 +57,55 @@ step "Checking the Swift toolchain"
 command -v swift >/dev/null 2>&1 || die "Swift not found. On macOS: xcode-select --install; elsewhere see swift.org/install"
 ok "$(swift --version 2>/dev/null | head -1)"
 
-# ---- 2. build ---------------------------------------------------------------
+IS_MAC=0
+[ "$(uname -s)" = "Darwin" ] && IS_MAC=1
+if [ "$IS_MAC" -eq 1 ] && [ "$(uname -m)" != "arm64" ]; then
+    warn "This is an Intel Mac: MLX needs Apple Silicon, so only the DSP commands will work."
+fi
+
+# ---- 2. Metal shader compiler (macOS) ---------------------------------------
+# MLX's GPU kernels are compiled with Apple's 'metal' tool, which the Command
+# Line Tools do not ship. Same logic as mini-gpt/setup.sh.
+metal_ok() { xcrun -sdk macosx metal --version >/dev/null 2>&1; }
+if [ "$IS_MAC" -eq 1 ]; then
+    step "Checking the Metal shader compiler"
+    if ! metal_ok && [ -d "/Applications/Xcode.app/Contents/Developer" ]; then
+        export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
+        warn "Using Xcode toolchain at $DEVELOPER_DIR"
+    fi
+    if ! metal_ok && [ -d "/Applications/Xcode.app" ] && command -v xcodebuild >/dev/null 2>&1; then
+        step "Installing the Metal Toolchain component (~700 MB, one-time)"
+        xcodebuild -downloadComponent MetalToolchain || true
+    fi
+    metal_ok || die "No working Metal compiler.
+    Install full Xcode from the App Store, then run:
+        sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+        xcodebuild -downloadComponent MetalToolchain
+    and re-run ./setup.sh"
+    ok "Metal compiler: $(xcrun -sdk macosx metal --version 2>/dev/null | head -1)"
+fi
+
+# ---- 3. build ---------------------------------------------------------------
 step "Building Voice (release)"
 [ "$FORCE" -eq 1 ] && rm -rf .build/release/Voice
+if [ "$IS_MAC" -eq 1 ] && [ ! -x .build/release/Voice ]; then
+    printf "  ${D}(the first build compiles MLX's C++/Metal backend — a few minutes)${X}\n"
+fi
 swift build -c release
 ok "Built .build/release/Voice"
 
-# ---- 3. dataset -------------------------------------------------------------
+# ---- 4. Metal shader library (macOS) -----------------------------------------
+# SwiftPM on the command line does not compile MLX's .metal files.
+if [ "$IS_MAC" -eq 1 ]; then
+    step "Preparing the Metal shader library"
+    if [ "$FORCE" -eq 1 ] || [ ! -f ".build/release/mlx.metallib" ]; then
+        ./prepare_metal.sh
+    else
+        ok "mlx.metallib already present"
+    fi
+fi
+
+# ---- 5. dataset -------------------------------------------------------------
 count_clips() { find "$FSDD_DIR/recordings" -name '*.wav' 2>/dev/null | wc -l | tr -d ' '; }
 
 if [ "$DATA" -eq 0 ]; then

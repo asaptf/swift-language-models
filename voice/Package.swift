@@ -4,16 +4,23 @@
 // =============================================================================
 //  Package.swift — Swift Package Manager manifest for Part 5, "Voice".
 //
-//  Two targets, on purpose:
+//  Three targets, on purpose:
 //
 //    VoiceDSP — the signal-processing toolkit: reading and writing WAV files,
-//               the short-time Fourier transform, the mel filterbank, and a tiny
-//               PNG writer for spectrogram pictures. Pure Swift, Foundation
-//               only, no dependencies — it builds and runs anywhere Swift does.
+//               the short-time Fourier transform, the mel filterbank, fitting
+//               clips to one length, and a tiny PNG writer. Pure Swift,
+//               Foundation only — it builds and runs anywhere Swift does.
 //
-//    Voice    — the command-line program (`./run.sh ...`). Today it only needs
-//               VoiceDSP. Later chapters add the neural parts (the digit judge,
-//               the codec and the token GPT) on top of MLX, like Part 3.
+//    VoiceML  — the neural parts (the digit judge now; the codec and the token
+//               GPT later), built on MLX like Part 3. MLX runs on Apple's Metal
+//               GPU, so this target exists only when building on macOS.
+//
+//    Voice    — the command-line program (`./run.sh ...`). On Linux it is built
+//               without VoiceML: the DSP chapters work, and the neural commands
+//               say that they need an Apple-Silicon Mac.
+//
+//  A manifest is ordinary Swift, so `#if os(macOS)` below is evaluated on the
+//  machine that builds the package.
 //
 //  Build & run from this folder with:
 //      swift run -c release Voice selftest
@@ -21,28 +28,41 @@
 
 import PackageDescription
 
+var dependencies: [Package.Dependency] = []
+var targets: [Target] = [
+    .target(name: "VoiceDSP", path: "Sources/VoiceDSP")
+]
+var programDependencies: [Target.Dependency] = ["VoiceDSP"]
+
+#if os(macOS)
+// mlx-swift — Swift bindings for MLX, Apple's array and automatic
+// differentiation framework. Same pin as Part 3 (see Package.resolved).
+dependencies.append(.package(url: "https://github.com/ml-explore/mlx-swift", from: "0.31.4"))
+targets.append(
+    .target(
+        name: "VoiceML",
+        dependencies: [
+            "VoiceDSP",
+            .product(name: "MLX", package: "mlx-swift"),            // arrays and ops
+            .product(name: "MLXNN", package: "mlx-swift"),          // layers: Conv1d, Linear, ...
+            .product(name: "MLXOptimizers", package: "mlx-swift"),  // AdamW
+            .product(name: "MLXRandom", package: "mlx-swift")       // shuffling, noise
+        ],
+        path: "Sources/VoiceML"
+    )
+)
+programDependencies.append("VoiceML")
+#endif
+
+targets.append(
+    .executableTarget(name: "Voice", dependencies: programDependencies, path: "Sources/Voice")
+)
+
 let package = Package(
     name: "Voice",
-
-    // macOS 14 matches Part 3, which the later chapters build on. On Linux the
-    // platforms list is ignored, so the DSP chapters run there too.
-    platforms: [
-        .macOS(.v14)
-    ],
-
-    products: [
-        .executable(name: "Voice", targets: ["Voice"])
-    ],
-
-    targets: [
-        .target(
-            name: "VoiceDSP",
-            path: "Sources/VoiceDSP"
-        ),
-        .executableTarget(
-            name: "Voice",
-            dependencies: ["VoiceDSP"],
-            path: "Sources/Voice"
-        )
-    ]
+    // macOS 14 matches Part 3. On Linux the platforms list is ignored.
+    platforms: [.macOS(.v14)],
+    products: [.executable(name: "Voice", targets: ["Voice"])],
+    dependencies: dependencies,
+    targets: targets
 )
