@@ -248,7 +248,9 @@ public func trainTokenGPT(train: MLXArray, validation: MLXArray, maxSteps: Int =
         trainSum += loss.item(Float.self)
         trainCount += 1
 
-        if step % every == 0 {
+        // Validate every `every` steps, and at the last step, so even a run
+        // shorter than `every` keeps a checkpoint instead of the random start.
+        if step % every == 0 || step == maxSteps {
             let validationLoss = averageLoss(model, validation)
             var mark = ""
             if validationLoss < best.loss {
