@@ -154,7 +154,7 @@ func runCodec(data: URL, out: URL, steps: Int, retrain: Bool) {
     } else {
         MLXRandom.seed(7)
         print("training the codec: \(Codec().parameterCount) parameters, \(steps) steps of 32 clips")
-        let minutes = max(1, steps * 19 / 6000)
+        let minutes = max(1, (steps + 187) / 375)   // ≈ 0.16 s a step on an M-series Mac
         print("(about \(minutes) minute\(minutes == 1 ? "" : "s") on an M-series Mac; the judge listens every 1000 steps)")
         guard let fresh = trainCodec(train: train, test: test, judge: judge, steps: steps) else {
             fail("training broke down; nothing was saved.")
@@ -185,7 +185,7 @@ func runCodec(data: URL, out: URL, steps: Int, retrain: Bool) {
         let heard = judgeAccuracy(judge, y, labels: labels)
         let distance = abs(logMel(y) - originalMel).mean().item(Float.self)
         print("  \(books)       " + "\(bits)".padding(toLength: 18, withPad: " ", startingAt: 0)
-              + "\(rawBits / bits)×".padding(toLength: 28, withPad: " ", startingAt: 0)
+              + "\(Int((Double(rawBits) / Double(bits)).rounded()))×".padding(toLength: 28, withPad: " ", startingAt: 0)
               + String(format: "%5.1f%%                  %.2f", 100 * heard, distance))
     }
 

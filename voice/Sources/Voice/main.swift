@@ -35,7 +35,7 @@ do {
     var args = Array(CommandLine.arguments.dropFirst())
     while !args.isEmpty {
         let a = args.removeFirst()
-        if a == "--retrain" || a == "--gpu" || a == "--full" {
+        if a == "--retrain" || a == "--gpu" {
             options[String(a.dropFirst(2))] = "yes"          // flags without a value
         } else if a.hasPrefix("--") {
             options[String(a.dropFirst(2))] = args.isEmpty ? "" : args.removeFirst()
@@ -78,8 +78,7 @@ func printHelp() {
       --data <dir>               the FSDD recordings folder (default: data/fsdd/recordings)
       --epochs <n>               judge training epochs (default: 25)
       --retrain                  train the judge / codec again even if its file exists
-      --steps <n>                codec training steps (default: 4000, about 13 minutes)
-      --full                     codec training with 8000 steps (about 26 minutes)
+      --steps <n>                codec training steps (default: 8000, about 21 minutes)
 
     Read docs/TEXTBOOK.md alongside — chapters 1–3 use the first four commands,
     chapter 4 the judge, chapters 5–7 the codec.
@@ -238,7 +237,7 @@ case "listen":
 
 case "codec":
     #if canImport(VoiceML)
-    let steps = Int(options["steps"] ?? "") ?? (options["full"] != nil ? 8000 : 4000)
+    let steps = Int(options["steps"] ?? "") ?? 8000
     runCodec(data: dataDir, out: outDir, steps: steps, retrain: options["retrain"] != nil)
     #else
     fail(neuralUnavailable)
