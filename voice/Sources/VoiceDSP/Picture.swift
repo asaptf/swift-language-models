@@ -113,7 +113,8 @@ public func spectrogramText(_ spec: Spectrogram, range: Float,
         let label = r % 4 == 0 ? String(format: "%5.0f Hz │", spec.bandHz[bands.lowerBound]) : "         │"
         lines.append(label + row)
     }
-    let seconds = Double(spec.frames) * spec.secondsPerFrame
+    // The axis runs from the start of the first frame to the start of the last.
+    let seconds = Double(spec.frames - 1) * spec.secondsPerFrame
     lines.append("         └" + String(repeating: "─", count: columns))
     lines.append("          0 s" + String(repeating: " ", count: max(1, columns - 10))
                  + String(format: "%.2f s", seconds))
