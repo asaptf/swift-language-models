@@ -104,6 +104,15 @@ it, and watch what changes.
   real cost of the KV-cache, full-duplex conversation, and what closed realtime
   APIs do and don't disclose. The article explains the systems; Part 5 builds a
   small one, codec and GPT included, that you can run and take apart.
+- **Not faster, just different: How Quantum Computers Really Work, and When You
+  (Don't) Need One** — the same from-scratch approach applied to quantum
+  computing: qubits as vectors, gates as matrices, why interference is the whole
+  trick, which problems a quantum computer actually helps with, and a quantum
+  simulator written from scratch in Swift.
+  English: [amazon.com/dp/B0HTKGCNWL](https://www.amazon.com/dp/B0HTKGCNWL) ·
+  Español (*No más rápido, sino distinto*):
+  [amazon.es](https://www.amazon.es/dp/B0HTKPNNJ3) ·
+  [amazon.com](https://www.amazon.com/dp/B0HTKPNNJ3)
 
 ---
 
